@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2a0c0e">
+<meta name="referrer" content="no-referrer">
 <title>Magic Media</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<meta name="apple-mobile-web-app-title" content="Magic Media">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
@@ -242,6 +246,22 @@ button{font:inherit;color:inherit}
 .job small{display:block;font-weight:500;color:var(--soft)}
 .job .st{font:700 11px Cinzel,serif;letter-spacing:.06em;color:#8d6a45}
 .job .st.bad{color:var(--wine)}
+#compw{position:fixed;inset:0;z-index:45;display:none;background:rgba(25,6,8,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#compw.on{display:block}
+#comp{position:absolute;left:50%;transform:translateX(-50%);top:10px;width:min(760px,96vw);height:min(640px,80vh);display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;border-radius:22px;font-size:16px;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(226,196,140,.35),0 20px 50px rgba(0,0,0,.5)}
+#comp .ch{display:flex;align-items:center;gap:10px}
+#comp .ch b{flex:1;font:700 19px Cinzel,serif;color:var(--wine)}
+#comp .ch small{display:block;font:italic 500 14px 'Cormorant Garamond',serif;color:var(--soft);letter-spacing:0}
+#comp .ch .px{position:static;flex:none}
+#cta{flex:1;min-height:90px;width:100%;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,251,245,.97);padding:12px 14px;font:500 19px/1.45 'Cormorant Garamond',serif;color:var(--ink);outline:0;resize:none;-webkit-user-select:text;user-select:text}
+#cta:focus{border-color:var(--gold)}
+#comp .crefs{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;flex:none}
+#comp .crefs::-webkit-scrollbar{display:none}
+#comp .crefs .ref{height:44px}
+#comp .cf{display:flex;gap:8px;align-items:center;flex:none}
+#comp .cf .ib{width:44px;height:44px;border:1px solid var(--line);background:#fffaf3}
+#comp .cf .genb{height:48px;margin-left:auto}
+#comp .cnt{font:italic 500 14px 'Cormorant Garamond',serif;color:var(--soft)}
 #toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;z-index:50;max-width:min(560px,92vw);padding:11px 20px;border-radius:99px;background:linear-gradient(#93202c,#5d0912);color:#fff;font:600 16px/1.3 'Cormorant Garamond',serif;text-align:center;border:1px solid var(--gold2);box-shadow:0 10px 30px rgba(0,0,0,.45);transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 body.drag #app::after{content:'Drop to add';position:fixed;inset:12px;border:3px dashed var(--gold2);border-radius:24px;display:grid;place-items:center;font:700 26px Cinzel,serif;color:#fff;background:rgba(77,7,15,.55);z-index:30}
@@ -258,6 +278,7 @@ body.drag #app::after{content:'Drop to add';position:fixed;inset:12px;border:3px
 <div id="ring"></div>
 <div id="fv"><div class="stagef"></div><div class="bar2"><button data-a="fz|-">−</button><span class="zl">100%</span><button data-a="fz|+">+</button><button data-a="fz|fit">Fit</button><button data-a="fz|1">1:1</button><button data-a="fvclose">Close</button></div></div>
 <div id="lock" role="dialog" aria-modal="true" aria-label="Unlock Magic Media"><div class="lk card"><video id="lkv" autoplay muted loop playsinline disablepictureinpicture></video><h2>Magic Media</h2><p id="lkmsg">Enter your passcode</p><form id="lkf"><input class="field" id="lkc" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode"><button class="btn" id="lkb">Enter</button></form></div></div>
+<div id="compw"><div id="comp" class="card" role="dialog" aria-modal="true" aria-label="Write your prompt"><div class="ch"><b><span id="ctool">Prompt</span><small>Tap a reference to drop its @tag in</small></b><button class="px" data-a="compclose" aria-label="Done">✓</button></div><div class="crefs" id="crefs"></div><textarea id="cta" aria-label="Prompt"></textarea><div class="cf"><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak"></button><button class="ib" data-a="plus" aria-label="Add references" title="Add references"></button><button class="pill sm" data-a="compclear">Clear</button><span class="cnt" id="ccnt"></span><button class="genb" data-a="compgen"><span class="cin">GENERATE</span><small id="cprice">—</small></button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file" accept="image/*,video/*" multiple hidden>
 <input type="file" id="afile" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg" multiple hidden>
@@ -553,7 +574,7 @@ function rScreen(){
  let body;
  if(st.media){
   const m=st.media;
-  body=(m.type==='video'?`<video class="media" src="${m.url}" controls playsinline data-ctx="media"></video>`:`<img class="media" src="${m.url}" alt="" data-ctx="media" draggable="false">`)
+  body=(m.type==='video'?`<video class="media" src="${m.url}" controls playsinline referrerpolicy="no-referrer" data-ctx="media" onerror="mediaErr(this)"></video>`:`<img class="media" src="${m.url}" alt="" referrerpolicy="no-referrer" data-ctx="media" draggable="false" onerror="mediaErr(this)">`)
    +(st.sec==='edit'?`<div class="etools">${[['wand','Magic Select'],['person','Select Person'],['bg','Select Background'],['type','Type to Select'],['lasso','Lasso'],['brush','Brush'],['shield','Protect Paint']].map(([ic,n])=>`<button data-a="soonp|${n}|4" title="${n}" aria-label="${n}">${I(ic,'')}</button>`).join('')}</div>`:'')
    +(st.editRef!=null?`<div class="editbar"><button class="pill sm red" data-a="replref">Replace @${st.editRef+1}</button><button class="pill sm" data-a="addasnew">Add as new</button></div>`:'');
  }else{
@@ -593,7 +614,7 @@ function rDeck(){
  }
  const p=price();
  const ph=(TOOLS[st.tool]||{}).hint||'Describe your idea…';
- const prow=`<div class="prow"><div class="pbox"><button class="ib" data-a="panel|oracle" aria-label="The Oracle" title="The Oracle">${ORA('f')}</button><textarea class="pin" placeholder="${esc(ph)}" aria-label="Prompt" rows="2"></textarea><button class="ib" data-a="plus" aria-label="Add references" title="Add references">${I('plus','')}${st.refs.length?`<i class="badge">${st.refs.length}</i>`:''}</button><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak">${I('mic','')}</button></div><button class="genb" data-a="send"><span class="cin">GENERATE</span><small>${p!=null?'$'+p.toFixed(2):'—'}</small></button></div>`;
+ const prow=`<div class="prow"><div class="pbox"><button class="ib" data-a="panel|oracle" aria-label="The Oracle" title="The Oracle">${ORA('f')}</button><textarea class="pin" placeholder="${esc(ph)}" aria-label="Prompt" rows="2"${mob?' readonly data-a="compose"':''}></textarea>${mob?'':`<button class="ib" data-a="compose" aria-label="Open big writing box" title="Open big writing box">${I('full','')}</button>`}<button class="ib" data-a="plus" aria-label="Add references" title="Add references">${I('plus','')}${st.refs.length?`<i class="badge">${st.refs.length}</i>`:''}</button><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak">${I('mic','')}</button></div><button class="genb" data-a="send"><span class="cin">GENERATE</span><small>${p!=null?'$'+p.toFixed(2):'—'}</small></button></div>`;
  const h=(mob?secRow:'')+toolsRow+setRow+shotRow+(sec==='library'?'':refRow)+prow;
  $$('.u-deck').forEach(e=>{e.innerHTML=h});
  $$('.pin').forEach(x=>{x.value=st.prompt;x.style.fontSize=st.dev==='m'?'16px':''});
@@ -645,7 +666,7 @@ function closeDD(){ddKey=null;$('#dd').classList.remove('on')}
 
 /* ---------- media, refs, library ---------- */
 function blobItem(f,folder){const id=uid();const it={id,name:f.name||('Pasted '+new Date().toLocaleTimeString()),type:(f.type||'').startsWith('video')?'video':'image',folder,added:Date.now(),blob:f};it.url=URL.createObjectURL(f);return it}
-async function saveLib(it){st.lib.unshift(it);await dbPut('lib',{id:it.id,name:it.name,type:it.type,folder:it.folder,added:it.added,blob:it.blob||null,remote:it.blob?null:it.url})}
+async function saveLib(it){st.lib.unshift(it);await dbPut('lib',{id:it.id,name:it.name,type:it.type,folder:it.folder,added:it.added,blob:it.blob||null,remote:it.remote||(it.blob?null:it.url)})}
 async function addFiles(fs,how,folder){
  fs=fs.filter(f=>/^(image|video)\//.test(f.type));let n=0;
  for(const f of fs){const it=blobItem(f,folder||'Uploads');await saveLib(it);if(st.refs.length<20){st.refs.push({id:it.id,url:it.url,type:it.type,name:it.name});n++}else{toast('20 references max. Saved to your Library.')}}
@@ -748,7 +769,7 @@ if(name==='scroll'&&!st.notes.length){const n={id:uid(),title:'',body:'',updated
 }
 function closePanel(){$('#panels').innerHTML='';$('#scrim').classList.remove('on');st.open=null;rNav()}
 function openLib(name){st.folder=['Uploads','References','Screenshots','Creations'].includes(name)?name:'All';panel('library');if(!['Uploads','References','Screenshots','Creations'].includes(name)){const t=Object.values(TOOLS).find(x=>x.name===name);if(t&&t.phase>1)soon(name,t.phase)}}
-async function moveTo(f){const it=st.lib.find(x=>x.id===pendingMove);pendingMove=null;if(it){it.folder=f;await dbPut('lib',{id:it.id,name:it.name,type:it.type,folder:f,added:it.added,blob:it.blob||null,remote:it.blob?null:it.url});toast('Saved to '+f)}closePanel()}
+async function moveTo(f){const it=st.lib.find(x=>x.id===pendingMove);pendingMove=null;if(it){it.folder=f;await dbPut('lib',{id:it.id,name:it.name,type:it.type,folder:f,added:it.added,blob:it.blob||null,remote:it.remote||(it.blob?null:it.url)});toast('Saved to '+f)}closePanel()}
 
 /* ---------- action ring ---------- */
 let ringCtx=null,suppressClick=false;
@@ -796,7 +817,7 @@ function mic(){
  if(rec){rec.stop();return}
  if(!SR){toast('Voice typing needs Safari or Chrome on your live site.');return}
  try{rec=new SR();rec.lang='en-US';rec.interimResults=true;const base=st.prompt?st.prompt.replace(/\s*$/,' '):'';
-  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;st.prompt=base+t;$$('.pin').forEach(p=>p.value=st.prompt)};
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;st.prompt=base+t;syncPrompt()};
   rec.onerror=e=>toast(e.error==='not-allowed'?'Mic is blocked here. It works on your live site.':'Mic error: '+e.error);
   rec.onend=()=>{rec=null;$$('.ib.mic').forEach(b=>b.classList.remove('live'))};
   rec.start();$$('.ib.mic').forEach(b=>b.classList.add('live'))}catch(e){rec=null;toast('Mic is blocked here. It works on your live site.')}
@@ -804,9 +825,9 @@ function mic(){
 
 /* ---------- generate (shell) ---------- */
 /* ---------- engine (Phase 2) ---------- */
-const WIRED=new Set(['video/text-to-video','video/image-to-video','video/frames','image/text-to-image','image/make-4','image/20-ref-shot','image/product-shot','image/style-change','edit/quick-edit','edit/replace-object','edit/remove-object','edit/outfit-swap','edit/body-fix','edit/hair-makeup','edit/tattoo','edit/change-text','edit/color-adjust','edit/3d-render','design/flyer','design/thumbnail','design/logo','design/social-post','design/text-in-image','design/website-hero','design/ad','design/logo-on-item','design/apparel-mockups']);
+const WIRED=new Set(['image/character-shot','image/product-set','video/text-to-video','video/image-to-video','video/frames','image/text-to-image','image/make-4','image/20-ref-shot','image/product-shot','image/style-change','edit/quick-edit','edit/replace-object','edit/remove-object','edit/outfit-swap','edit/body-fix','edit/hair-makeup','edit/tattoo','edit/change-text','edit/color-adjust','edit/3d-render','design/flyer','design/thumbnail','design/logo','design/social-post','design/text-in-image','design/website-hero','design/ad','design/logo-on-item','design/apparel-mockups']);
 const NOTE={'edit/replace-object':'Describe what to swap. Tap-to-select arrives in Phase 4.','edit/remove-object':'Say what to remove. Tap-to-select arrives in Phase 4.','edit/outfit-swap':'Body Lock and Protect are sent as instructions until Protect Paint arrives.','edit/body-fix':'Use How much 10–25% for small changes.','design/logo-on-item':'Load the item photo, add your logo with +, then Generate.','video/frames':'First and last frame work now. The middle frame comes later.'};
-const PREFIX={'edit/replace-object':'Replace only the object described; keep everything else identical: ','edit/remove-object':'Remove the following and fill the area naturally; keep everything else identical: ','edit/outfit-swap':'Change only the clothing. Keep the face, hair, skin, body shape, chest size, waist, hips, legs, pose, lighting and background exactly the same. New outfit: ','edit/body-fix':'Keep the person and photo identical except this body change: ','edit/hair-makeup':'Change only the hair and makeup as described; keep the face identity identical: ','edit/tattoo':'Tattoo change only: ','edit/change-text':'Change only the text in the image as described; keep the font style and everything else: ','edit/color-adjust':'Color and light adjustment only; keep all content identical: ','edit/3d-render':'Turn this image into a 3D render: ','image/style-change':'Restyle this image: ','image/product-shot':'Professional product photo of the item from image 1: ','design/logo-on-item':'Put the logo from the last image onto the item in the first image so it looks physically printed, stitched or engraved on it, matching the surface, curve, lighting and perspective. Keep the item otherwise identical. ','design/apparel-mockups':'Realistic apparel product mockup showing this logo on the garment: '};
+const PREFIX={'edit/replace-object':'Replace only the object described; keep everything else identical: ','edit/remove-object':'Remove the following and fill the area naturally; keep everything else identical: ','edit/outfit-swap':'Change only the clothing. Keep the face, hair, skin, body shape, chest size, waist, hips, legs, pose, lighting and background exactly the same. New outfit: ','edit/body-fix':'Keep the person and photo identical except this body change: ','edit/hair-makeup':'Change only the hair and makeup as described; keep the face identity identical: ','edit/tattoo':'Tattoo change only: ','edit/change-text':'Change only the text in the image as described; keep the font style and everything else: ','edit/color-adjust':'Color and light adjustment only; keep all content identical: ','edit/3d-render':'Turn this image into a 3D render: ','image/style-change':'Restyle this image: ','image/product-shot':'Professional product photo of the item from image 1: ','image/product-set':'A set of professional product photos of the item from image 1, different angle and setting each time: ','image/character-shot':'Keep the exact face, body and proportions of the person in the reference images. ','design/logo-on-item':'Put the logo from the last image onto the item in the first image so it looks physically printed, stitched or engraved on it, matching the surface, curve, lighting and perspective. Keep the item otherwise identical. ','design/apparel-mockups':'Realistic apparel product mockup showing this logo on the garment: '};
 const SIZES={'2K':{'1:1':'2048*2048','4:3':'2304*1728','3:4':'1728*2304','16:9':'2848*1600','9:16':'1600*2848','3:2':'2496*1664','2:3':'1664*2496','21:9':'3136*1344','4:5':'1840*2300','17:22':'1856*2400'},'4K':{'1:1':'3072*3072','4:3':'3456*2592','3:4':'2592*3456','16:9':'4096*2304','9:16':'2304*4096','3:2':'3744*2496','2:3':'2496*3744','21:9':'4704*2016','4:5':'2752*3440','17:22':'2720*3520'}};
 const DSIZE={'Post 1:1':'1:1','Portrait 4:5':'4:5','Story 9:16':'9:16','Flyer 8.5×11':'17:22','Banner 16:9':'16:9','Thumbnail 16:9':'16:9','Logo square':'1:1'};
 st.jobs=[];st.results=[];st.batch=null;st.live=false;st.engine=false;st.upCache={};let jobN=0;
@@ -832,12 +853,12 @@ function vibe(sec,v,hasImg){const a=[];
  return a.filter(Boolean).join(' ')}
 async function send(){
  const t=TOOLS[st.tool],id=st.tool,sec=st.sec,v=st.val[sec];
- if(!WIRED.has(id)){soon(t.name,t.phase);return}
+ if(!WIRED.has(id)){const live=secTools(sec).filter(x=>WIRED.has(x.id)).map(x=>x.name).slice(0,4);toast(`${t.name} isn't hooked up yet (Phase ${t.phase}).${live.length?' Working now: '+live.join(', ')+'.':''}`);return}
  if(!st.live){toast('Generate works on your live site: magicmarcmedia.netlify.app');return}
  if(!st.engine){toast('Add ATLASCLOUD_API_KEY in Netlify first (then redeploy).');return}
  if(t.needs&&!st.media){toast(`Load the ${t.needs} first.`);return}
  if(id==='design/logo-on-item'&&!st.refs.length){toast('Add your logo with + first.');return}
- if(id==='image/20-ref-shot'&&!st.refs.length){toast('Add references with + first.');return}
+ if((id==='image/20-ref-shot'||id==='image/character-shot')&&!st.refs.length){toast('Add references with + first.');return}
  if(!st.prompt.trim()&&!['edit/color-adjust','edit/3d-render','design/apparel-mockups'].includes(id)){toast('Describe it first.');$('.frame.on .pin')?.focus();return}
  if(st.batch&&st.batch.left>0){toast('Still rendering the last one. Check the bell for progress.');return}
  const m=curModel()||{};const n=id==='image/make-4'?4:Math.min(4,+(v.count||1));let model,kind,input={},label=m.label||'Auto';
@@ -888,13 +909,19 @@ async function poll(job){
  }
  job.status='timeout';finish(job,false);
 }
+async function sniff(b){const h=new Uint8Array(await b.slice(0,16).arrayBuffer());const s=String.fromCharCode(...h);
+ if(s.slice(4,8)==='ftyp')return 'video/mp4';if(h[0]===0x1a&&h[1]===0x45&&h[2]===0xdf&&h[3]===0xa3)return 'video/webm';
+ if(h[0]===0xff&&h[1]===0xd8)return 'image/jpeg';if(s.slice(1,4)==='PNG')return 'image/png';if(s.slice(0,4)==='RIFF'&&s.slice(8,12)==='WEBP')return 'image/webp';return ''}
 async function landed(job){
- for(const u of job.outputs){
-  const type=job.kind==='video'||/\.(mp4|mov|webm)(\?|$)/i.test(u)?'video':'image';
-  const it={id:uid(),name:job.tool+' '+new Date().toLocaleString(),type,folder:'Creations',added:Date.now(),url:u,blob:null};
-  try{const r=await fetch(u);if(r.ok){const b=await r.blob();it.blob=b;it.url=URL.createObjectURL(b)}}catch(e){}
-  await saveLib(it);st.results.push({url:it.url,type,name:it.name,id:it.id});(job.items=job.items||[]).push({url:it.url,type,name:it.name,id:it.id});
-  if(st.results.length===1){st.media={url:it.url,type,name:it.name,id:it.id};st.editRef=null}
+ const outs=(job.outputs||[]).map(x=>typeof x==='string'?x:(x&&(x.url||x.video_url||x.image_url))||'').filter(Boolean);
+ if(!outs.length){job.error='Finished but Atlas sent no file link';finish(job,false);return}
+ for(const u of outs){
+  let type=job.kind==='video'||/\.(mp4|mov|webm)(\?|$)/i.test(u)?'video':'image';
+  const it={id:uid(),name:job.tool+' '+new Date().toLocaleString(),type,folder:'Creations',added:Date.now(),url:u,remote:u,blob:null};
+  try{const r=await fetch(u,{referrerPolicy:'no-referrer'});if(r.ok){const b=await r.blob();const mt=await sniff(b);
+   if(mt){it.blob=new Blob([b],{type:mt});it.type=type=mt.startsWith('video')?'video':'image';it.url=URL.createObjectURL(it.blob)}}}catch(e){}
+  await saveLib(it);const mi={url:it.url,type,name:it.name,id:it.id,remote:u};st.results.push(mi);(job.items=job.items||[]).push(mi);
+  if(st.results.length===1){st.media={...mi};st.editRef=null}
  }
  finish(job,true);
 }
@@ -918,6 +945,25 @@ async function boot(){
   st.live=true;st.engine=!!j.engine;if(!j.configured)showLock('setup');else if(!j.ok)showLock('')}catch(e){st.live=false}
  render()}
 
+/* ---------- big writing box ---------- */
+function syncPrompt(src){$$('.pin').forEach(p=>{if(p!==src)p.value=st.prompt});const c=$('#cta');if(c&&c!==src)c.value=st.prompt;const n=$('#ccnt');if(n)n.textContent=st.prompt.trim()?st.prompt.trim().split(/\s+/).length+' words':''}
+window.mediaErr=function(el){const m=st.media;const alt=m&&(m.remote||(st.lib.find(x=>x.id===m.id)||{}).remote);
+ if(alt&&el.getAttribute('src')!==alt){el.src=alt;return}
+ const b=el.closest('.sbody');if(b)b.insertAdjacentHTML('beforeend',`<div class="editbar"><span class="pill sm red">This file won't play here</span>${alt?`<a class="pill sm" href="${esc(alt)}" target="_blank" rel="noreferrer">Open it directly</a>`:''}</div>`)};
+function sizeComp(){const vv=window.visualViewport,h=vv?vv.height:innerHeight,top=vv?vv.offsetTop:0;const c=$('#comp');c.style.top=(top+Math.max(8,Math.min(24,h*.02)))+'px';c.style.height=Math.min(680,h-Math.max(16,Math.min(48,h*.04)))+'px'}
+function openComp(){
+ const t=TOOLS[st.tool]||{};$('#ctool').textContent=t.name||'Prompt';
+ $('#comp .ib.mic').innerHTML=I('mic','');$('#comp [data-a=plus]').innerHTML=I('plus','');
+ $('#crefs').innerHTML=st.refs.length?st.refs.map((r,i)=>`<button class="ref" data-a="cref|${i+1}" style="${r.type==='image'?`background-image:url(${r.url})`:''}" title="Insert @${i+1}"><span>@${i+1}</span></button>`).join(''):'<span class="cnt">No references yet. Add some with +.</span>';
+ const p=price();$('#cprice').textContent=p!=null?'$'+p.toFixed(2):'—';
+ const ta=$('#cta');ta.placeholder=t.hint||'Describe your idea…';ta.value=st.prompt;syncPrompt();
+ $('#compw').classList.add('on');sizeComp();ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
+}
+function closeComp(){$('#compw').classList.remove('on');$('#cta').blur();syncPrompt($('#cta'))}
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if($('#compw').classList.contains('on'))sizeComp()});visualViewport.addEventListener('scroll',()=>{if($('#compw').classList.contains('on'))sizeComp()})}
+$('#compw').addEventListener('click',e=>{if(e.target.id==='compw')closeComp()});
+$('#crefs').addEventListener('pointerdown',e=>{if(e.target.closest('.ref'))e.preventDefault()});
+
 /* ---------- actions ---------- */
 async function act(a,el,ev){
  const i=a.indexOf('|'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
@@ -937,6 +983,11 @@ async function act(a,el,ev){
   case 'plus':pick('refs');break;
   case 'pickmedia':pick('media');break;
   case 'mic':mic();break;
+  case 'compose':openComp();break;
+  case 'compclose':closeComp();break;
+  case 'compclear':st.prompt='';syncPrompt();$('#cta').focus();break;
+  case 'compgen':closeComp();send();break;
+  case 'cref':{const ta=$('#cta'),s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s,pre=ta.value.slice(0,s);ta.setRangeText((pre&&!/\s$/.test(pre)?' ':'')+'@'+v+' ',s,en,'end');st.prompt=ta.value;syncPrompt(ta);ta.focus();break}
   case 'ref':openRefInEdit(+v);break;
   case 'mediaref':{const r=st.refs[+v];if(r){st.media={url:r.url,type:r.type,name:r.name,id:r.id};st.editRef=st.sec==='edit'?+v:null;render()}break}
   case 'replref':toast(`Replace @${st.editRef+1} saves your edit back into that slot once editing is live (Phase 4).`);break;
@@ -989,12 +1040,13 @@ document.addEventListener('click',e=>{
 });
 $('#scrim').addEventListener('click',closePanel);
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if($('#fv').classList.contains('on'))act('fvclose');else if(ringCtx)closeRing();else if(ddKey)closeDD();else if(st.open)closePanel()}
+ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.id==='cta'){e.preventDefault();act('compgen');return}
+ if(e.key==='Escape'){if($('#compw').classList.contains('on'))closeComp();else if($('#fv').classList.contains('on'))act('fvclose');else if(ringCtx)closeRing();else if(ddKey)closeDD();else if(st.open)closePanel()}
  if(e.key==='Enter'&&!e.shiftKey&&e.target.classList.contains('pin')){e.preventDefault();send()}
  if(e.key==='/'&&!e.target.closest('input,textarea')){e.preventDefault();panel('oracle')}
 });
 document.addEventListener('input',e=>{
- if(e.target.classList.contains('pin')){st.prompt=e.target.value;$$('.pin').forEach(p=>{if(p!==e.target)p.value=st.prompt})}
+ if(e.target.classList.contains('pin')||e.target.id==='cta'){st.prompt=e.target.value;syncPrompt(e.target)}
  if(e.target.dataset.k==='midT')st.frames.midT=e.target.value;
 });
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='home'||h==='create')go(h)});
