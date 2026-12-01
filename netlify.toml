@@ -1,19 +1,14 @@
-# Magic Media: the site is index.html, the server is api.mjs (both in this folder).
 [build]
-  publish = "."
-
-[functions]
-  directory = "."
-
-# Don't serve the server file itself as a download.
-[[redirects]]
-  from = "/api.mjs"
-  to = "/"
-  status = 404
-  force = true
+publish = "."
 
 [[redirects]]
-  from = "/netlify.toml"
-  to = "/"
-  status = 404
-  force = true
+from = "/netlify/*"
+to = "/"
+status = 404
+force = true
+
+[[redirects]]
+from = "/netlify.toml"
+to = "/"
+status = 404
+force = true
