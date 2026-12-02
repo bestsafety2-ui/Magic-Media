@@ -48,6 +48,9 @@ const MODELS = {
   "alibaba/wan-3.0-prime/image-to-video": "video",
   "alibaba/wan-3.0/text-to-video": "video",
   "alibaba/wan-3.0/image-to-video": "video",
+  "alibaba/wan-3.0-prime/reference-to-video": "video",
+  "alibaba/wan-3.0/reference-to-video": "video",
+  "atlascloud/wan-2.7-spicy/reference-to-video": "video",
   "atlascloud/wan-2.6-spicy/image-to-video": "video",
   "alibaba/wan-2.2-spicy/image-to-video-lora": "video",
   "bytedance/seedance-v1.5-pro/image-to-video-spicy": "video",
@@ -58,7 +61,8 @@ const MODELS = {
   "atlascloud/qwen-image/edit-plus": "image",
   "alibaba/wan-2.7/image-edit": "image",
 };
-const FIELDS = ["prompt", "image", "last_image", "images", "resolution", "duration", "ratio", "audio", "seed", "size", "output_format"];
+const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_images", "resolution", "duration", "ratio", "aspect_ratio", "audio", "seed", "size", "output_format"];
+const isUrl = (u) => typeof u === "string" && /^https:\/\//.test(u) && u.length < 2048;
 const atlasError = (j, status) => j?.message || j?.msg || j?.error || j?.data?.error || `Atlas error ${status}`;
 
 // ---- real money, straight from Atlas billing ----
@@ -146,6 +150,10 @@ export default async (req) => {
     const input = {};
     for (const f of FIELDS) { const v = body.input?.[f]; if (v !== undefined && v !== null && v !== "") input[f] = v; }
     if (input.images && (!Array.isArray(input.images) || input.images.length > 14)) return json({ error: "images must be 1–14 URLs" }, 400);
+    if (input.refers && (!Array.isArray(input.refers) || !input.refers.length || input.refers.length > 10 || !input.refers.every((x) => x && isUrl(x.url) && ["image", "video", "audio"].includes(x.type || "image"))))
+      return json({ error: "Reference Video takes 1–10 photos" }, 400);
+    if (input.reference_images && (!Array.isArray(input.reference_images) || !input.reference_images.length || input.reference_images.length > 4 || !input.reference_images.every(isUrl)))
+      return json({ error: "Wan 2.7 Spicy takes 1–4 photos" }, 400);
     // Money guard: checked here on the server so a bad estimate on the phone can't overspend.
     const est = Math.max(0, Number(body.est) || 0), cap = Math.max(0, Number(body.cap) || 0);
     const [b, c] = await Promise.all([getBalance(auth), cap > 0 ? getCosts(auth, 1, false) : Promise.resolve(null)]);
