@@ -1,7 +1,7 @@
 // Magic Media server: passcode lock + Atlas Cloud proxy. One function, four jobs:
 //   GET/POST/DELETE ?op=auth   status / unlock / lock
 //   POST ?op=upload            send one image to Atlas, get a temporary URL
-//   POST ?op=generate          start a generation (whitelisted models only)
+//   POST ?op=generate          start a generation (whitelisted image, video and audio models only)
 //   GET  ?op=status&id=...     poll a generation
 //   GET  ?op=balance           live Atlas balance
 //   GET  ?op=billing&days=7    balance + real Atlas costs per model per day
@@ -70,8 +70,28 @@ const MODELS = {
   "atlascloud/image-background-remover": "image",
   "black-forest-labs/flux-fill-dev": "image",
   "wavespeed-ai/flux-fill-dev": "image",
+  // audio (generateAudio)
+  "suno/chirp-v6": "audio",
+  "suno/chirp-v6-wild": "audio",
+  "minimax/music-3.0": "audio",
+  "google/lyria-3.5/text-to-music": "audio",
+  "elevenlabs/v3/text-to-speech": "audio",
+  "minimax/speech-2.8-hd": "audio",
+  "bytedance/seed-audio-1.5/voice-clone": "audio",
+  "bytedance/seed-audio-1.5/text-to-audio": "audio",
+  "bytedance/seed-audio-1.5/audio-separate": "audio",
+  "bytedance/seed-audio-1.5/video-dubbing": "audio",
+  "elevenlabs/sfx-v3/text-to-sound-effects": "audio",
+  // video with sound / video from sound (generateVideo)
+  "sonilo/v1.1/video-to-video-music": "video",
+  "sonilo/v1.1/video-to-video-sound-effects": "video",
+  "ltx/ltx-2.3-pro/audio-to-video": "video",
 };
-const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_images", "resolution", "duration", "ratio", "aspect_ratio", "audio", "seed", "size", "output_format", "face_image", "target_index", "outscale", "mask_image", "enable_safety_checker", "num_inference_steps", "video", "audio", "target_resolution"];
+const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_images", "resolution", "duration", "ratio", "aspect_ratio", "audio", "seed", "size", "output_format", "face_image", "target_index", "outscale", "mask_image", "enable_safety_checker", "num_inference_steps", "video", "audio", "target_resolution",
+  "text", "voice", "stability", "language_code", "lyrics", "is_instrumental", "custom", "style", "title", "vocal_gender", "instrumental", "variety",
+  "negative_tags", "loop", "prompt_influence", "reference_audios", "language", "enable_video_output", "enable_subtitles", "format", "emotion", "speed",
+  "num_samples", "keep_speech_vocal", "camera_motion", "fps", "lyrics_optimizer"];
+const ENDPOINT = { video: "generateVideo", image: "generateImage", audio: "generateAudio" };
 const isUrl = (u) => typeof u === "string" && /^https:\/\//.test(u) && u.length < 2048;
 const atlasError = (j, status) => j?.message || j?.msg || j?.error || j?.data?.error || `Atlas error ${status}`;
 
@@ -165,6 +185,10 @@ export default async (req) => {
     if (input.refers && (!Array.isArray(input.refers) || !input.refers.length || input.refers.length > 10 || !input.refers.every((x) => x && isUrl(x.url) && ["image", "video", "audio"].includes(x.type || "image"))))
       return json({ error: "Reference Video takes 1–10 photos" }, 400);
     for (const f of ["image", "face_image", "mask_image", "last_image", "video", "audio"]) if (typeof input[f] === "string" && !isUrl(input[f])) return json({ error: f + " must be an https link" }, 400);
+    if (input.reference_audios && (!Array.isArray(input.reference_audios) || !input.reference_audios.length || input.reference_audios.length > 6 || !input.reference_audios.every(isUrl)))
+      return json({ error: "Voice samples must be 1–6 https links" }, 400);
+    for (const f of ["text", "lyrics"]) if (input[f] !== undefined && (typeof input[f] !== "string" || input[f].length > 10000)) return json({ error: f + " is too long" }, 400);
+    if (input.num_samples !== undefined && !(Number(input.num_samples) >= 1 && Number(input.num_samples) <= 2)) return json({ error: "num_samples must be 1 or 2" }, 400);
     if (input.reference_images && (!Array.isArray(input.reference_images) || !input.reference_images.length || input.reference_images.length > 4 || !input.reference_images.every(isUrl)))
       return json({ error: "Wan 2.7 Spicy takes 1–4 photos" }, 400);
     // Money guard: checked here on the server so a bad estimate on the phone can't overspend.
@@ -178,7 +202,7 @@ export default async (req) => {
       if (s.total + est > cap + 0.005)
         return json({ error: `Daily limit reached: $${s.total.toFixed(2)} of your $${cap.toFixed(2)} used today. This one costs about $${est.toFixed(2)}.`, stop: "cap", spent: s.total, balance: bal }, 402);
     }
-    const r = await fetch(`${ATLAS}/${kind === "video" ? "generateVideo" : "generateImage"}`, {
+    const r = await fetch(`${ATLAS}/${ENDPOINT[kind]}`, {
       method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ model: body.model, ...input }),
     });
     let j = {}; try { j = await r.json(); } catch {}
@@ -194,7 +218,8 @@ export default async (req) => {
     let j = {}; try { j = await r.json(); } catch {}
     if (!r.ok) return json({ status: "failed", error: atlasError(j, r.status) });
     const d = j?.data || j;
-    return json({ status: d?.status || "processing", outputs: d?.outputs || [], error: d?.error || null });
+    const files = Array.isArray(d?.files) ? d.files.slice(0, 20).map((f) => ({ type: f?.type || "", url: f?.url || f?.download_url || "", name: f?.file_name || f?.name || "", content_type: f?.content_type || "" })) : [];
+    return json({ status: d?.status || "processing", outputs: d?.outputs || [], files, error: d?.error || null });
   }
 
   if (op === "balance") return json(await getBalance(auth));
