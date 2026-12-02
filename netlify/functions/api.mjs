@@ -87,7 +87,7 @@ async function getCosts(auth, days, byModel) {
       if (!r.ok) return { costError: atlasError(j?.error || j, r.status) };
       for (const b of j?.data || []) out.push({
         date: b.date, partial: !!b.partial, covered_until: b.covered_until || null,
-        items: (b.results || []).map((x) => ({ model: x.model || x.model_id || x.model_name || x.model_type || "All", cost: num(x.amount) || 0 })),
+        items: (b.results || []).map((x) => { const m = x.model; return { model: (m && typeof m === "object" ? m.name || m.id : m) || x.model_id || x.model_name || "All", cost: num(x.amount) || 0 }; }),
       });
       page = j?.has_more ? j.next_page : null;
     } while (page && ++n < 5);
@@ -182,6 +182,16 @@ export default async (req) => {
     const days = Math.min(30, Math.max(1, Math.floor(Number(url.searchParams.get("days")) || 7)));
     const [b, c] = await Promise.all([getBalance(auth), getCosts(auth, days, true)]);
     return json({ ...b, days: c.days || [], costError: c.costError || null, now: new Date().toISOString() });
+  }
+
+  if (op === "usage") {
+    const days = Math.min(30, Math.max(1, Math.floor(Number(url.searchParams.get("days")) || 7)));
+    const end = new Date(); end.setUTCHours(0, 0, 0, 0); end.setUTCDate(end.getUTCDate() + 1);
+    const start = new Date(end); start.setUTCDate(start.getUTCDate() - days);
+    const q = new URLSearchParams({ start_date: ymd(start), end_date: ymd(end), limit: "1000" }); q.append("group_by[]", "model");
+    const r = await fetch(`${PUB}/model-usage?${q}`, { headers: auth });
+    let j = {}; try { j = await r.json(); } catch {}
+    return json(j, r.ok ? 200 : 502);
   }
 
   return json({ error: "unknown op" }, 404);
