@@ -135,7 +135,7 @@ const pick = (o, ks) => Object.fromEntries(ks.filter((k) => o[k] !== undefined &
 async function vaultIndex(s) {
   const r = await s.getWithMetadata("index", { type: "json" });
   const idx = (r && r.data) || {};
-  return { idx: { items: idx.items || {}, chars: idx.chars || {}, notes: idx.notes || {}, sp: idx.sp || {}, hist: idx.hist || {}, prefs: idx.prefs || null }, etag: r && r.etag };
+  return { idx: { items: idx.items || {}, chars: idx.chars || {}, notes: idx.notes || {}, sp: idx.sp || {}, hist: idx.hist || {}, packs: idx.packs || {}, recipes: idx.recipes || {}, prefs: idx.prefs || null }, etag: r && r.etag };
 }
 function mergeDocs(map, arr, maxLen) {
   for (const d of (Array.isArray(arr) ? arr : []).slice(0, 500)) {
@@ -350,6 +350,8 @@ export default async (req) => {
       mergeDocs(idx.notes, body.notes, 200000);
       mergeDocs(idx.sp, body.sp, 20000);
       mergeDocs(idx.hist, body.hist, 20000);
+      mergeDocs(idx.packs, body.packs, 30000);
+      mergeDocs(idx.recipes, body.recipes, 30000);
       const hk = Object.values(idx.hist).sort((a, b) => (b.t || 0) - (a.t || 0));
       for (const h of hk.slice(200)) delete idx.hist[h.id];
       if (body.prefs && typeof body.prefs === "object" && JSON.stringify(body.prefs).length < 300000) idx.prefs = mergePrefs(idx.prefs, body.prefs);
