@@ -297,6 +297,11 @@ textarea.hl::placeholder{color:#8d7c70;-webkit-text-fill-color:#8d7c70}
 .etools button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
 .etools button.tx,#f-mcreate .etools button.tx{font:700 .62em Cinzel,serif;letter-spacing:.02em;width:auto;min-width:2.7em;padding:0 .55em}
 #f-mcreate .etools{gap:.25em;flex-wrap:nowrap;max-width:98%}
+.ascr{justify-self:stretch;align-self:stretch;width:100%;height:100%;overflow:auto;display:flex;flex-direction:column;gap:.6em;padding:.2em}
+.acard{background:rgba(255,251,245,.94);border:1px solid var(--line);border-radius:14px;padding:.6em .7em;display:flex;flex-direction:column;gap:.45em}
+.acard audio{width:100%;height:2.4em}.acard video{width:100%;max-height:42vh;border-radius:10px;background:#000}
+.alab{font:700 .7em Cinzel,serif;letter-spacing:.08em;color:var(--wine)}.anm{font-weight:600;overflow-wrap:anywhere}.anm.dim{font-weight:400;opacity:.75;font-size:.92em}
+.apick{display:flex;flex-wrap:wrap;gap:.3em;align-items:center}.apick a.pill{text-decoration:none}
 .topts{position:absolute;right:.5em;top:.5em;z-index:2;display:flex;gap:.3em;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
 .topts .pill{background:rgba(255,251,245,.96)}
 #f-mcreate .topts{top:auto;bottom:3.4em;right:50%;transform:translateX(50%);max-width:96%;justify-content:center}
@@ -387,9 +392,9 @@ const SECTIONS=[
   ['Clean Up',[['Sharpen & Restore',4,'image',''],['Color & Adjust',4,'image',''],['Layer Split',4,'image',''],['Compare',4,'image','']]],
   ['3D',[['3D Render',4,'image','Clay, chrome, Pixar-style, toy…'],['Image to 3D Model',5,'image','Spin it, download it']]]]},
  {id:'audio',name:'Audio',groups:[
-  ['Music',[['DJ Booth',1,'',''],['Add Music to Video',6,'video',''],['Follow the Music',6,'',''],['Split Stems',6,'','']]],
-  ['Voice',[['Clone Voice',6,'','Upload a clean voice sample…'],['Narration',6,'','Type what the voice should say…'],['Accents',6,'',''],['Lip Sync',6,'video',''],['Dubbing',6,'video','']]],
-  ['Make',[['Music Generation',6,'','Describe the track: genre, tempo, mood…'],['Sound FX',6,'','Describe the sound…'],['Rip Audio',6,'video','']]]]},
+  ['Music',[['DJ Booth',1,'',''],['Add Music to Video',6,'video','Optional: the kind of music or sound (tense strings, hype trap beat…)'],['Follow the Music',6,'','Describe the scene that moves to the song, or add a photo with +…'],['Split Stems',6,'','Optional: how to split it (vocals, drums, bass, music)…']]],
+  ['Voice',[['Clone Voice',6,'','Type what that voice should say…'],['Narration',6,'','Type what the voice should say. [whispers] or [laughs] work too…'],['Accents',6,'','Type the line to say in that accent…'],['Lip Sync',6,'video',''],['Dubbing',6,'video','']]],
+  ['Make',[['Music Generation',6,'','Describe the track: genre, tempo, mood… Your own words? Add Lyrics: then [Verse] / [Chorus]'],['Sound FX',6,'','Describe the sound…'],['Rip Audio',6,'video','']]]]},
  {id:'design',name:'Design',groups:[
   ['Make',[['Flyer',2,'','What is it for? Headline, date, place…'],['Thumbnail',2,'','Title text and the hook…'],['Logo',2,'','Business name and the feel…'],['Social Post',2,'','Caption idea and the look…'],['Text in Image',2,'','Exact words to show…'],['Website Hero',2,'','Business and the headline…'],['Ad',2,'','Product, offer, call to action…']]],
   ['Logo & Print',[['Logo to Vector',4,'image','How many colors? Clean up anything?'],['Print-Ready Export',4,'image',''],['Embroidery Prep',4,'image','Polo left chest, hat front…'],['Sticker Maker',4,'image','Die-cut, white border, cut line']]],
@@ -430,6 +435,9 @@ const IMODELS=[
  {v:'fluxk',label:'Flux Kontext Dev',sub:'Not hooked up yet',group:'Coming',price:.025,lim:1,spicy:1,tag:'Soon'},
  {v:'fluxkl',label:'Flux Kontext + LoRA',sub:'Not hooked up yet',group:'Coming',price:.03,lim:1,spicy:1,tag:'Soon'}];
 const o=(arr)=>arr.map(x=>typeof x==='string'?{v:x,label:x}:x);
+const MUS={suno6:{v:'suno6',model:'suno/chirp-v6',label:'Suno v6',sub:'Best vocals, 2 takes',price:.132},suno6w:{v:'suno6w',model:'suno/chirp-v6-wild',label:'Suno v6 Wild',sub:'Bolder, stranger, 2 takes',price:.132},mm3:{v:'mm3',model:'minimax/music-3.0',label:'MiniMax Music 3.0',sub:'Up to about 5 min',price:.15},lyria:{v:'lyria',model:'google/lyria-3.5/text-to-music',label:'Google Lyria 3.5',sub:'Clean, polished',price:.11}};
+const EVOICES=[['nPczCjzI2devNBz1zQrb','Brian','Deep, warm narrator man'],['pNInz6obpgDQGcFmaJgB','Adam','Firm, deep American man'],['pqHfZKP75CvOlQylNhV4','Bill','Older, wise American man'],['IKne3meq5aSn9XLyUdCD','Charlie','Confident Aussie man, any language'],['TX3LPaxmHKxFdv7VOQHJ','Liam','Energetic young man, any language'],['CwhRBWXzGAHq8TQ4Fs17','Roger','Laid-back American man'],['cjVigY5qzO86Huf0OWal','Eric','Smooth American man'],['iP95p4xoKVk53GoZ742B','Chris','Down-to-earth American man'],['bIHbv24MWmeRgasZH58o','Will','Relaxed young man'],['SOYHLrjzK2X1ezoPC6cr','Harry','Fierce young man'],['N2lVS1w4EtoT3dr4eOWO','Callum','Husky, gravelly man'],['JBFqnCBsd6RMkjVDRZzb','George','Warm British storyteller'],['onwK4e9ZLuTAKqWW03F9','Daniel','British broadcaster'],['SAz9YHcvj6GT2YYXdXww','River','Calm, neutral'],['hpp4J3VqNfWAUOO0d1Us','Bella','Bright, warm woman, any language'],['cgSgspJ2msm6clMCkdW9','Jessica','Playful young woman, any language'],['EXAVITQu4vr4xnSDxMaL','Sarah','Confident young woman'],['FGY2WhTYpPnrIDTdsKH5','Laura','Upbeat, quirky young woman'],['XrExE9yKIg1WjnnlVkGX','Matilda','Professional American woman'],['Xb7hH8MSUJpSbSDYk0k2','Alice','Clear British woman'],['pFZP5JQG7iQjIQuC4Bku','Lily','Velvety British woman']];
+const DUBL=[['en','English'],['es-MX','Spanish (Mexico)'],['es-ES','Spanish (Spain)'],['fr','French'],['de','German'],['it','Italian'],['pt-BR','Portuguese (Brazil)'],['pt-PT','Portuguese (Portugal)'],['ru','Russian'],['ja','Japanese'],['ko','Korean'],['zh','Chinese'],['ar','Arabic'],['hi','Hindi'],['nl','Dutch'],['pl','Polish'],['tr','Turkish'],['sv','Swedish'],['no','Norwegian'],['da','Danish'],['fi','Finnish'],['el','Greek'],['cs','Czech'],['hu','Hungarian'],['ro','Romanian'],['th','Thai'],['vi','Vietnamese'],['id','Indonesian'],['ms','Malay'],['fil','Filipino']];
 const SHOT=(extra=[])=>[
  {k:'character',label:'Character',opts:[{v:'none',label:'None'},{v:'_new',label:'+ Save a new Character',sub:'Characters and Body Maps open in Phase 3'}],def:'none',shot:1},
  {k:'era',label:'Era',opts:[{v:'none',label:'Any'},{v:'_new',label:'+ Add an era',sub:'e.g. lighter nickel vs bigger safety · Phase 3'}],def:'none',shot:1},
@@ -473,10 +481,20 @@ const SET={
   {k:'seed',label:'Seed',opts:o(['Random','Lock last']),def:'Random'},
   ...BODY],
  audio:[
-  {k:'engine',label:'Engine',opts:[{v:'eleven',label:'ElevenLabs',sub:'Best clones, your plan'},{v:'minimax',label:'MiniMax',sub:'~$1.50 per clone'},{v:'builtin',label:'Built-in voices',sub:'Free, robotic'}],def:'eleven'},
-  {k:'voice',label:'Voice',opts:[{v:'none',label:'Pick a voice'},{v:'_new',label:'+ Clone a voice',sub:'Saved on the Character · Phase 6'}],def:'none'},
-  {k:'length',label:'Length',opts:o(['15s','30s','60s','2 min']),def:'30s'},
-  {k:'format',label:'Format',opts:o(['MP3','WAV']),def:'MP3'}],
+  {k:'music',label:'Engine',opts:Object.values(MUS).map(e=>({v:e.v,label:e.label,sub:e.sub+' · ~$'+e.price.toFixed(2)})),def:'suno6',tools:['audio/music-generation']},
+  {k:'vocals',label:'Vocals',opts:o(['Auto','Male','Female','None']),def:'Auto',tools:['audio/music-generation']},
+  {k:'voice',label:'Voice',opts:EVOICES.map(([v,label,sub])=>({v,label,sub})),def:'nPczCjzI2devNBz1zQrb',tools:['audio/narration']},
+  {k:'delivery',label:'Delivery',opts:[{v:'Natural',label:'Natural'},{v:'Steady',label:'Steady',sub:'Even, reads it straight'},{v:'Expressive',label:'Expressive',sub:'More emotion, less predictable'}],def:'Natural',tools:['audio/narration']},
+  {k:'accent',label:'Accent',opts:o(['Southern','Texas','New York','Boston','Chicago','California','British','Cockney','Scottish','Irish','Australian','Jamaican','Nigerian','Indian','Mexican','Spanish','Italian','French','German','Russian']),def:'Southern',tools:['audio/accents']},
+  {k:'speaker',label:'Speaker',opts:o(['Man','Woman','Older man','Older woman','Young man','Young woman']),def:'Man',tools:['audio/accents']},
+  {k:'sfxlen',label:'Length',opts:o(['2s','5s','10s','20s','30s']),def:'5s',tools:['audio/sound-fx']},
+  {k:'loop',label:'Loop',opts:o(['Off','On']),def:'Off',tools:['audio/sound-fx']},
+  {k:'addwhat',label:'Add',opts:o(['Music','Sound FX']),def:'Music',tools:['audio/add-music-to-video']},
+  {k:'keepvoice',label:'Talking',opts:[{v:'keep',label:'Keep it'},{v:'replace',label:'Replace all sound'}],def:'keep',tools:['audio/add-music-to-video']},
+  {k:'lang',label:'Dub into',opts:DUBL.map(([v,label])=>({v,label})),def:'es-MX',tools:['audio/dubbing']},
+  {k:'fquality',label:'Quality',opts:o(['720p','1080p']),def:'720p',tools:['audio/follow-the-music']},
+  {k:'fratio',label:'Ratio',opts:o(['9:16','16:9']),def:'9:16',tools:['audio/follow-the-music']},
+  {k:'fcam',label:'Camera',opts:[{v:'auto',label:'Auto'},{v:'static',label:'Static'},{v:'dolly_in',label:'Push in'},{v:'dolly_out',label:'Pull out'},{v:'dolly_left',label:'Slide left'},{v:'dolly_right',label:'Slide right'},{v:'jib_up',label:'Rise up'},{v:'jib_down',label:'Drop down'}],def:'auto',tools:['audio/follow-the-music']}],
  design:[
   {k:'size',label:'Size',opts:o(['Post 1:1','Portrait 4:5','Story 9:16','Flyer 8.5×11','Banner 16:9','Thumbnail 16:9','Logo square']),def:'Post 1:1'},
   {k:'style',label:'Style',opts:o(['Marble & Gold','Clean','Bold sports','Luxury','Retro','Minimal']),def:'Marble & Gold'},
@@ -500,6 +518,8 @@ st.playlists=LS.get('playlists',[]);
 st.val=Object.assign(st.val,LS.get('val',{}));
 for(const s of Object.keys(SET))st.val[s]=Object.assign(Object.fromEntries([...SET[s],...SHOTS[s]].map(x=>[x.k,x.def])),st.val[s]||{});
 if(LS.get('valv',0)<2){st.val.video.quality='480p';st.val.video.length='5s';LS.set('valv',2)}
+for(const s of Object.keys(SET))for(const x of SET[s])if(x.opts&&x.opts.length&&!x.opts.some(q=>q.v===st.val[s][x.k]))st.val[s][x.k]=x.def;
+st.ares=[];st.aud=null;
 st.cap=LS.get('cap',5);st.bal=null;st.bill=null;
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -619,13 +639,14 @@ function curModel(){const s=SET[st.sec].find(x=>x.k==='model');if(!s)return null
 // (480p $0.0612/s, 720p $0.126/s, 1080p $0.252/s); the rest are cautious guesses until measured.
 const VRATE={wan30p:{'480p':.0612,'720p':.126,'1080p':.252},auto:{'480p':.0612,'720p':.126,'1080p':.252},wan30:{'480p':.05,'720p':.10,'1080p':.20},
  wan26s:{'480p':.10,'720p':.10,'1080p':.15},wan27s:{'480p':.12,'720p':.12,'1080p':.18},wan22l:{'480p':.05,'720p':.08,'1080p':.12},seed15:{'480p':.05,'720p':.07,'1080p':.10}};
-const money=x=>'$'+(x<10?x.toFixed(2):x.toFixed(2));
+const money=x=>x>0&&x<.005?'<$0.01':'$'+x.toFixed(2);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function rateFor(kind,model,res,base){const L=(LS.get('rates',{})||{})[model+'|'+res];if(L&&L.r>0)return{r:L.r,measured:true,at:L.at};return{r:base,measured:false}}
 function vFirst(){const id=st.tool,img=x=>x&&x.type!=='video'?x:null,m=img(st.media)||st.refs.find(r=>r.type!=='video')||null;return id==='video/frames'?(img(st.frames.first)||m):id==='video/image-to-video'?m:null}
 function quote(){
  const t=TOOLS[st.tool]||{},id=st.tool,sec=st.sec,v=st.val[sec]||{},m=curModel()||{};
- if(sec==='audio'||sec==='library'||!t)return null;
+ if(sec==='library'||!t)return null;
+ if(sec==='audio')return aquote(id,v);
  const n=id==='image/make-4'?4:Math.min(4,+(v.count||1));
  if(sec==='video'&&VSPX[id]){const sp=VSPX[id],d=Math.max(1,(st.media&&st.media.dur)||10);let key,secs;
   if(id==='video/extend'){key=v.quality==='480p'?'480p':'720p';secs=(parseInt(v.length)||5)>=8?8:5}else if(id==='video/upscale-video'){key=st.opt.vup||'1080p';secs=Math.max(5,Math.ceil(d))}else{key='x';secs=Math.ceil(d)}
@@ -677,7 +698,7 @@ async function measure(M){ // real cost = Atlas balance before minus after
  if(M.dirty){M.jobs.forEach(j=>j.costNote='Another job started before Atlas charged this one, so it could not be measured alone');toast(`Atlas balance dropped ${money(spent)}, but another job overlapped, so the app didn't use it to set prices.`);refreshBilling(1);return}
  M.jobs.forEach(j=>{j.real=j.status==='failed'&&M.ok?0:per});
  const L=LS.get('spend',[]);for(const x of L)if(x.k===M.k){x.a=per;x.real=1}LS.set('spend',L);
- const unit=M.q.kind==='video'?per/M.q.secs:per,ratio=unit/(M.q.base||unit);
+ const units=M.q.units||(M.q.secs>0?M.q.secs:1),unit=per/units,ratio=unit/(M.q.base||unit);
  if(M.ok&&ratio>.12&&ratio<8){const R=LS.get('rates',{});R[M.q.model+'|'+M.q.res]={r:+unit.toFixed(5),at:Date.now()};LS.set('rates',R)}
  toast(`Real charge from Atlas: ${money(spent)}${M.jobs.length>1?' for '+M.jobs.length:''}. Estimate was ${money(M.q.total)}.`);
  render();if(st.open==='bell')panel('bell');refreshBilling(1);
@@ -685,22 +706,23 @@ async function measure(M){ // real cost = Atlas balance before minus after
 function optLabel(s,v){const x=s.opts.find(q=>q.v===v);return x?x.label:v}
 function rScreen(){
  const t=TOOLS[st.tool]||{};const sec=SEC[st.sec];
- let body;
- if(st.media){
+ let body;const aScr=st.sec==='audio'&&ASPX[st.tool]&&!t.needs;
+ if(aScr)body=audioScreen();
+ else if(st.media){
   const m=st.media;
   body=(m.type==='video'?`<video class="media" src="${m.url}" controls playsinline referrerpolicy="no-referrer" data-ctx="media" onerror="mediaErr(this)"></video>`:`<img class="media" src="${m.url}" alt="" referrerpolicy="no-referrer" data-ctx="media" draggable="false" onerror="mediaErr(this)">`)
    +(st.sec!=='edit'&&m.type==='video'?toolOpts():'')+(st.sec==='edit'&&m.type!=='video'?`<canvas class="mshow${mk.on?' on':''}"></canvas><div class="etools">${[['person','Select Person','mkperson'],['bg','Select Background','mkbg'],['lasso','Lasso','mkmode|lasso'],['brush','Brush','mkmode|paint'],['shield','Protect Paint','mkprot']].map(([ic,n,a])=>`<button data-a="${a}" class="${(a==='mkmode|lasso'&&mk.on&&mk.mode==='lasso')||(a==='mkmode|paint'&&mk.on&&mk.mode==='paint')||(a==='mkprot'&&mk.protect)?'on':''}" title="${n}" aria-label="${n}">${I(ic,'')}</button>`).join('')}<button class="tx${mk.on&&mk.mode==='erase'?' on':''}" data-a="mkmode|erase" title="Erase">ERASE</button><button class="tx" data-a="mksize" title="Brush size">${mk.size}</button><button class="tx" data-a="mkclear" title="Clear selection">CLEAR</button></div>${toolOpts()}`:'')
    +(st.editRef!=null?`<div class="editbar"><button class="pill sm red" data-a="replref">Replace @${st.editRef+1}</button><button class="pill sm" data-a="addasnew">Add as new</button></div>`:'');
  }else{
   const needs=t.needs;
-  body=`<div class="empty">${I(st.sec==='audio'?'music':st.sec==='image'||st.sec==='edit'?'image':'film','')}
+  body=`<div class="empty">${I(st.sec==='audio'&&!needs?'music':st.sec==='image'||st.sec==='edit'?'image':'film','')}
    <div class="big">${needs?`Load the ${needs} to work on`:'Your creation will appear here'}</div>
    <div class="it">${esc(t.hint||'Bring your imagination to life…')}</div>
    ${needs?`<div class="row"><button class="pill" data-a="pickmedia">${I('upload')}Upload</button><button class="pill" data-a="panel|library">${I('library')}From Library</button>${st.refs.length?`<button class="pill" data-a="mediaref|0">Use @1</button>`:''}</div>`:''}</div>`;
  }
  if(st.batch&&st.batch.left>0){body=`<div class="empty"><div class="big">Rendering ${st.batch.total-st.batch.left+1>st.batch.total?st.batch.total:st.batch.total-st.batch.left+1} of ${st.batch.total}</div><div class="it">${esc(st.batch.model)} · <span class="u-gtime">0:00</span></div><div class="it">Keep working if you want. It lands here and in Library › Creations.</div></div>`}
- const rs=st.results.length>1?`<span class="rstrip">${st.results.map((r,i)=>`<button class="pill sm${st.media&&st.media.url===r.url?' on':''}" data-a="res|${i}">${i+1}</button>`).join('')}</span>`:'';
- const h=`<div class="shead"><span class="stag">${esc(sec.name.toUpperCase())} · <b>${esc(t.name||'')}</b></span>${rs}${st.media?`<button class="pill sm fullbtn" data-a="full">${I('full')}Full View</button><button class="pill sm" data-a="clearmedia">Clear</button>`:''}</div><div class="sbody">${body}</div>`;
+ const rs=!aScr&&st.results.length>1?`<span class="rstrip">${st.results.map((r,i)=>`<button class="pill sm${st.media&&st.media.url===r.url?' on':''}" data-a="res|${i}">${i+1}</button>`).join('')}</span>`:'';
+ const h=`<div class="shead"><span class="stag">${esc(sec.name.toUpperCase())} · <b>${esc(t.name||'')}</b></span>${rs}${aScr?(st.ares.length?'<button class="pill sm" data-a="aresclear">Clear list</button>':''):st.media?`<button class="pill sm fullbtn" data-a="full">${I('full')}Full View</button><button class="pill sm" data-a="clearmedia">Clear</button>`:''}</div><div class="sbody">${body}</div>`;
  $$('.u-screen').forEach(e=>{e.innerHTML=h;e.classList.toggle('gen',!!(st.batch&&st.batch.left>0))});
  if(st.sec==='edit'&&st.media&&st.media.type!=='video')setTimeout(fitMask,0);
  mediaDur();
@@ -715,7 +737,7 @@ function rDeck(){
  let groups='';let lastG='';
  for(const t of ts){if(t.group!==lastG){groups+=`<span class="sep">${esc(t.group.toUpperCase())}</span>`;lastG=t.group}groups+=`<button class="pill sm${t.id===st.tool?' on':''}" data-a="tool|${t.id}" data-ctx="tool|${t.id}">${esc(t.name)}</button>`}
  const wr=mob?'scroll':'wr';const toolsRow=`<div class="row ${wr}">${groups}</div>`;
- const sets=SET[sec].map(s=>chip(s,sec)).join('');
+ const sets=SET[sec].filter(s=>!s.tools||s.tools.includes(st.tool)).map(s=>chip(s,sec)).join('');
  const spicy=(sec==='video'||sec==='image'||sec==='edit')?`<button class="pill sm tog${st.spicy?'':' off'}" data-a="spicy"><b>Spicy</b>${st.spicy?'On':'Off'}</button>`:'';
  const shots=SHOTS[sec].map(s=>chip(s,sec)).join('');
  const setRow=`<div class="row ${wr}"><span class="sep">SETTINGS</span>${spicy}${sets}${mob&&shots?`<span class="sep">SHOT</span>${shots}`:''}</div>`;
@@ -731,7 +753,7 @@ function rDeck(){
  const p=price();
  const ph=(TOOLS[st.tool]||{}).hint||'Describe your idea…';
  const prow=`<div class="prow"><div class="pbox"><button class="ib" data-a="panel|oracle" aria-label="The Oracle" title="The Oracle">${ORA('f')}</button><div class="hlw"><div class="hlm" aria-hidden="true"></div><textarea class="pin hl" placeholder="${esc(ph)}" aria-label="Prompt" rows="2"${mob?' readonly data-a="compose"':''}></textarea></div>${mob?'':`<button class="ib" data-a="compose" aria-label="Open big writing box" title="Open big writing box">${I('full','')}</button>`}<button class="ib" data-a="plus" aria-label="Add references" title="Add references">${I('plus','')}${st.refs.length?`<i class="badge">${st.refs.length}</i>`:''}</button><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak">${I('mic','')}</button></div><button class="genb" data-a="send"><span class="cin">GENERATE</span><small>${p!=null?'~'+money(p):'—'}</small><small class="gbal">${st.bal!=null?money(st.bal)+' left':''}</small></button></div>`;
- const h=(mob?secRow:'')+toolsRow+setRow+shotRow+(sec==='library'?'':refRow)+prow;
+ const h=(mob?secRow:'')+toolsRow+setRow+shotRow+(sec==='library'||(sec==='audio'&&st.tool!=='audio/follow-the-music')?'':refRow)+prow;
  $$('.u-deck').forEach(e=>{e.innerHTML=h});
  $$('.pin').forEach(x=>{x.value=st.prompt;x.style.fontSize=st.dev==='m'?'16px':'';hlSync(x)});
 }
@@ -741,6 +763,7 @@ function render(){rNav();rTop();rSecs();rScreen();rDeck();fitStage();LS.set('val
 /* ---------- navigation ---------- */
 function go(s){st.screen=s;if(location.hash!=='#'+s)history.replaceState(null,'','#'+s);layout();render()}
 function setTool(id){
+ if(id==='audio/lip-sync')id='video/lip-sync';
  const t=TOOLS[id];if(!t)return;
  if(t.sec==='library'){openLib(t.name);return}
  if(id==='audio/dj-booth'){panel('dj');return}
@@ -874,15 +897,15 @@ const PANELS={
   if(PI&&PI.t2v&&PI.ignored.length)h+=`<div class="warnbox">Text to Video sends only your words. ${PI.ignored.length>1?`None of your ${PI.ignored.length} photos go to the model, so the people won't match.`:"Your photo doesn't go to the model, so the person won't match."}</div>${thumbs(PI.ignored.slice(0,8))}`;
   else if(PI&&!PI.t2v){h+=PI.sent.length?`<div class="okbox">${PI.r2v?(PI.sent.length>1?`These ${PI.sent.length} photos go to the model, in this order (Image 1 first):`:'This photo goes to the model:'):`This model gets ${PI.sent.length>1?'these 2 photos (first and last frame)':'one photo, the first frame'}:`}</div>${thumbs(PI.sent)}`:PI.r2v?'<div class="warnbox">Add your photos with + first. Reference Video needs at least one.</div>':'';
    if(PI.ignored.length)h+=`<div class="warnbox">${PI.ignored.length} photo${PI.ignored.length>1?'s':''} left out: ${PI.r2v?`${esc(PI.model)} takes up to ${PI.lim}. Tag the ones that matter so they go first.`:'Video models here only take the first frame.'}</div>`}
-  if(Q)h+=`<div class="row2"><span>${esc(Q.label)} · ${esc(Q.res)}${Q.kind==='video'?' · '+Q.secs+'s':''}${Q.n>1?' · ×'+Q.n:''}</span><b>${Q.measured?'':'about '}${money(Q.total)}</b></div><small>${Q.measured?'Based on your last real Atlas charge for this exact setup.':'Estimate. After it finishes, the app reads your Atlas balance and shows the real charge.'}</small>`;
+  if(Q)h+=`<div class="row2"><span>${esc(Q.label)}${Q.res?' · '+esc(Q.res):''}${Q.kind==='video'?' · '+Q.secs+'s':''}${Q.note?' · '+esc(Q.note):''}${Q.n>1?' · ×'+Q.n:''}</span><b>${Q.measured?'':'about '}${money(Q.total)}</b></div><small>${Q.measured?'Based on your last real Atlas charge for this exact setup.':'Estimate. After it finishes, the app reads your Atlas balance and shows the real charge.'}</small>`;
   else h+=`<div class="warnbox">The app doesn't know this model's price yet.</div>`;
   if(st.bal!=null&&Q)h+=`<div class="row2"><span>Atlas balance</span><b>${money(st.bal)} → ${money(Math.max(0,st.bal-Q.total))}</b></div>`;
   const cs=todaySpent();if(st.cap>0&&cs!=null)h+=`<div class="row2"><span>Today (resets ${esc(nextReset())})</span><b>${money(cs)} of ${money(st.cap)}</b></div>`;
   const stop=P.blocked||P.overCap||P.overBal;let b='';
   if(PI&&PI.t2v&&PI.ignored.length)b+=`<button class="btn" data-a="cr2v">Use Reference Video</button><button class="btn lt" data-a="ci2v">Use Image to Video</button>`;
   if(!stop)b+=`<button class="btn${PI&&PI.t2v&&PI.ignored.length?' lt':''}" data-a="cgo">${PI&&PI.t2v&&PI.ignored.length?'Make it without photos':'Make it'}${Q?' · '+money(Q.total):''}</button>`;
-  if(Q&&Q.kind==='video'&&Q.res!=='480p'&&!/wan-2\.7-spicy/.test(Q.model))b+=`<button class="btn lt" data-a="cq480">Use 480p instead</button>`;
-  if(Q&&Q.kind==='video'&&Q.secs>5)b+=`<button class="btn lt" data-a="cs5">Make it 5s</button>`;
+  if(Q&&Q.kind==='video'&&Q.res!=='480p'&&!/wan-2\.7-spicy/.test(Q.model)&&(!VSPX[st.tool]||st.tool==='video/extend'))b+=`<button class="btn lt" data-a="cq480">Use 480p instead</button>`;
+  if(Q&&Q.kind==='video'&&Q.secs>5&&!VSPX[st.tool])b+=`<button class="btn lt" data-a="cs5">Make it 5s</button>`;
   if(P.overCap||(P.blocked&&/limit/i.test(P.blocked)))b+=`<button class="btn lt" data-a="panel|spend">Change daily limit</button>`;
   b+=`<button class="btn lt" data-a="close">Cancel</button>`;
   return `<h2>${title}</h2><div class="money">${h}<div class="prow2" style="margin-top:8px">${b}</div></div>`},
@@ -989,8 +1012,8 @@ function mic(){
 
 /* ---------- generate (shell) ---------- */
 /* ---------- engine (Phase 2) ---------- */
-const WIRED=new Set(['video/extend','video/continue','video/upscale-video','video/lip-sync','video/frame-grabber','video/rip-audio','audio/rip-audio','edit/face-swap','edit/sharpen-restore','edit/remove-background','edit/cut-out','edit/generative-fill','edit/brush','edit/lasso','edit/select-person','edit/select-background','edit/protect-paint','edit/expand','edit/compare','video/reference-video','image/character-shot','image/product-set','video/text-to-video','video/image-to-video','video/frames','image/text-to-image','image/make-4','image/20-ref-shot','image/product-shot','image/style-change','edit/quick-edit','edit/replace-object','edit/remove-object','edit/outfit-swap','edit/body-fix','edit/hair-makeup','edit/tattoo','edit/change-text','edit/color-adjust','edit/3d-render','design/flyer','design/thumbnail','design/logo','design/social-post','design/text-in-image','design/website-hero','design/ad','design/logo-on-item','design/apparel-mockups']);
-const NOTE={'video/extend':'Adds 5 or 8 more seconds to the loaded video (Wan 2.2 Spicy). Say what happens next.','video/continue':'Free: grabs the last frame of the loaded video and sets it up as the first frame for Image to Video.','video/upscale-video':'Sharper, bigger video. Pick 1080p or 2K on the video. About 2¢ a second.','video/lip-sync':'Pick the voice or song on the video, then Generate. About 13¢ a second.','video/frame-grabber':'Free: pause the video where you want, then Generate to save that frame.','video/rip-audio':'Free: pulls the sound out of the loaded video into DJ Booth and downloads it.','audio/rip-audio':'Free: pulls the sound out of the loaded video into DJ Booth and downloads it.','edit/face-swap':'Load the photo to change, then add the face with + (name it, role Face). Pick which face below if there are several.','edit/sharpen-restore':'Sharper and bigger. Pick 2x or 4x below. About 1¢.','edit/remove-background':'Gives a see-through PNG of the subject. About 2¢.','edit/cut-out':'Gives a see-through PNG of the subject, saved to Library. About 2¢.','edit/generative-fill':'Paint the area with the tools on the photo, then say what goes there.','edit/brush':'Paint over what should change, then say what goes there. Erase fixes mistakes.','edit/lasso':'Draw around what should change, then say what goes there.','edit/select-person':'Tap the person button on the photo (about 2¢) to select everyone, then say what to change.','edit/select-background':'Tap the background button on the photo (about 2¢) to select everything behind the person, then say what goes there.','edit/protect-paint':'Paint what must NOT change. Everything else gets your edit.','edit/expand':'Pick the new shape below. Say what should fill the new space, or leave it to the app.','edit/compare':'Slide to compare the edit with the photo it came from.','video/reference-video':'Add your photos with +, tap them to tag who is who. This is Reference-to-Video, the setup from your best videos.','edit/replace-object':'Describe what to swap. Tap-to-select arrives in Phase 4.','edit/remove-object':'Say what to remove. Tap-to-select arrives in Phase 4.','edit/outfit-swap':'Body Lock and Protect are sent as instructions until Protect Paint arrives.','edit/body-fix':'Use How much 10–25% for small changes.','design/logo-on-item':'Load the item photo, add your logo with +, then Generate.','video/frames':'First and last frame work now. The middle frame comes later.'};
+const WIRED=new Set(['audio/music-generation','audio/narration','audio/clone-voice','audio/accents','audio/sound-fx','audio/split-stems','audio/dubbing','audio/add-music-to-video','audio/follow-the-music','audio/lip-sync','video/extend','video/continue','video/upscale-video','video/lip-sync','video/frame-grabber','video/rip-audio','audio/rip-audio','edit/face-swap','edit/sharpen-restore','edit/remove-background','edit/cut-out','edit/generative-fill','edit/brush','edit/lasso','edit/select-person','edit/select-background','edit/protect-paint','edit/expand','edit/compare','video/reference-video','image/character-shot','image/product-set','video/text-to-video','video/image-to-video','video/frames','image/text-to-image','image/make-4','image/20-ref-shot','image/product-shot','image/style-change','edit/quick-edit','edit/replace-object','edit/remove-object','edit/outfit-swap','edit/body-fix','edit/hair-makeup','edit/tattoo','edit/change-text','edit/color-adjust','edit/3d-render','design/flyer','design/thumbnail','design/logo','design/social-post','design/text-in-image','design/website-hero','design/ad','design/logo-on-item','design/apparel-mockups']);
+const NOTE={'audio/music-generation':'Describe the song. Suno gives 2 takes for about 13\u00a2. Your own words? Add Lyrics: then [Verse] and [Chorus].','audio/narration':'Pick the voice in Settings, type the words, Generate. About 1\u00a2 per 100 characters.','audio/clone-voice':'Pick a clean 5 to 30 second clip of the voice, then type what it should say. Used samples are saved with a \u2605.','audio/accents':'Pick the accent and speaker, type the line. Pick a saved voice to give that voice the accent.','audio/sound-fx':'Describe the sound and pick the length. About 1\u00a2 for 5 seconds.','audio/split-stems':'Pick the song (MP3 or WAV, under 4 MB). You get the vocals and the music as separate files.','audio/dubbing':'Load the video (English or Chinese speech, 4s or longer), pick the language, Generate.','audio/add-music-to-video':'Load the video. Pick Music or Sound FX, keep or replace the talking, then Generate. About 1\u00a2 a second.','audio/follow-the-music':'Pick an MP3 song and where to start. Add a photo with + for the first frame and describe the scene.','video/extend':'Adds 5 or 8 more seconds to the loaded video (Wan 2.2 Spicy). Say what happens next.','video/continue':'Free: grabs the last frame of the loaded video and sets it up as the first frame for Image to Video.','video/upscale-video':'Sharper, bigger video. Pick 1080p or 2K on the video. About 2¢ a second.','video/lip-sync':'Pick the voice or song on the video, then Generate. About 13¢ a second.','video/frame-grabber':'Free: pause the video where you want, then Generate to save that frame.','video/rip-audio':'Free: pulls the sound out of the loaded video into DJ Booth and downloads it.','audio/rip-audio':'Free: pulls the sound out of the loaded video into DJ Booth and downloads it.','edit/face-swap':'Load the photo to change, then add the face with + (name it, role Face). Pick which face below if there are several.','edit/sharpen-restore':'Sharper and bigger. Pick 2x or 4x below. About 1¢.','edit/remove-background':'Gives a see-through PNG of the subject. About 2¢.','edit/cut-out':'Gives a see-through PNG of the subject, saved to Library. About 2¢.','edit/generative-fill':'Paint the area with the tools on the photo, then say what goes there.','edit/brush':'Paint over what should change, then say what goes there. Erase fixes mistakes.','edit/lasso':'Draw around what should change, then say what goes there.','edit/select-person':'Tap the person button on the photo (about 2¢) to select everyone, then say what to change.','edit/select-background':'Tap the background button on the photo (about 2¢) to select everything behind the person, then say what goes there.','edit/protect-paint':'Paint what must NOT change. Everything else gets your edit.','edit/expand':'Pick the new shape below. Say what should fill the new space, or leave it to the app.','edit/compare':'Slide to compare the edit with the photo it came from.','video/reference-video':'Add your photos with +, tap them to tag who is who. This is Reference-to-Video, the setup from your best videos.','edit/replace-object':'Describe what to swap. Tap-to-select arrives in Phase 4.','edit/remove-object':'Say what to remove. Tap-to-select arrives in Phase 4.','edit/outfit-swap':'Body Lock and Protect are sent as instructions until Protect Paint arrives.','edit/body-fix':'Use How much 10–25% for small changes.','design/logo-on-item':'Load the item photo, add your logo with +, then Generate.','video/frames':'First and last frame work now. The middle frame comes later.'};
 const PREFIX={'edit/replace-object':'Replace only the object described; keep everything else identical: ','edit/remove-object':'Remove the following and fill the area naturally; keep everything else identical: ','edit/outfit-swap':'Change only the clothing. Keep the face, hair, skin, body shape, chest size, waist, hips, legs, pose, lighting and background exactly the same. New outfit: ','edit/body-fix':'Keep the person and photo identical except this body change: ','edit/hair-makeup':'Change only the hair and makeup as described; keep the face identity identical: ','edit/tattoo':'Tattoo change only: ','edit/change-text':'Change only the text in the image as described; keep the font style and everything else: ','edit/color-adjust':'Color and light adjustment only; keep all content identical: ','edit/3d-render':'Turn this image into a 3D render: ','image/style-change':'Restyle this image: ','image/product-shot':'Professional product photo of the item from image 1: ','image/product-set':'A set of professional product photos of the item from image 1, different angle and setting each time: ','image/character-shot':'Keep the exact face, body and proportions of the person in the reference images. ','design/logo-on-item':'Put the logo from the last image onto the item in the first image so it looks physically printed, stitched or engraved on it, matching the surface, curve, lighting and perspective. Keep the item otherwise identical. ','design/apparel-mockups':'Realistic apparel product mockup showing this logo on the garment: '};
 const SIZES={'2K':{'1:1':'2048*2048','4:3':'2304*1728','3:4':'1728*2304','16:9':'2848*1600','9:16':'1600*2848','3:2':'2496*1664','2:3':'1664*2496','21:9':'3136*1344','4:5':'1840*2300','17:22':'1856*2400'},'4K':{'1:1':'3072*3072','4:3':'3456*2592','3:4':'2592*3456','16:9':'4096*2304','9:16':'2304*4096','3:2':'3744*2496','2:3':'2496*3744','21:9':'4704*2016','4:5':'2752*3440','17:22':'2720*3520'}};
 const DSIZE={'Post 1:1':'1:1','Portrait 4:5':'4:5','Story 9:16':'9:16','Flyer 8.5×11':'17:22','Banner 16:9':'16:9','Thumbnail 16:9':'16:9','Logo square':'1:1'};
@@ -1024,7 +1047,7 @@ async function send(force){
  if(t.needs&&!st.media&&!(sec==='video'&&st.refs.length)){toast(`Load the ${t.needs} first.`);return}
  if(id==='design/logo-on-item'&&!st.refs.length){toast('Add your logo with + first.');return}
  if((id==='image/20-ref-shot'||id==='image/character-shot')&&!st.refs.length){toast('Add references with + first.');return}
- if(!st.prompt.trim()&&!['edit/color-adjust','edit/3d-render','design/apparel-mockups'].includes(id)&&!(SPX[id]&&SPX[id].noPrompt)&&!(VSPX[id]&&VSPX[id].noPrompt)&&!(sec==='edit'&&maskOn())){toast('Describe it first.');$('.frame.on .pin')?.focus();return}
+ if(!st.prompt.trim()&&!['edit/color-adjust','edit/3d-render','design/apparel-mockups'].includes(id)&&!(SPX[id]&&SPX[id].noPrompt)&&!(VSPX[id]&&VSPX[id].noPrompt)&&!(ASPX[id]&&ASPX[id].noPrompt)&&!(sec==='edit'&&maskOn())){toast(ASPX[id]&&ASPX[id].ask||'Describe it first.');$('.frame.on .pin')?.focus();return}
  if(st.batch&&st.batch.left>0){toast('Still rendering the last one. Check the bell for progress.');return}
  const m=curModel()||{};let n=id==='image/make-4'?4:Math.min(4,+(v.count||1));let model,kind,input={},label=m.label||'Auto';
  const mediaFirst=!!(st.media&&(t.needs||sec==='edit'||id==='design/logo-on-item'))&&sec!=='video';
@@ -1062,6 +1085,8 @@ async function send(force){
    input.prompt=prompt;input.resolution=(v.quality||'1080p').toLowerCase();input.duration=parseInt(v.length)||5;input.seed=-1;if(m.sch==='wan3')input.audio=v.audio!=='Off';
    if(id==='video/frames'&&st.frames.mid)toast('Middle frame is skipped for now; first and last are used.');
    }
+  }else if(sec==='audio'&&ASPX[id]){
+   const sp=ASPX[id];kind=sp.out;n=1;const Qa=Q||{};model=Qa.model||sp.model(v);label=Qa.label||t.name;Object.assign(input,await sp.input(st.prompt.trim(),v));
   }else if(sec==='edit'&&specFor(id)){
    const sp=specFor(id);if(!st.media||st.media.type!=='image')throw new Error('Load the photo first.');
    kind='image';label=sp.label;model=sp.model;n=1;Object.assign(input,await sp.input(sp.noPrompt?st.prompt.trim():prompt));
@@ -1082,7 +1107,7 @@ async function send(force){
    let r;try{r=await api('generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input,est:each,cap:st.cap,recent:recentSpend()})})}
    catch(e){if(!M.alt&&ALT[model]&&!(e.data&&e.data.stop)&&/model|not found|exist|support|invalid/i.test(e.message||'')){M.alt=1;model=ALT[model];M.q.model=model;i--;continue}if(e.data&&e.data.stop){if(e.data.balance!=null){st.bal=e.data.balance;rBal()}if(!M.jobs.length){st.batch=null;rScreen();st.pend={Q,PI,blocked:e.message};panel('confirm');return}toast(e.message);break}throw e}
    if(i===0){M.b0=r.b0??null;for(const o of meas.splice(0)){if(o.b1==null&&M.b0!=null&&M.b0<o.b0-.0005)o.b1=M.b0;else if(o.b1==null)o.dirty=1}}
-   const job={n:++jobN,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now(),est:each,M,src:sec==='edit'&&st.media?{url:st.media.url,type:st.media.type}:null};st.jobs.push(job);M.jobs.push(job);
+   const job={n:++jobN,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now(),est:each,M,src:sec==='edit'&&st.media?{url:st.media.url,type:st.media.type}:null,pick:ASPX[id]&&ASPX[id].pick||null,ares:!!(ASPX[id]&&ASPX[id].ares)};st.jobs.push(job);M.jobs.push(job);
    const l=LS.get('spend',[]);l.push({t:Date.now(),a:each,m:label,k:M.k});LS.set('spend',l.slice(-2000));
    poll(job);
   }
@@ -1090,12 +1115,12 @@ async function send(force){
  }catch(e){st.batch=null;rScreen();toast(e.message||'Something went wrong.')}
 }
 async function poll(job){
- const wait=job.kind==='video'?5000:2500;
+ const wait=job.kind==='video'?5000:job.kind==='audio'?4000:2500;
  while(Date.now()-job.t0<25*60e3){
   await new Promise(r=>setTimeout(r,wait));
   let s;try{s=await api('status&id='+encodeURIComponent(job.pid))}catch(e){continue}
   job.status=s.status;
-  if(s.status==='completed'||s.status==='succeeded'){job.outputs=s.outputs||[];await landed(job);return}
+  if(s.status==='completed'||s.status==='succeeded'){job.outputs=s.outputs||[];job.files=s.files||[];await landed(job);return}
   if(s.status==='failed'||s.status==='timeout'){job.error=String(s.error||'Failed');finish(job,false);return}
   if(st.open==='bell')panel('bell');
  }
@@ -1105,6 +1130,8 @@ async function sniff(b){const h=new Uint8Array(await b.slice(0,16).arrayBuffer()
  if(s.slice(4,8)==='ftyp')return 'video/mp4';if(h[0]===0x1a&&h[1]===0x45&&h[2]===0xdf&&h[3]===0xa3)return 'video/webm';
  if(h[0]===0xff&&h[1]===0xd8)return 'image/jpeg';if(s.slice(1,4)==='PNG')return 'image/png';if(s.slice(0,4)==='RIFF'&&s.slice(8,12)==='WEBP')return 'image/webp';return ''}
 async function landed(job){
+ if(job.pick==='video'){const f=(job.files||[]).filter(x=>x.url&&/video/.test(x.type+' '+x.content_type)).map(x=>x.url);if(f.length)job.outputs=f;else job.kind='audio'}
+ if(job.kind==='audio'){await landedAudio(job);return}
  const outs=(job.outputs||[]).map(x=>typeof x==='string'?x:(x&&(x.url||x.video_url||x.image_url))||'').filter(Boolean);
  if(!outs.length){job.error='Finished but Atlas sent no file link';finish(job,false);return}
  for(const u of outs){
@@ -1112,8 +1139,9 @@ async function landed(job){
   const it={id:uid(),name:job.tool+' '+new Date().toLocaleString(),type,folder:'Creations',added:Date.now(),url:u,remote:u,blob:null};
   try{const r=await fetch(u,{referrerPolicy:'no-referrer'});if(r.ok){const b=await r.blob();const mt=await sniff(b);
    if(mt){it.blob=new Blob([b],{type:mt});it.type=type=mt.startsWith('video')?'video':'image';it.url=URL.createObjectURL(it.blob)}}}catch(e){}
-  await saveLib(it);const mi={url:it.url,type,name:it.name,id:it.id,remote:u,src:job.src||null};st.results.push(mi);(job.items=job.items||[]).push(mi);
-  if(st.results.length===1){st.media={...mi};st.editRef=null}
+  await saveLib(it);const mi={url:it.url,type,name:it.name,id:it.id,remote:u,src:job.src||null};(job.items=job.items||[]).push(mi);
+  if(job.ares){st.ares.push(mi);continue}
+  st.results.push(mi);if(st.results.length===1){st.media={...mi};st.editRef=null}
  }
  finish(job,true);
 }
@@ -1121,7 +1149,7 @@ function finish(job,ok){
  if(st.batch){st.batch.left=Math.max(0,st.batch.left-1);if(!st.batch.left)st.batch=null}
  const M=job.M;if(M&&!job.counted){job.counted=1;M.done++;if(ok)M.ok++;if(M.done===M.jobs.length){meas.push(M);measure(M)}}
  render();if(st.open==='bell')panel('bell');
- toast(ok?`${job.tool} is done. Saved to Library › Creations.`:`${job.tool} failed: ${job.error||job.status}`);
+ toast(ok?`${job.tool} is done. Saved to ${job.kind==='audio'?'DJ Booth':'Library › Creations'}.`:`${job.tool} failed: ${job.error||job.status}`);
 }
 setInterval(()=>{if(!st.batch)return;const s=Math.floor((Date.now()-st.batch.t0)/1000);$$('.u-gtime').forEach(e=>e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))},1000);
 
@@ -1247,6 +1275,93 @@ function toolOpts(){const id=st.tool;let o='';
  return o?`<div class="topts">${o}</div>`:''}
 window.addEventListener('resize',()=>setTimeout(fitMask,50));
 
+/* ---------- audio tools ---------- */
+// Prices from Atlas's model list (Dec 2026). Units: per song, per character, or per second; the app learns the real rate after each charge.
+const AIN={'audio/split-stems':'song','audio/clone-voice':'voice','audio/follow-the-music':'song','audio/accents':'voice'};
+const ASPX={
+ 'audio/music-generation':{out:'audio',model:v=>(MUS[v.music]||MUS.suno6).model,input:async(p,v)=>musicInput(p,v)},
+ 'audio/narration':{out:'audio',model:()=>'elevenlabs/v3/text-to-speech',ask:'Type what the voice should say first.',input:async(p,v)=>{if(p.length>5000)throw new Error('Narration takes up to 5,000 characters at a time. Split it in two.');return{text:p,voice:v.voice,stability:{Natural:.5,Steady:1,Expressive:0}[v.delivery]??.5}}},
+ 'audio/clone-voice':{out:'audio',model:()=>'bytedance/seed-audio-1.5/voice-clone',ask:'Type what the voice should say first.',input:async p=>{if(!st.aud)throw new Error('Pick the voice sample first: a clean 5 to 30 second clip of the voice.');addVoice(st.aud.id);return{reference_audios:[await hostMedia(await voiceSample(st.aud))],text:sayText(p,'Using the voice of the reference audio'),output_format:'mp3'}}},
+ 'audio/accents':{out:'audio',model:()=>st.aud?'bytedance/seed-audio-1.5/voice-clone':'bytedance/seed-audio-1.5/text-to-audio',ask:'Type the line to say first.',input:async(p,v)=>{const acc=`a strong, natural ${v.accent} accent`;
+  if(st.aud){addVoice(st.aud.id);return{reference_audios:[await hostMedia(await voiceSample(st.aud))],text:sayText(p,`Using the voice of the reference audio, with ${acc}`),output_format:'mp3'}}
+  const sp=v.speaker.toLowerCase();return{text:sayText(p,`${/^[aeiou]/.test(sp)?'An':'A'} ${sp} with ${acc}`,1),output_format:'mp3'}}},
+ 'audio/sound-fx':{out:'audio',model:()=>'elevenlabs/sfx-v3/text-to-sound-effects',input:async(p,v)=>({prompt:p.slice(0,2000),duration:parseInt(v.sfxlen)||5,loop:v.loop==='On',output_format:'mp3'})},
+ 'audio/split-stems':{out:'audio',noPrompt:1,model:()=>'bytedance/seed-audio-1.5/audio-separate',input:async p=>{if(!st.aud)throw new Error('Pick the song first.');const u=await hostMedia(st.aud);if(/\.(m4a|aac|mp4)(\?|$)/i.test(u))throw new Error('Split Stems takes MP3 or WAV songs.');return{audio:u,text:p||'Split this song into separate tracks: the lead vocals, the backing vocals, and the instrumental music. Give each track a short name.',output_format:'mp3'}}},
+ 'audio/dubbing':{out:'video',pick:'video',noPrompt:1,model:()=>'bytedance/seed-audio-1.5/video-dubbing',input:async(p,v)=>{if(!st.media||st.media.type!=='video')throw new Error('Load the video first.');if(st.media.dur&&st.media.dur<4)throw new Error('Dubbing needs a video at least 4 seconds long.');return{video:await hostMedia(st.media),language:v.lang,enable_video_output:true,enable_subtitles:false,output_format:'mp3'}}},
+ 'audio/add-music-to-video':{out:'video',noPrompt:1,model:v=>v.addwhat==='Sound FX'?'sonilo/v1.1/video-to-video-sound-effects':'sonilo/v1.1/video-to-video-music',input:async(p,v)=>{if(!st.media||st.media.type!=='video')throw new Error('Load the video first.');const i={video:await hostMedia(st.media),keep_speech_vocal:v.keepvoice==='keep'};if(p)i.prompt=p.slice(0,2000);if(v.addwhat!=='Sound FX')i.num_samples=1;return i}},
+ 'audio/follow-the-music':{out:'video',ares:1,noPrompt:1,model:()=>'ltx/ltx-2.3-pro/audio-to-video',input:async(p,v)=>{if(!st.aud)throw new Error('Pick the song first.');const im=st.refs.find(r=>r.type!=='video');if(!p&&!im)throw new Error('Describe the scene, or add a photo with + for the first frame.');
+  const i={audio:await hostMedia(await songClip(st.aud,st.opt.fst||0,st.opt.flen||10)),resolution:v.fquality==='1080p'?'1080p':'720p',aspect_ratio:v.fratio==='16:9'?'16:9':'9:16'};if(p)i.prompt=p.slice(0,2000);if(im)i.image=await hostUrl(im);if(v.fcam&&v.fcam!=='auto')i.camera_motion=v.fcam;return i}},
+};
+function sayText(p,lead,third){p=p.trim();if(/["\u201c\u201d]/.test(p))return `${lead}. ${p}`;return third?`${lead} says: "${p.replace(/"/g,"'")}"`:`${lead}, say: "${p.replace(/"/g,"'")}"`}
+function splitLyr(p){const i=p.search(/lyrics\s*:|\[(intro|verse|pre-?chorus|chorus|bridge|hook|outro|refrain)[^\]]*\]/i);if(i<0)return{style:p,lyrics:'',title:''};
+ let style=p.slice(0,i).trim(),title='';const lyrics=p.slice(i).replace(/^lyrics\s*:\s*/i,'').trim();style=style.replace(/title\s*:\s*([^\n]+)\n?/i,(m,x)=>{title=x.trim();return ''}).trim();return{style,lyrics,title}}
+function musicInput(p,v){const e=MUS[v.music]||MUS.suno6,L=splitLyr(p),voc=v.vocals;
+ if(e.v==='suno6'||e.v==='suno6w'){const i={};if(L.lyrics){Object.assign(i,{custom:true,prompt:L.lyrics.slice(0,3000),style:(L.style||'modern pop').slice(0,500)});if(L.title)i.title=L.title.slice(0,200)}else i.prompt=p.slice(0,3000);
+  if(voc==='None')i.instrumental=true;else if(voc==='Male'||voc==='Female')i.vocal_gender=voc;return i}
+ if(e.v==='mm3'){const i={format:'mp3',prompt:(L.style||p).slice(0,1900)};if(voc==='Male'||voc==='Female')i.prompt=addS(i.prompt,`${voc} vocals.`);if(voc==='None')i.is_instrumental=true;else if(L.lyrics)i.lyrics=L.lyrics.slice(0,3500);else i.lyrics_optimizer=true;return i}
+ return{prompt:(voc==='None'?addS(p,'Instrumental only, no vocals.'):voc==='Male'||voc==='Female'?addS(p,`${voc} lead vocals.`):p).slice(0,4000),output_format:'mp3'}}
+function speechSecs(p){const q=p.match(/["\u201c][^"\u201d]*["\u201d]/g);const w=(q?q.join(' '):p).split(/\s+/).filter(Boolean).length;return Math.max(3,Math.ceil(w/2.5)+1)}
+function mDur(x,d){if(!x)return d;if(x.dur)return x.dur;if(x.type==='audio'&&!x._durp){x._durp=1;audDur(x)}return d}
+function audDur(item){if(!item)return Promise.resolve(0);if(item.dur)return Promise.resolve(item.dur);return new Promise(res=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{item.dur=isFinite(a.duration)?a.duration:0;res(item.dur);if(st.sec==='audio')rDeck()};a.onerror=()=>res(0);a.src=item.url})}
+function aq(model,label,rate,units,note,res){const R=rateFor('audio',model,res||'',rate),total=R.r*units;return{kind:'audio',model,label,res:res||'',secs:0,units,n:1,rate:R.r,measured:R.measured,each:total,total,note}}
+function aquote(id,v){const p=st.prompt.trim();
+ switch(id){
+  case 'audio/music-generation':{const e=MUS[v.music]||MUS.suno6;return aq(e.model,e.label,e.price,1,e.v.startsWith('suno')?'2 takes':'')}
+  case 'audio/narration':{const c=Math.max(1,p.length);return aq('elevenlabs/v3/text-to-speech','ElevenLabs v3',.0001,c,c+' characters')}
+  case 'audio/clone-voice':case 'audio/accents':{const sec=speechSecs(p),m=id==='audio/clone-voice'||st.aud?'bytedance/seed-audio-1.5/voice-clone':'bytedance/seed-audio-1.5/text-to-audio';return aq(m,'Seed Audio 1.5',.072/60,sec,'about '+sec+'s of speech')}
+  case 'audio/sound-fx':{const sec=parseInt(v.sfxlen)||5;return aq('elevenlabs/sfx-v3/text-to-sound-effects','ElevenLabs SFX',.002,sec,sec+'s')}
+  case 'audio/split-stems':{const d=Math.ceil(mDur(st.aud,180));return aq('bytedance/seed-audio-1.5/audio-separate','Seed Audio 1.5',.024/60,d*3,'about 3 tracks × '+d+'s')}
+  case 'audio/dubbing':{const d=Math.ceil(mDur(st.media,30));return aq('bytedance/seed-audio-1.5/video-dubbing','Seed Audio 1.5 Dubbing',.288/60,d,d+'s of video')}
+  case 'audio/add-music-to-video':{const d=Math.ceil(mDur(st.media,10)),fx=v.addwhat==='Sound FX';return aq(fx?'sonilo/v1.1/video-to-video-sound-effects':'sonilo/v1.1/video-to-video-music','Sonilo '+(fx?'Sound FX':'Music'),.0099,d,d+'s of video')}
+  case 'audio/follow-the-music':{const d=Math.ceil(Math.min(st.opt.flen||10,Math.max(1,mDur(st.aud,20)-(st.opt.fst||0)))),r=v.fquality==='1080p'?'1080p':'720p';return aq('ltx/ltx-2.3-pro/audio-to-video','LTX 2.3 Pro',r==='1080p'?.12:.06,d,d+'s of song',r)}
+ }
+ return null}
+function addVoice(id){if(!id)return;const l=LS.get('voices',[]).filter(x=>x!==id);l.unshift(id);LS.set('voices',l.slice(0,12))}
+async function voiceSample(item){const k='vs:'+(item.id||item.url);st.vsCache=st.vsCache||{};if(st.vsCache[k])return st.vsCache[k];
+ const ab=await (item.blob||await (await fetch(item.url)).blob()).arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();let buf;
+ try{buf=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))}catch(e){throw new Error("Couldn't read that voice clip. Use an MP3, M4A or WAV.")}finally{ctx.close&&ctx.close()}
+ if(buf.duration<2)throw new Error('The voice sample needs at least 2 seconds.');
+ const len=Math.min(28,buf.duration),sr=24000,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(1,Math.ceil(sr*len),sr),src=oc.createBufferSource();src.buffer=buf;src.connect(oc.destination);src.start(0,0,len);
+ const out=await oc.startRendering(),b=new Blob([toWav(out)],{type:'audio/wav'});const it={id:k,type:'audio',name:'voice sample',blob:b,url:URL.createObjectURL(b)};st.vsCache[k]=it;return it}
+async function songClip(item,start,len){const blob=item.blob||await (await fetch(item.url)).blob(),b=new Uint8Array(await blob.arrayBuffer()),head=String.fromCharCode(...b.slice(0,12));
+ const dur=item.dur||await audDur(item),wav=head.slice(0,4)==='RIFF',mp3=head.startsWith('ID3')||(b[0]===0xff&&(b[1]&0xe0)===0xe0);
+ if(dur&&start>=dur-1)throw new Error(`The song is only ${Math.floor(dur)} seconds. Pick an earlier start.`);
+ if(!wav&&start===0&&dur&&dur<=len+.5)return item;
+ if(!mp3)throw new Error(wav?'Follow the Music needs an MP3 song (WAV is too big to send). Pick an MP3.':'Follow the Music needs an MP3 song, or a clip under 20 seconds.');
+ let p=0;if(head.startsWith('ID3'))p=10+((b[6]&127)<<21|(b[7]&127)<<14|(b[8]&127)<<7|(b[9]&127));
+ const ok=q=>b[q]===0xff&&(b[q+1]&0xe0)===0xe0&&((b[q+1]>>3)&3)!==1&&((b[q+1]>>1)&3)===1&&(b[q+2]>>4)!==15&&(b[q+2]>>4)!==0&&((b[q+2]>>2)&3)!==3;
+ let f0=p;while(f0<b.length-4&&!ok(f0))f0++;const sig=[b[f0+1]&0xfe,(b[f0+2]>>2)&3],same=q=>ok(q)&&(b[q+1]&0xfe)===sig[0]&&((b[q+2]>>2)&3)===sig[1];
+ const bps=(b.length-f0)/Math.max(1,dur||(b.length-f0)/16000);let from=Math.floor(f0+start*bps);while(from<b.length-4&&!same(from))from++;
+ const to=Math.min(b.length,from+Math.floor(len*bps));if(to-from<bps)throw new Error('Could not cut a clip from that song.');
+ const c=new Blob([b.slice(from,to)],{type:'audio/mpeg'});return{id:'clip:'+(item.id||'')+':'+start,type:'audio',name:'clip',blob:c,url:URL.createObjectURL(c)}}
+const prettyStem=f=>{const n=String(f.name||'').replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ').trim();if(n&&!/^(output|audio|mixed|result)\s*\d*$/i.test(n))return n;return {speaker:'Vocals',bgm:'Music',sfx:'Sound FX',mixed:''}[f.type]||String(f.type||'').replace(/speaker_?/,'Voice ')};
+async function landedAudio(job){
+ const outs=(job.outputs||[]).map(x=>typeof x==='string'?x:(x&&(x.url||x.audio_url))||'').filter(u=>/^https?:/.test(u));
+ if(!outs.length){job.error='Finished but Atlas sent no audio link';finish(job,false);return}
+ const files=job.files||[],when=new Date().toLocaleString();
+ for(let i=0;i<outs.length;i++){const u=outs[i],f=files.find(x=>x.url===u)||(files.length===outs.length?files[i]:{})||{};
+  const tag=(f.name||f.type)?prettyStem(f):(outs.length>1?'Take '+(i+1):'');
+  const s={id:uid(),name:(job.tool+(tag?' · '+tag:'')+' '+when).slice(0,120),added:Date.now(),url:u,remote:u,type:'audio'};
+  try{const r=await fetch(u,{referrerPolicy:'no-referrer'});if(r.ok){s.blob=await r.blob();s.url=URL.createObjectURL(s.blob)}}catch(e){}
+  if(s.blob){st.songs.push(s);try{await dbPut('songs',{id:s.id,name:s.name,added:s.added,blob:s.blob})}catch(e){}}
+  st.ares.push(s);(job.items=job.items||[]).push(s)}
+ if(st.ares.length>16)st.ares=st.ares.slice(-16);
+ rTop();if(st.open==='dj')panel('dj');finish(job,true)}
+const addS=(p,x)=>{p=p.trim();return p?p+(/[.!?]$/.test(p)?' ':'. ')+x:x};
+const nm=s=>String(s.name||'').replace(/\.[a-z0-9]+$/i,'');
+function audPills(need){const vs=need==='voice'?LS.get('voices',[]).map(id=>st.songs.find(s=>s.id===id)).filter(Boolean):[];const rec=st.songs.slice(-8).reverse().filter(s=>!vs.includes(s)).slice(0,6);
+ const b=(s,star)=>`<button class="pill sm${st.aud&&st.aud.id===s.id?' on':''}" data-a="audsel|${s.id}">${star?'★ ':''}${esc(nm(s).slice(0,24))}</button>`;
+ return vs.map(s=>b(s,1)).join('')+rec.map(s=>b(s,0)).join('')+`<button class="pill sm" data-a="audfile">${I('upload')}Pick a file</button>${st.aud?'<button class="pill sm" data-a="audclear">Clear</button>':''}`}
+function audioScreen(){const id=st.tool,need=AIN[id],t=TOOLS[id]||{};let h='';
+ if(need){const a=st.aud,opt=id==='audio/accents';
+  h+=`<div class="acard"><div class="alab">${need==='voice'?(opt?'VOICE (OPTIONAL)':'VOICE SAMPLE'):'SONG'}</div>${a?`<div class="anm">${esc(nm(a))}</div><audio controls src="${a.url}" preload="metadata"></audio>`:`<div class="anm dim">${need==='voice'?(opt?'Leave empty for a new voice, or pick one to give it the accent.':'Pick a clean clip of the voice: 5 to 30 seconds, no music.'):'Pick a song.'}</div>`}<div class="apick">${audPills(need)}</div>`
+   +(id==='audio/follow-the-music'?`<div class="apick"><span class="sep">START AT</span>${[0,15,30,45,60,90].map(x=>`<button class="pill sm${(st.opt.fst||0)===x?' on':''}" data-a="opt|fst|${x}">${x}s</button>`).join('')}<span class="sep">LENGTH</span>${[5,10,19].map(x=>`<button class="pill sm${(st.opt.flen||10)===x?' on':''}" data-a="opt|flen|${x}">${x}s</button>`).join('')}</div><div class="anm dim">The video is as long as the clip. Add a photo with + to set the first frame.</div>`:'')+`</div>`}
+ const rs=st.ares.slice().reverse();
+ if(rs.length)h+=rs.map(r=>`<div class="acard"><div class="anm">${esc(r.name)}</div>${r.type==='video'?`<video src="${r.url}" controls playsinline referrerpolicy="no-referrer"></video><div class="apick"><button class="pill sm" data-a="libopen|${r.id}">Open</button></div>`:`<audio controls src="${r.url}" preload="none"></audio><div class="apick">${r.blob?`<button class="pill sm" data-a="aplay|${r.id}">Play in DJ Booth</button><button class="pill sm" data-a="adl|${r.id}">Download</button>`:`<a class="pill sm" href="${r.url}" target="_blank" rel="noopener">Open file</a>`}<button class="pill sm" data-a="ause|${r.id}">Use as input</button><button class="pill sm" data-a="avoice|${r.id}">Save as voice</button><button class="pill sm" data-a="alip|${r.id}">Lip sync it</button></div>`}</div>`).join('');
+ else if(!need)h+=`<div class="empty">${I('music','')}<div class="big">Your sound will appear here</div><div class="it">${esc(t.hint||'')}</div></div>`;
+ return `<div class="ascr">${h}</div>`}
+const songById=v=>st.ares.find(x=>x.id===v)||st.songs.find(x=>x.id===v);
+
 /* ---------- reference tags ---------- */
 const RMETA=LS.get('refmeta',{});
 const refMeta=r=>(r&&r.id&&RMETA[r.id])||{};
@@ -1343,6 +1458,17 @@ async function act(a,el,ev){
   case 'mkbg':autoSelect(true);break;
   case 'opt':{const [k2,v2]=v.split('|');st.opt[k2]=k2==='exp'||k2==='vup'?v2:+v2;rScreen();rDeck();break}
   case 'lipsong':{const s=st.songs.find(x=>x.id===v);if(s){st.lip={id:s.id,name:s.name,type:'audio',url:s.url,blob:s.blob}}rScreen();break}
+  case 'audsel':{const s=st.songs.find(x=>x.id===v);if(s){st.aud={...s,type:'audio'};audDur(st.aud)}render();break}
+  case 'audclear':st.aud=null;render();break;
+  case 'aresclear':st.ares=[];rScreen();break;
+  case 'audfile':{let f=$('#audf');if(!f){f=document.createElement('input');f.type='file';f.id='audf';f.accept='audio/*,.mp3,.m4a,.wav,.aac,.ogg,video/mp4,video/quicktime';f.hidden=true;document.body.appendChild(f);f.onchange=async()=>{const x=f.files[0];f.value='';if(!x)return;
+   if(x.type.startsWith('video')){const s={id:uid(),name:x.name,added:Date.now(),blob:x,url:URL.createObjectURL(x)};st.aud={...s,type:'audio'}}else{await importSongs([x]);const s=st.songs[st.songs.length-1];if(s)st.aud={...s,type:'audio'}}
+   if(st.aud)audDur(st.aud);render()}}f.click();break}
+  case 'aplay':playId(v);break;
+  case 'adl':{const s=songById(v);if(!s)break;const ext=/wav/.test((s.blob&&s.blob.type)||'')?'wav':/mp4|m4a|aac/.test((s.blob&&s.blob.type)||'')?'m4a':'mp3';const a=document.createElement('a');a.href=s.url;a.download=nm(s).replace(/[\/:*?"<>|]+/g,'-')+'.'+ext;document.body.appendChild(a);a.click();a.remove();break}
+  case 'ause':{const s=songById(v);if(s){st.aud={...s,type:'audio'};toast('Loaded as the input. Pick a tool like Split Stems, Clone Voice or Follow the Music.');render()}break}
+  case 'avoice':{const s=songById(v);if(s){addVoice(s.id);toast('Saved as a voice. It shows first (★) under Clone Voice and Accents.');render()}break}
+  case 'alip':{const s=songById(v);if(s){st.lip={id:s.id,name:s.name,type:'audio',url:s.url,blob:s.blob};setTool('video/lip-sync');toast(st.media&&st.media.type==='video'?'Voice picked. Generate when ready.':'Voice picked. Now load the video.')}break}
   case 'lipfile':{let f=$('#lipf');if(!f){f=document.createElement('input');f.type='file';f.id='lipf';f.accept='audio/*';f.hidden=true;document.body.appendChild(f);f.onchange=()=>{const x=f.files[0];if(x){st.lip={id:'lip'+uid(),name:x.name,type:'audio',url:URL.createObjectURL(x),blob:x,picked:1};rScreen()}f.value=''}}f.click();break}
   case 'cgo':closePanel();st.pend=null;send(true);break;
   case 'cq480':st.val.video.quality='480p';closePanel();render();send();break;
