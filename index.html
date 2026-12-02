@@ -359,7 +359,7 @@ const I=(n,c='ico')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="
 // [name, phase, needs, placeholder]
 const SECTIONS=[
  {id:'video',name:'Video',groups:[
-  ['Create',[['Text to Video',2,'','Describe the shot: who, what, where, camera, mood…'],['Image to Video',2,'image','What should happen in this picture?'],['Frames',2,'','Describe the motion from first to last frame…'],['20-Ref Video',3,'','Tag your references: @1 walks into @2…'],['Character Video',3,'','Pick a Character above, then describe the scene…']]],
+  ['Create',[['Reference Video',2,'','Tag your people: @Maria-face walks into the gym with @2…'],['Text to Video',2,'','Describe the shot: who, what, where, camera, mood…'],['Image to Video',2,'image','What should happen in this picture?'],['Frames',2,'','Describe the motion from first to last frame…'],['Character Video',3,'','Pick a Character above, then describe the scene…']]],
   ['Change',[['Edit a Clip',5,'video','What should change in this clip?'],['Face Swap Video',4,'video','Whose face goes in?'],['Try-On Video',4,'video','Pick an outfit from the Wardrobe…'],['Motion Transfer',5,'video','Pick a saved Move to copy…'],['Lip Sync',5,'video','Pick the voice or song to sync…'],['Restyle',5,'video','New look for this clip…']]],
   ['Length',[['Extend',5,'video','What happens next?'],['Continue',5,'video','Keep going from the last seconds…'],['Long Video',5,'','Write it in segments: 0–5s… 5–10s…'],['Scene Builder',5,'','Add shot cards in order…']]],
   ['Finish',[['Upscale Video',4,'video',''],['Frame Grabber',4,'video',''],['Rip Audio',6,'video',''],["Director's Cut",5,'',''],['Export Presets',5,'video','']]]]},
@@ -389,19 +389,22 @@ const SYN={'Cut Out':'cutout transparent png magic wand person','Remove Backgrou
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const TOOLS={};
 for(const s of SECTIONS)for(const [g,ts] of s.groups)for(const [n,ph,needs,hint] of ts){const id=s.id+'/'+slug(n);TOOLS[id]={id,sec:s.id,name:n,phase:ph,needs,hint,group:g}}
-const secTools=sec=>Object.values(TOOLS).filter(t=>t.sec===sec);
+const VIEWS=new Set(['library/uploads','library/references','library/screenshots','library/creations']);
+const ready=t=>t&&(WIRED.has(t.id)||t.phase<=1||VIEWS.has(t.id));
+const secTools=sec=>Object.values(TOOLS).filter(t=>t.sec===sec&&ready(t));
+const secSoon=sec=>Object.values(TOOLS).filter(t=>t.sec===sec&&!ready(t));
 const SEC=Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
 
 /* ---------- settings ---------- */
 const RATIOS=['16:9','9:16','1:1','4:5','3:4','4:3','2:3','3:2','21:9'];
 const VMODELS=[
- {v:'auto',label:'Auto',sub:'Wan 3.0 Prime',group:'',price:.061,t2v:'alibaba/wan-3.0-prime/text-to-video',i2v:'alibaba/wan-3.0-prime/image-to-video',sch:'wan3'},
- {v:'wan30p',label:'Wan 3.0 Prime',sub:'Text or image, up to 30s, audio, first + last frame',group:'Alibaba',price:.061,spicy:1,tag:'Spicy',t2v:'alibaba/wan-3.0-prime/text-to-video',i2v:'alibaba/wan-3.0-prime/image-to-video',sch:'wan3'},
- {v:'wan30',label:'Wan 3.0',sub:'Same controls, cheaper',group:'Alibaba',price:.04,spicy:1,tag:'Try',t2v:'alibaba/wan-3.0/text-to-video',i2v:'alibaba/wan-3.0/image-to-video',sch:'wan3'},
+ {v:'auto',label:'Auto',sub:'Wan 3.0 Prime',group:'',price:.061,t2v:'alibaba/wan-3.0-prime/text-to-video',i2v:'alibaba/wan-3.0-prime/image-to-video',r2v:'alibaba/wan-3.0-prime/reference-to-video',sch:'wan3'},
+ {v:'wan30p',label:'Wan 3.0 Prime',sub:'Reference, text or image, up to 30s, audio',group:'Alibaba',price:.061,spicy:1,tag:'Spicy',t2v:'alibaba/wan-3.0-prime/text-to-video',i2v:'alibaba/wan-3.0-prime/image-to-video',r2v:'alibaba/wan-3.0-prime/reference-to-video',sch:'wan3'},
+ {v:'wan30',label:'Wan 3.0',sub:'Same controls, cheaper',group:'Alibaba',price:.04,spicy:1,tag:'Try',t2v:'alibaba/wan-3.0/text-to-video',i2v:'alibaba/wan-3.0/image-to-video',r2v:'alibaba/wan-3.0/reference-to-video',sch:'wan3'},
  {v:'wan26s',label:'Wan 2.6 Spicy',sub:'Needs a first frame',group:'Alibaba',price:.07,spicy:1,tag:'Beta',i2v:'atlascloud/wan-2.6-spicy/image-to-video',sch:'gen'},
  {v:'wan22l',label:'Wan 2.2 Spicy LoRA',sub:'Needs a first frame',group:'Alibaba',price:.04,spicy:1,tag:'Beta',i2v:'alibaba/wan-2.2-spicy/image-to-video-lora',sch:'gen'},
  {v:'seed15',label:'Seedance 1.5 Spicy',sub:'Needs a first frame, 720p',group:'ByteDance',price:.049,spicy:1,tag:'Beta',i2v:'bytedance/seedance-v1.5-pro/image-to-video-spicy',sch:'gen'},
- {v:'wan27s',label:'Wan 2.7 Spicy',sub:'Not hooked up yet',group:'Coming',price:null,spicy:1,tag:'Soon'},
+ {v:'wan27s',label:'Wan 2.7 Spicy',sub:'Reference Video only · up to 4 photos, 15s, 720p+',group:'Alibaba',price:.12,spicy:1,tag:'Spicy',r2v:'atlascloud/wan-2.7-spicy/reference-to-video',sch:'w27s'},
  {v:'wan22i',label:'Wan 2.2 Turbo Spicy Infinite',sub:'Long video · Phase 5',group:'Coming',price:.026,spicy:1,tag:'Soon'},
  {v:'grok15',label:'Grok Imagine 1.5 Lite',sub:'Not hooked up yet',group:'Coming',price:.02,tag:'Soon'}];
 const IMODELS=[
@@ -474,10 +477,11 @@ const SHOTS={video:SHOT([{k:'move',label:'Move',opts:[{v:'none',label:'As descri
 const LIMITS=[{v:'auto',label:'Auto',sub:'App picks the best way'},{v:'sheet',label:'Reference sheet',sub:'Stitch photos into one grid image'},{v:'first',label:'Frame first',sub:'Build the still with Seedream, then animate'},{v:'smart',label:'Smart pick',sub:'Send only the best refs for the shot'},{v:'lora',label:'Use LoRA',sub:'When the model supports it'}];
 
 /* ---------- state ---------- */
-const st={screen:'home',sec:'video',tool:'video/text-to-video',prompt:'',refs:[],media:null,editRef:null,frames:{first:null,mid:null,last:null,midT:'3.0'},limit:'auto',spicy:true,val:{},open:null,lib:[],folder:'All',songs:[],pl:'all',cur:-1,dev:null,gen:false};
+const st={screen:'home',sec:'video',tool:'video/reference-video',prompt:'',refs:[],media:null,editRef:null,frames:{first:null,mid:null,last:null,midT:'3.0'},limit:'auto',spicy:true,val:{},open:null,lib:[],folder:'All',songs:[],pl:'all',cur:-1,dev:null,gen:false};
 for(const s of Object.keys(SET))st.val[s]=Object.fromEntries([...SET[s],...SHOTS[s]].map(x=>[x.k,x.def]));
 const LS={get(k,d){try{const v=localStorage.getItem('mm_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mm_'+k,JSON.stringify(v))}catch(e){}}};
-st.pins=LS.get('pins',['video/extend','edit/outfit-swap','edit/magic-select','edit/sharpen-restore','video/image-to-video','edit/face-swap','video/frames','audio/dj-booth']);
+st.pins=LS.get('pins',['video/reference-video','video/image-to-video','image/20-ref-shot','edit/outfit-swap','edit/quick-edit','image/character-shot','audio/dj-booth']);
+if(!LS.get('pinsv',0)){st.pins=['video/reference-video',...st.pins.filter(x=>x!=='video/reference-video')];LS.set('pinsv',1)}
 st.folders=LS.get('folders',[]);
 st.playlists=LS.get('playlists',[]);
 st.val=Object.assign(st.val,LS.get('val',{}));
@@ -574,7 +578,7 @@ function songName(){const s=st.songs[st.cur];return s?esc(s.name.replace(/\.[^.]
 function plName(){return st.pl==='all'?'All songs':esc((st.playlists.find(p=>p.id===st.pl)||{}).name||'All songs')}
 function rTop(){
  const aud=$('#aud'),playing=!aud.paused;
- const pins=st.pins.map(id=>TOOLS[id]).filter(Boolean).map(t=>`<button class="pill sm" data-a="tool|${t.id}" data-ctx="tool|${t.id}">${esc(t.name)}</button>`).join('');
+ const pins=st.pins.map(id=>TOOLS[id]).filter(ready).map(t=>`<button class="pill sm" data-a="tool|${t.id}" data-ctx="tool|${t.id}">${esc(t.name)}</button>`).join('');
  const ctl=`<button class="pbtn" data-a="pl|prev" aria-label="Previous">${I('prev','')}</button><button class="pbtn big" data-a="pl|toggle" aria-label="${playing?'Pause':'Play'}">${I(playing?'pause':'play','')}</button><button class="pbtn" data-a="pl|next" aria-label="Next">${I('next','')}</button>`;
  const info=`<div class="pinfo"><div class="ptitle" data-a="panel|dj">${songName()} <small>· ${plName()}</small></div><div class="bar" data-a="pl|seek"><i class="u-prog"></i></div></div>`;
  const pills=`<button class="pill sm" data-dd="playlist">Playlist<span class="car">▼</span></button><button class="pill sm" data-dd="song">Songs<span class="car">▼</span></button><button class="pill sm" data-a="import">+ Import</button>`;
@@ -601,7 +605,7 @@ function curModel(){const s=SET[st.sec].find(x=>x.k==='model');if(!s)return null
 // Per-second video rates by quality. Wan 3.0 Prime rates come from Marc's real Atlas bills
 // (480p $0.0612/s, 720p $0.126/s, 1080p $0.252/s); the rest are cautious guesses until measured.
 const VRATE={wan30p:{'480p':.0612,'720p':.126,'1080p':.252},auto:{'480p':.0612,'720p':.126,'1080p':.252},wan30:{'480p':.05,'720p':.10,'1080p':.20},
- wan26s:{'480p':.10,'720p':.10,'1080p':.15},wan22l:{'480p':.05,'720p':.08,'1080p':.12},seed15:{'480p':.05,'720p':.07,'1080p':.10}};
+ wan26s:{'480p':.10,'720p':.10,'1080p':.15},wan27s:{'480p':.12,'720p':.12,'1080p':.18},wan22l:{'480p':.05,'720p':.08,'1080p':.12},seed15:{'480p':.05,'720p':.07,'1080p':.10}};
 const money=x=>'$'+(x<10?x.toFixed(2):x.toFixed(2));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function rateFor(kind,model,res,base){const L=(LS.get('rates',{})||{})[model+'|'+res];if(L&&L.r>0)return{r:L.r,measured:true,at:L.at};return{r:base,measured:false}}
@@ -611,8 +615,8 @@ function quote(){
  if(sec==='audio'||sec==='library'||!t)return null;
  const n=id==='image/make-4'?4:Math.min(4,+(v.count||1));
  if(sec==='video'){
-  const model=id==='video/text-to-video'?m.t2v:m.i2v;if(!model)return null;
-  const res=String(v.quality||'480p').toLowerCase(),secs=parseInt(v.length)||5,tb=VRATE[m.v]||{};
+  const model=id==='video/text-to-video'?m.t2v:id==='video/reference-video'?m.r2v:m.i2v;if(!model)return null;
+  let res=String(v.quality||'480p').toLowerCase();if(m.sch==='w27s'&&res==='480p')res='720p';const res0=res,secs=parseInt(v.length)||5,tb=VRATE[m.v]||{};
   const R=rateFor('video',model,res,tb[res]??tb['1080p']??.3);
   return{kind:'video',model,label:m.label||'Video',res,secs,n,rate:R.r,measured:R.measured,each:R.r*secs,total:R.r*secs*n};
  }
@@ -627,6 +631,7 @@ function photoInfo(){
  if(st.sec!=='video')return null;const id=st.tool,first=vFirst();
  const all=[...(st.media?[st.media]:[]),...st.refs.filter(r=>!st.media||r.id!==st.media.id)].filter(x=>x.type!=='video');
  if(id==='video/text-to-video')return{t2v:true,sent:[],ignored:all};
+ if(id==='video/reference-video'){const p=refPlan(),sent=[...(p.mediaFirst?[st.media]:[]),...p.order.map(i=>st.refs[i])];return{r2v:true,t2v:false,sent,ignored:p.dropped.map(i=>st.refs[i]),lim:p.lim,model:p.model}}
  const sent=first?[first]:[];if(id==='video/frames'&&st.frames.last&&(curModel()||{}).sch==='wan3')sent.push(st.frames.last);
  const ids=new Set(sent.map(x=>x.id||x.url));return{t2v:false,sent,ignored:all.filter(x=>!ids.has(x.id||x.url))};
 }
@@ -723,7 +728,7 @@ function setTool(id){
  if(st.screen!=='create')go('create');else render();
  if(WIRED.has(id)){if(!st.live)toast(`${t.name} generates on your live site.`);else if(NOTE[id])toast(NOTE[id])}else if(t.phase>1)toast(`${t.name} is set up. It goes live in Phase ${t.phase}.`);
 }
-function setSec(id){st.sec=id;if(id!=='edit')st.editRef=null;const ts=secTools(id);if(!TOOLS[st.tool]||TOOLS[st.tool].sec!==id)st.tool=ts[0].id;if(st.screen!=='create')go('create');else render()}
+function setSec(id){st.sec=id;if(id!=='edit')st.editRef=null;const ts=secTools(id);if(!TOOLS[st.tool]||TOOLS[st.tool].sec!==id||!ready(TOOLS[st.tool]))st.tool=ts[0].id;if(st.screen!=='create')go('create');else render()}
 
 /* ---------- dropdowns ---------- */
 let ddKey=null;
@@ -808,7 +813,7 @@ const isLive=t=>t.phase<=1||(WIRED.has(t.id)&&st.live);
 const tile=(t,extra='')=>`<button class="tile" data-a="tool|${t.id}" data-ctx="tool|${t.id}">${esc(t.name)}${t.needs?`<small>Needs ${t.needs==='image'?'an image':'a video'}</small>`:''}<i class="ph${isLive(t)?' live':''}">${isLive(t)?'LIVE':'P'+(WIRED.has(t.id)?2:t.phase)}</i>${extra}</button>`;
 const PANELS={
  menu:()=>`<h2>Magic Media</h2><p class="sub">Everything, one tap away.</p><div class="tiles">${NAV.map(([id,n])=>`<button class="tile" data-a="${id==='home'?'go|home':id==='oracle'?'panel|oracle':id==='library'?'panel|library':'sec|'+id}">${n}</button>`).join('')}<button class="tile" data-a="panel|dj">DJ Booth</button><button class="tile" data-a="panel|scroll">The Scroll</button><button class="tile" data-a="panel|gsearch">Google Search Image</button><button class="tile" data-a="panel|bell">Notifications</button><button class="tile" data-a="panel|profile">Profile</button></div>`,
- sheet:(sec)=>`<h2>${esc(SEC[sec].name)}</h2><p class="sub">Every ${esc(SEC[sec].name.toLowerCase())} tool. LIVE works now; the rest show the phase they arrive in.</p>${SEC[sec].groups.map(([g])=>`<h3>${esc(g.toUpperCase())}</h3><div class="tiles">${secTools(sec).filter(t=>t.group===g).map(t=>tile(t)).join('')}</div>`).join('')}`,
+ sheet:(sec)=>{const soon=secSoon(sec);return `<h2>${esc(SEC[sec].name)}</h2><p class="sub">Every ${esc(SEC[sec].name.toLowerCase())} tool that works right now.</p>${SEC[sec].groups.map(([g])=>{const ts=secTools(sec).filter(t=>t.group===g);return ts.length?`<h3>${esc(g.toUpperCase())}</h3><div class="tiles">${ts.map(t=>tile(t)).join('')}</div>`:''}).join('')}${soon.length?`<p class="note" style="margin-top:14px">Being built next: ${soon.map(t=>esc(t.name)).join(', ')}. Each one shows up here when it works.</p>`:''}`},
  oracle:()=>`<div class="ohead"><video class="oav" src="${ORAB}" poster="${ORABP}" muted playsinline preload="auto" disablepictureinpicture></video><div><h2>The Oracle</h2><p class="sub">Find any tool, or learn how to do something. Talking to her and having her set up jobs comes in Phase 7.</p></div></div>
   <div class="tabs"><button class="pill sm${st.oTab!=='teach'?' on':''}" data-a="otab|find">Find a tool</button><button class="pill sm${st.oTab==='teach'?' on':''}" data-a="otab|teach">Teach me</button></div>
   ${st.oTab==='teach'?LESSONS.map(([q,steps,tool])=>`<details class="lesson"><summary>${esc(q)}</summary><ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${tool?`<div class="row"><button class="pill sm red" data-a="tool|${tool}">Open ${esc(TOOLS[tool].name)}</button></div>`:''}</details>`).join(''):`<div class="prow2"><input class="field" id="oq" placeholder="Try: cut out, vector, 3d, logo on, voice…" autocomplete="off"></div>
@@ -827,14 +832,14 @@ const PANELS={
   <div class="row scroll" style="gap:6px;padding-bottom:4px">${fl.map(f=>`<button class="pill sm${f===st.folder?' on':''}" data-a="folder|${esc(f)}">${esc(f)}</button>`).join('')}<button class="pill sm" data-a="newfolder">+ Folder</button></div>
   <div class="prow2" style="margin:10px 0"><button class="btn" data-a="libup">${I('upload')}Upload here</button><span style="color:var(--soft);font-style:italic">or paste a screenshot, or drag files in</span></div>
   ${items.length?`<div class="grid">${items.map(x=>`<button class="gi" data-a="libopen|${x.id}" data-ctx="lib|${x.id}" style="${x.type==='image'?`background-image:url(${x.url})`:''}" title="${esc(x.name)}">${x.type==='video'?'<span class="vt">VIDEO</span>':''}</button>`).join('')}</div>`:`<div class="note">Nothing in ${esc(st.folder)} yet.</div>`}
-  <h3>ROSTER</h3><div class="tiles">${secTools('library').filter(t=>t.group==='Roster').map(t=>tile(t)).join('')}</div>`},
+  `},
  dj:()=>{
   const list=plSongs();
   return `<h2>DJ Booth</h2><p class="sub">Import once from your Files app; it lives here. ${db?'Songs stay on this device.':'Songs last this session here.'}</p>
   <div class="prow2"><button class="btn" data-a="import">+ Import songs</button><button class="btn lt" data-a="newpl">+ New playlist</button></div>
   <div class="row scroll" style="gap:6px;margin:12px 0 8px">${[{id:'all',name:'All songs'},...st.playlists].map(p=>`<button class="pill sm${p.id===st.pl?' on':''}" data-a="plsel|${p.id}">${esc(p.name)}</button>`).join('')}</div>
   ${list.length?`<div class="songs">${list.map(s=>`<div class="song${st.songs[st.cur]&&st.songs[st.cur].id===s.id?' on':''}"><button data-a="play|${s.id}" aria-label="Play">${I(st.songs[st.cur]&&st.songs[st.cur].id===s.id&&!aud.paused?'pause':'play')}</button><span class="nm">${esc(s.name.replace(/\.[^.]+$/,''))}</span>${st.playlists.length?`<select data-song="${s.id}" aria-label="Add to playlist"><option value="">Add to…</option>${st.playlists.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`:''}<button data-a="${st.pl==='all'?'delsong':'unpl'}|${s.id}">${st.pl==='all'?'Delete':'Remove'}</button></div>`).join('')}</div>`:'<div class="note">No songs here yet. Tap Import songs and pick them from Files.</div>'}
-  <h3>COMING TO AUDIO</h3><div class="tiles">${secTools('audio').filter(t=>t.id!=='audio/dj-booth').map(t=>tile(t)).join('')}</div>`},
+  `},
  profile:()=>`<h2>Marc</h2><p class="sub">Private. Only you get in.</p>${st.live?`<div class="prow2" style="margin-bottom:12px"><span class="note" style="flex:1;font-style:normal">Engine: <b>${st.engine?'Atlas connected':'add ATLASCLOUD_API_KEY in Netlify'}</b> · Atlas balance: <b>${st.bal!=null?money(st.bal):'—'}</b></span><button class="btn lt" data-a="panel|spend">Spending</button><button class="btn" data-a="lock">Lock now</button></div>`:'<div class="note" style="margin-bottom:12px">This is the preview. The lock and the engine run on your live site.</div>'}<div class="tiles">${[['Engine','Atlas Cloud + other services',2],['Spend Meter','Every service in one number',7],['Passkey Lock','Face ID / fingerprint only',8],['Model Scorecard','Your ratings per model',7],['Block Log','Which model refused what',7],['Defaults','Your go-to models and sizes',2]].map(([n,s,p])=>`<button class="tile" data-a="soonp|${n}|${p}">${n}<small>${s}</small><i class="ph">P${p}</i></button>`).join('')}</div>`,
  confirm:()=>{const P=st.pend||{},Q=P.Q,PI=P.PI,v=st.val[st.sec]||{};let h='';
   const thumbs=a=>`<div class="thumbs">${a.map(x=>`<i style="${x.type==='image'?`background-image:url(${x.url})`:''}"></i>`).join('')}</div>`;
@@ -843,16 +848,16 @@ const PANELS={
   if(!P.blocked&&P.overBal&&Q)h+=`<div class="warnbox">This costs about ${money(Q.total)}, more than the ${money(st.bal)} left in Atlas. Nothing was sent.</div>`;
   if(!P.blocked&&P.overCap&&Q)h+=`<div class="warnbox">This would pass your ${money(st.cap)} daily limit (${money(P.cs||0)} used today). Nothing was sent.</div>`;
   if(PI&&PI.t2v&&PI.ignored.length)h+=`<div class="warnbox">Text to Video sends only your words. ${PI.ignored.length>1?`None of your ${PI.ignored.length} photos go to the model, so the people won't match.`:"Your photo doesn't go to the model, so the person won't match."}</div>${thumbs(PI.ignored.slice(0,8))}`;
-  else if(PI&&!PI.t2v){h+=PI.sent.length?`<div class="okbox">This model gets ${PI.sent.length>1?'these 2 photos (first and last frame)':'one photo, the first frame'}:</div>${thumbs(PI.sent)}`:'';
-   if(PI.ignored.length)h+=`<div class="warnbox">Your other ${PI.ignored.length} photo${PI.ignored.length>1?'s are':' is'} not sent. Video models here only take the first frame.</div>`}
+  else if(PI&&!PI.t2v){h+=PI.sent.length?`<div class="okbox">${PI.r2v?`These ${PI.sent.length} photo${PI.sent.length>1?'s go':' goes'} to the model, in this order (Image 1 first):`:`This model gets ${PI.sent.length>1?'these 2 photos (first and last frame)':'one photo, the first frame'}:`}</div>${thumbs(PI.sent)}`:PI.r2v?'<div class="warnbox">Add your photos with + first. Reference Video needs at least one.</div>':'';
+   if(PI.ignored.length)h+=`<div class="warnbox">${PI.ignored.length} photo${PI.ignored.length>1?'s':''} left out: ${PI.r2v?`${esc(PI.model)} takes up to ${PI.lim}. Tag the ones that matter so they go first.`:'Video models here only take the first frame.'}</div>`}
   if(Q)h+=`<div class="row2"><span>${esc(Q.label)} · ${esc(Q.res)}${Q.kind==='video'?' · '+Q.secs+'s':''}${Q.n>1?' · ×'+Q.n:''}</span><b>${Q.measured?'':'about '}${money(Q.total)}</b></div><small>${Q.measured?'Based on your last real Atlas charge for this exact setup.':'Estimate. After it finishes, the app reads your Atlas balance and shows the real charge.'}</small>`;
   else h+=`<div class="warnbox">The app doesn't know this model's price yet.</div>`;
   if(st.bal!=null&&Q)h+=`<div class="row2"><span>Atlas balance</span><b>${money(st.bal)} → ${money(Math.max(0,st.bal-Q.total))}</b></div>`;
   const cs=todaySpent();if(st.cap>0&&cs!=null)h+=`<div class="row2"><span>Today (resets ${esc(nextReset())})</span><b>${money(cs)} of ${money(st.cap)}</b></div>`;
   const stop=P.blocked||P.overCap||P.overBal;let b='';
-  if(PI&&PI.t2v&&PI.ignored.length)b+=`<button class="btn" data-a="ci2v">Use Image to Video</button>`;
+  if(PI&&PI.t2v&&PI.ignored.length)b+=`<button class="btn" data-a="cr2v">Use Reference Video</button><button class="btn lt" data-a="ci2v">Use Image to Video</button>`;
   if(!stop)b+=`<button class="btn${PI&&PI.t2v&&PI.ignored.length?' lt':''}" data-a="cgo">${PI&&PI.t2v&&PI.ignored.length?'Make it without photos':'Make it'}${Q?' · '+money(Q.total):''}</button>`;
-  if(Q&&Q.kind==='video'&&Q.res!=='480p')b+=`<button class="btn lt" data-a="cq480">Use 480p instead</button>`;
+  if(Q&&Q.kind==='video'&&Q.res!=='480p'&&!/wan-2\.7-spicy/.test(Q.model))b+=`<button class="btn lt" data-a="cq480">Use 480p instead</button>`;
   if(Q&&Q.kind==='video'&&Q.secs>5)b+=`<button class="btn lt" data-a="cs5">Make it 5s</button>`;
   if(P.overCap||(P.blocked&&/limit/i.test(P.blocked)))b+=`<button class="btn lt" data-a="panel|spend">Change daily limit</button>`;
   b+=`<button class="btn lt" data-a="close">Cancel</button>`;
@@ -895,7 +900,7 @@ if(name==='scroll'&&!st.notes.length){const n={id:uid(),title:'',body:'',updated
   const save=()=>{const n=curNote();if(!n)return;n.title=nt.value;n.body=nb.value;n.updated=Date.now();$('#ns').textContent='Saving…';clearTimeout(tm);tm=setTimeout(()=>{st.notes.sort((a,b)=>b.updated-a.updated);LS.set('notes',st.notes);$('#ns').textContent='Saved';links();const pl=$('.panel .pill.on[data-a^="nopen"]');if(pl)pl.textContent=nt.value||'Untitled'},350)};
   if(nt){nt.oninput=save;nb.oninput=save;links()}
   nq.oninput=()=>{st.nq=nq.value;const pos=nq.selectionStart;panel('scroll');const x=$('#nq');x.focus();x.setSelectionRange(pos,pos)}}
- if(name==='oracle'&&st.oTab!=='teach'){const q=$('#oq');const draw=()=>{const s=q.value.trim().toLowerCase();const ts=Object.values(TOOLS).filter(t=>!s||s.split(/\s+/).every(w=>(t.name+' '+t.group+' '+t.sec+' '+(t.hint||'')+' '+(SYN[t.name]||'')).toLowerCase().includes(w)));$('#ores').innerHTML=ts.slice(0,s?60:24).map(t=>tile(t,`<span class="pinb${st.pins.includes(t.id)?' on':''}" data-a="pin|${t.id}" role="button" aria-label="Pin">★</span>`)).join('')||'<div class="note">No tool by that name yet. Asking the Oracle for anything comes in Phase 7.</div>'};q.oninput=draw;draw();setTimeout(()=>q.focus(),50)}
+ if(name==='oracle'&&st.oTab!=='teach'){const q=$('#oq');const draw=()=>{const s=q.value.trim().toLowerCase();const ts=Object.values(TOOLS).filter(t=>ready(t)&&(!s||s.split(/\s+/).every(w=>(t.name+' '+t.group+' '+t.sec+' '+(t.hint||'')+' '+(SYN[t.name]||'')).toLowerCase().includes(w))));$('#ores').innerHTML=ts.slice(0,s?60:24).map(t=>tile(t,`<span class="pinb${st.pins.includes(t.id)?' on':''}" data-a="pin|${t.id}" role="button" aria-label="Pin">★</span>`)).join('')||'<div class="note">No working tool by that name yet.</div>'};q.oninput=draw;draw();setTimeout(()=>q.focus(),50)}
  if(name==='gsearch'){const gq=$('#gq');const u=()=>$('#glink').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(gq.value);gq.oninput=u;$('#gform').onsubmit=e=>{e.preventDefault();$('#glink').click()};setTimeout(()=>gq.focus(),50)}
  if(name==='newfolder'){$('#nfform').onsubmit=e=>{e.preventDefault();const v=$('#nfq').value.trim();if(!v)return;if(!st.folders.includes(v))st.folders.push(v);LS.set('folders',st.folders);if(pendingMove){moveTo(v)}else{st.folder=v;panel('library')}};setTimeout(()=>$('#nfq').focus(),50)}
  if(name==='newpl'){$('#npform').onsubmit=e=>{e.preventDefault();const v=$('#npq').value.trim();if(!v)return;const p={id:uid(),name:v,songs:[]};st.playlists.push(p);LS.set('playlists',st.playlists.map(x=>({id:x.id,name:x.name,songs:x.songs})));st.pl=p.id;panel('dj');rTop()};setTimeout(()=>$('#npq').focus(),50)}
@@ -960,8 +965,8 @@ function mic(){
 
 /* ---------- generate (shell) ---------- */
 /* ---------- engine (Phase 2) ---------- */
-const WIRED=new Set(['image/character-shot','image/product-set','video/text-to-video','video/image-to-video','video/frames','image/text-to-image','image/make-4','image/20-ref-shot','image/product-shot','image/style-change','edit/quick-edit','edit/replace-object','edit/remove-object','edit/outfit-swap','edit/body-fix','edit/hair-makeup','edit/tattoo','edit/change-text','edit/color-adjust','edit/3d-render','design/flyer','design/thumbnail','design/logo','design/social-post','design/text-in-image','design/website-hero','design/ad','design/logo-on-item','design/apparel-mockups']);
-const NOTE={'edit/replace-object':'Describe what to swap. Tap-to-select arrives in Phase 4.','edit/remove-object':'Say what to remove. Tap-to-select arrives in Phase 4.','edit/outfit-swap':'Body Lock and Protect are sent as instructions until Protect Paint arrives.','edit/body-fix':'Use How much 10–25% for small changes.','design/logo-on-item':'Load the item photo, add your logo with +, then Generate.','video/frames':'First and last frame work now. The middle frame comes later.'};
+const WIRED=new Set(['video/reference-video','image/character-shot','image/product-set','video/text-to-video','video/image-to-video','video/frames','image/text-to-image','image/make-4','image/20-ref-shot','image/product-shot','image/style-change','edit/quick-edit','edit/replace-object','edit/remove-object','edit/outfit-swap','edit/body-fix','edit/hair-makeup','edit/tattoo','edit/change-text','edit/color-adjust','edit/3d-render','design/flyer','design/thumbnail','design/logo','design/social-post','design/text-in-image','design/website-hero','design/ad','design/logo-on-item','design/apparel-mockups']);
+const NOTE={'video/reference-video':'Add your photos with +, tap them to tag who is who. This is Reference-to-Video, the setup from your best videos.','edit/replace-object':'Describe what to swap. Tap-to-select arrives in Phase 4.','edit/remove-object':'Say what to remove. Tap-to-select arrives in Phase 4.','edit/outfit-swap':'Body Lock and Protect are sent as instructions until Protect Paint arrives.','edit/body-fix':'Use How much 10–25% for small changes.','design/logo-on-item':'Load the item photo, add your logo with +, then Generate.','video/frames':'First and last frame work now. The middle frame comes later.'};
 const PREFIX={'edit/replace-object':'Replace only the object described; keep everything else identical: ','edit/remove-object':'Remove the following and fill the area naturally; keep everything else identical: ','edit/outfit-swap':'Change only the clothing. Keep the face, hair, skin, body shape, chest size, waist, hips, legs, pose, lighting and background exactly the same. New outfit: ','edit/body-fix':'Keep the person and photo identical except this body change: ','edit/hair-makeup':'Change only the hair and makeup as described; keep the face identity identical: ','edit/tattoo':'Tattoo change only: ','edit/change-text':'Change only the text in the image as described; keep the font style and everything else: ','edit/color-adjust':'Color and light adjustment only; keep all content identical: ','edit/3d-render':'Turn this image into a 3D render: ','image/style-change':'Restyle this image: ','image/product-shot':'Professional product photo of the item from image 1: ','image/product-set':'A set of professional product photos of the item from image 1, different angle and setting each time: ','image/character-shot':'Keep the exact face, body and proportions of the person in the reference images. ','design/logo-on-item':'Put the logo from the last image onto the item in the first image so it looks physically printed, stitched or engraved on it, matching the surface, curve, lighting and perspective. Keep the item otherwise identical. ','design/apparel-mockups':'Realistic apparel product mockup showing this logo on the garment: '};
 const SIZES={'2K':{'1:1':'2048*2048','4:3':'2304*1728','3:4':'1728*2304','16:9':'2848*1600','9:16':'1600*2848','3:2':'2496*1664','2:3':'1664*2496','21:9':'3136*1344','4:5':'1840*2300','17:22':'1856*2400'},'4K':{'1:1':'3072*3072','4:3':'3456*2592','3:4':'2592*3456','16:9':'4096*2304','9:16':'2304*4096','3:2':'3744*2496','2:3':'2496*3744','21:9':'4704*2016','4:5':'2752*3440','17:22':'2720*3520'}};
 const DSIZE={'Post 1:1':'1:1','Portrait 4:5':'4:5','Story 9:16':'9:16','Flyer 8.5×11':'17:22','Banner 16:9':'16:9','Thumbnail 16:9':'16:9','Logo square':'1:1'};
@@ -1006,19 +1011,31 @@ async function send(force){
   if(overCap||overBal||(Q&&Q.total>1)||(PI&&PI.ignored.length)){st.pend={Q,PI,overCap,overBal,cs};panel('confirm');return}
  }
  const hasImg=sec==='video'?!!(id!=='video/text-to-video'):(mediaFirst||st.refs.length>0);
+ if(sec==='video'&&id==='video/reference-video'&&plan.r2v&&!plan.w27)core=core.replace(/\bimage (\d+)/g,'Image $1');
  const prompt=((PREFIX[id]||'')+core+' '+vibe(sec,v,hasImg)).trim();
  oracleSpeak(true);
  try{
   st.batch={total:n,left:n,model:'Uploading references…',t0:Date.now()};st.results=[];rScreen();
   if(sec==='video'){
-   if(!m.t2v&&!m.i2v){st.batch=null;rScreen();toast(m.label+' is not hooked up yet. Pick Wan 3.0 Prime.');return}
+   if(!m.t2v&&!m.i2v&&!(m.r2v&&id==='video/reference-video')){st.batch=null;rScreen();toast(m.label+' is not hooked up yet. Pick Wan 3.0 Prime.');return}
+   kind='video';
+   if(id==='video/reference-video'){
+    if(!m.r2v)throw new Error(m.label+" can't do Reference Video. Pick Wan 3.0 Prime or Wan 2.7 Spicy.");
+    const use=[];if(plan.mediaFirst)use.push(st.media);for(const ri of plan.order)use.push(st.refs[ri]);
+    if(!use.length)throw new Error('Add your photos with + first.');
+    model=m.r2v;const urls=[];for(const x of use)urls.push(await hostUrl(x));
+    const len=parseInt(v.length)||5,rat=['16:9','4:3','1:1','3:4','9:16'].includes(v.ratio)?v.ratio:null;
+    if(m.sch==='w27s')Object.assign(input,{prompt,reference_images:urls,resolution:v.quality==='1080p'?'1080P':'720P',duration:Math.min(15,Math.max(2,len)),aspect_ratio:rat||'auto'});
+    else Object.assign(input,{prompt,refers:urls.map(u=>({url:u,type:'image'})),resolution:(v.quality||'480p').toLowerCase(),duration:Math.min(30,Math.max(2,len)),ratio:rat||'adaptive',audio:v.audio!=='Off',seed:-1});
+    if(plan.dropped.length)toast(`${m.label} takes up to ${plan.lim} photos; left out: ${plan.dropped.map(i=>tokFor(i)).join(', ')}.`);
+   }else{
    const first=vFirst();
    if(id!=='video/text-to-video'&&!first)throw new Error('Load a first frame or image.');
-   kind='video';
    if(first){if(!m.i2v)throw new Error(m.label+' needs a different setup.');model=m.i2v;input.image=await hostUrl(first);if(id==='video/frames'&&st.frames.last&&m.sch==='wan3')input.last_image=await hostUrl(st.frames.last)}
    else{if(!m.t2v)throw new Error(m.label+' needs a first frame. Use Image to Video, or pick Wan 3.0 Prime.');model=m.t2v;if(m.sch==='wan3')input.ratio=['16:9','4:3','1:1','3:4','9:16'].includes(v.ratio)?v.ratio:'adaptive'}
    input.prompt=prompt;input.resolution=(v.quality||'1080p').toLowerCase();input.duration=parseInt(v.length)||5;input.seed=-1;if(m.sch==='wan3')input.audio=v.audio!=='Off';
    if(id==='video/frames'&&st.frames.mid)toast('Middle frame is skipped for now; first and last are used.');
+   }
   }else{
    const im=sec==='image'||sec==='edit'?m:IMODELS[0];
    if(!im.edit){st.batch=null;rScreen();toast((im.label||'That model')+' is not hooked up yet.');return}
@@ -1104,17 +1121,18 @@ function resolveTok(name){if(/^\d{1,2}$/.test(name)){const i=+name-1;return st.r
 function refPlan(){
  const t=TOOLS[st.tool]||{},sec=st.sec,text=st.prompt||'';const used=[],unknown=[];const re=new RegExp(TOKSRC,'g');let m;
  while((m=re.exec(text))){const i=resolveTok(m[1]);if(i<0){if(!unknown.includes(m[0]))unknown.push(m[0])}else if(!used.includes(i))used.push(i)}
- if(sec==='video')return{video:true,used,unknown,order:[],map:{},mediaFirst:false,dropped:[]};
- const mediaFirst=!!(st.media&&(t.needs||sec==='edit'||st.tool==='design/logo-on-item'));
- const im=(sec==='image'||sec==='edit')?(curModel()||IMODELS[0]):IMODELS[0];
+ const r2v=sec==='video'&&st.tool==='video/reference-video',vm=r2v?(curModel()||{}):null;
+ if(sec==='video'&&!r2v)return{video:true,used,unknown,order:[],map:{},mediaFirst:false,dropped:[]};
+ const mediaFirst=r2v?!!(st.media&&st.media.type!=='video'&&!st.refs.some(r=>r.id&&r.id===st.media.id)):!!(st.media&&(t.needs||sec==='edit'||st.tool==='design/logo-on-item'));
+ const im=r2v?{lim:vm.sch==='w27s'?4:10,label:vm.label||'Reference Video'}:(sec==='image'||sec==='edit')?(curModel()||IMODELS[0]):IMODELS[0];
  const map={};const same=mediaFirst?st.refs.findIndex(r=>r.id&&st.media&&r.id===st.media.id):-1;if(same>=0)map[same]=1;
  const lim=Math.max(0,(im.lim||14)-(mediaFirst?1:0));
- const all=[...used,...st.refs.map((_,i)=>i).filter(i=>!used.includes(i))].filter(i=>i!==same);
+ const all=[...used,...st.refs.map((_,i)=>i).filter(i=>!used.includes(i))].filter(i=>i!==same&&!(r2v&&st.refs[i].type==='video'));
  const order=all.slice(0,lim),dropped=all.slice(lim);order.forEach((ri,k)=>map[ri]=k+1+(mediaFirst?1:0));
- return{used,unknown,order,map,mediaFirst,dropped,model:im.label,lim:im.lim||14}
+ return{used,unknown,order,map,mediaFirst,dropped,model:im.label,lim:im.lim||14,r2v,w27:r2v&&vm.sch==='w27s'}
 }
-function compileTags(text,p){return text.replace(new RegExp(TOKSRC,'g'),(x,name)=>{const i=resolveTok(name);if(i<0)return x;const lab=refMeta(st.refs[i]).label||'';if(p.video)return lab||'the reference';const n=p.map[i];if(!n)return lab||'that photo';return `image ${n}`+(lab?` (${lab})`:'')})}
-function roleText(p){if(p.video)return '';const a=[];for(const [i,n] of Object.entries(p.map)){const m=refMeta(st.refs[+i]);if(m.role&&ROLE_TXT[m.role])a.push(ROLE_TXT[m.role](n));if(m.note)a.push(`Image ${n}: ${m.note.replace(/[.!]+$/,'')}.`)}return a.join(' ')}
+function compileTags(text,p){return text.replace(new RegExp(TOKSRC,'g'),(x,name)=>{const i=resolveTok(name);if(i<0)return x;const lab=refMeta(st.refs[i]).label||'';if(p.video)return lab||'the reference';const n=p.map[i];if(!n)return lab||'that photo';if(p.w27)return `${lab||'the person'}@image${n}`;return `${p.r2v?'Image':'image'} ${n}`+(lab?` (${lab})`:'')})}
+function roleText(p){if(p.video)return '';if(p.r2v){const s=roleText({...p,r2v:false});return p.w27?s:s.replace(/\b[iI]mage (\d+)/g,'Image $1')}const a=[];for(const [i,n] of Object.entries(p.map)){const m=refMeta(st.refs[+i]);if(m.role&&ROLE_TXT[m.role])a.push(ROLE_TXT[m.role](n));if(m.note)a.push(`Image ${n}: ${m.note.replace(/[.!]+$/,'')}.`)}return a.join(' ')}
 const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20};
 function voiceTags(t){
  t=t.replace(/\b(?:photo|picture|pic|image|reference|ref)\s+(?:number\s+)?(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/gi,(x,n)=>{const k=/\d/.test(n)?+n:NUMW[n.toLowerCase()];return st.refs[k-1]?tokFor(k-1):x});
@@ -1182,6 +1200,7 @@ async function act(a,el,ev){
   case 'cgo':closePanel();st.pend=null;send(true);break;
   case 'cq480':st.val.video.quality='480p';closePanel();render();send();break;
   case 'cs5':st.val.video.length='5s';closePanel();render();send();break;
+  case 'cr2v':closePanel();setTool('video/reference-video');if(((curModel()||{}).r2v)==null){st.val.video.model='wan30p'}render();send();break;
   case 'ci2v':closePanel();if(!st.media&&st.refs[0]){st.media={...st.refs[0]};st.editRef=null}setTool('video/image-to-video');send();break;
   case 'cap':st.cap=+v;LS.set('cap',st.cap);panel('spend');render();break;
   case 'billrefresh':toast('Checking Atlas…');refreshBilling(7);break;
