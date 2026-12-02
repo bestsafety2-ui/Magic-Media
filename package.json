@@ -1,0 +1,8 @@
+{
+  "name": "magic-media",
+  "private": true,
+  "description": "Magic Media. The server uses Netlify Blobs to keep your Library in sync across devices.",
+  "dependencies": {
+    "@netlify/blobs": "10.7.13"
+  }
+}
