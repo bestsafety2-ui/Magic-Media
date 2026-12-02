@@ -1351,7 +1351,7 @@ async function syncNow(){
   for(const id of gone)meta.push({id,del:1,t:Date.now()});
   const docs=(arr,map,tk)=>arr.filter(d=>{const r=(map||{})[d.id];return d.id&&(!r||(d[tk]||0)>(r.t||0))}).map(d=>({...d,t:d[tk]||0}));
   const chars=docs(st.chars,idx.chars,'t'),notes=docs([...st.notes,...LS.get('ndelt',[])],idx.notes,'updated');
-  const ph=JSON.stringify(prefsNow()),prefs=ph!==LS.get('prefsh','')?{...prefsNow(),t:Date.now()}:null;
+  const pn=prefsNow(),ph=JSON.stringify(pn),blank=!pn.folders.length&&!pn.playlists.length&&!Object.keys(pn.refmeta).length&&!pn.voices.length,prefs=ph!==LS.get('prefsh','')&&!blank?{...pn,t:Date.now()}:null;
   if(meta.length||chars.length||notes.length||prefs){idx=await api('vmeta',jpost({items:meta,chars,notes,prefs}));LS.set('vdel',LS.get('vdel',[]).filter(x=>!gone.includes(x)));LS.set('ndelt',[]);if(prefs){LS.set('prefst',prefs.t);LS.set('prefsh',ph)}}
   await pullAll(idx);SY.t=Date.now();
  }catch(e){SY.err=e.message||'Could not reach your storage'}
@@ -1376,7 +1376,10 @@ async function pullAll(idx){
  for(const n of Object.values(idx.notes||{})){const l=st.notes.find(x=>x.id===n.id);if(n.del){if(l&&(n.t||0)>=(l.updated||0)){st.notes=st.notes.filter(x=>x.id!==n.id);changed=true}continue}
   if(!l||(n.t||0)>(l.updated||0)){st.notes=st.notes.filter(x=>x.id!==n.id).concat([{id:n.id,title:n.title||'',body:n.body||'',updated:n.t||0}]);changed=true}}
  st.notes.sort((a,b)=>b.updated-a.updated);LS.set('notes',st.notes);if(!st.notes.some(n=>n.id===st.noteId))st.noteId=(st.notes[0]||{}).id||null;
- const P=idx.prefs;if(P&&(P.t||0)>LS.get('prefst',0)){if(Array.isArray(P.folders)){st.folders=P.folders;LS.set('folders',st.folders)}if(Array.isArray(P.playlists)){st.playlists=P.playlists;LS.set('playlists',st.playlists)}Object.assign(RMETA,P.refmeta||{});LS.set('refmeta',RMETA);if(Array.isArray(P.voices))LS.set('voices',P.voices);LS.set('prefst',P.t);LS.set('prefsh',JSON.stringify(prefsNow()));changed=true}
+ const P=idx.prefs;if(P&&(P.t||0)>LS.get('prefst',0)){ // merge, never wipe: a new device must not erase folders or playlists made elsewhere
+  if(Array.isArray(P.folders)){st.folders=[...new Set([...st.folders,...P.folders])];LS.set('folders',st.folders)}
+  if(Array.isArray(P.playlists)){for(const q of P.playlists){if(!q||!q.id)continue;const l=st.playlists.find(x=>x.id===q.id);if(l){l.name=q.name||l.name;l.songs=[...new Set([...(l.songs||[]),...(q.songs||[])])]}else st.playlists.push({id:q.id,name:q.name||'Playlist',songs:q.songs||[]})}LS.set('playlists',st.playlists)}
+  Object.assign(RMETA,P.refmeta||{});LS.set('refmeta',RMETA);if(Array.isArray(P.voices))LS.set('voices',[...new Set([...LS.get('voices',[]),...P.voices])].slice(0,12));LS.set('prefst',P.t);changed=true}
  if(changed){rTop();if(st.open&&['library','dj','chars','scroll'].includes(st.open)&&!edit())panel(st.open);if(st.screen==='create')render()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-SY.t>60e3)syncSoon(800)});
 setInterval(()=>{if(!document.hidden)syncSoon(100)},180e3);
