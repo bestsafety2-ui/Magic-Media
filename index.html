@@ -267,9 +267,9 @@ button{font:inherit;color:inherit}
 textarea.hl{position:relative;z-index:1;width:100%;background:transparent!important;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink);scrollbar-width:none}
 textarea.hl::-webkit-scrollbar{display:none}
 textarea.hl::placeholder{color:#8d7c70;-webkit-text-fill-color:#8d7c70}
-.tg{background:linear-gradient(#f8e7bd,#ecd193);color:var(--wine2);border-radius:.35em;box-shadow:0 0 0 1px #c9a05c}
-.tg i{font-style:normal;color:transparent;background:#e8d2a8 center/cover;border-radius:.3em;box-shadow:inset 0 0 0 1px rgba(122,80,30,.55)}
-.tg.bad{background:#f6d5d5;color:#8a1020;box-shadow:0 0 0 1px #c0505a}
+.hlm .tg{background:linear-gradient(#f8e7bd,#ecd193);color:var(--wine2);border-radius:.35em;box-shadow:0 0 0 1px #c9a05c}
+.hlm .tg i{font-style:normal;color:transparent;background:#e8d2a8 center/cover;border-radius:.3em;box-shadow:inset 0 0 0 1px rgba(122,80,30,.55)}
+.hlm .tg.bad{background:#f6d5d5;color:#8a1020;box-shadow:0 0 0 1px #c0505a}
 #comp .hlw{background:rgba(255,251,245,.97);border-radius:14px}
 .ref span{max-width:calc(100% - .3em);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ref .rr{position:absolute;right:1px;top:1px;font:700 .5em/1.5 Cinzel,serif;background:var(--wine);color:#fff;border-radius:99px;padding:0 .35em;letter-spacing:.03em}
@@ -281,6 +281,17 @@ textarea.hl::placeholder{color:#8d7c70;-webkit-text-fill-color:#8d7c70}
 .cplan .pi b{font:700 11px Cinzel,serif;color:#8d6a45}
 .cplan .warn{flex:none;padding:3px 9px;border-radius:99px;background:#f6d5d5;color:#8a1020;white-space:nowrap}
 .cplan .lbl{flex:none;font:700 11px Cinzel,serif;letter-spacing:.06em;color:#9a7a55}
+.genb small.gbal{font-size:.72em;color:#e9c98f;opacity:.95}
+.money{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px}
+.money .big{font:700 clamp(30px,6vw,40px)/1 Cinzel,serif;color:var(--wine)}
+.money .row2{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:500 17px/1.3 'Cormorant Garamond',serif;color:var(--ink);border-bottom:1px solid var(--line);padding:6px 0}
+.money .row2 b{font:700 17px 'Cormorant Garamond',serif;white-space:nowrap}
+.money .warnbox{padding:12px 14px;border-radius:14px;background:#f6d5d5;color:#7a0d1a;border:1px solid #d99;font:500 17px/1.35 'Cormorant Garamond',serif}
+.money .okbox{padding:12px 14px;border-radius:14px;background:#f3ead8;color:var(--ink);border:1px solid var(--line);font:500 17px/1.35 'Cormorant Garamond',serif}
+.money .thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.money .thumbs i{width:44px;height:44px;border-radius:10px;background:#e8d2a8 center/cover;box-shadow:inset 0 0 0 1px rgba(122,80,30,.4)}
+.money .day{font:700 13px Cinzel,serif;letter-spacing:.06em;color:#8d6a45;margin-top:8px}
+.money small{color:var(--soft);font:italic 500 15px 'Cormorant Garamond',serif}
 #toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;z-index:50;max-width:min(560px,92vw);padding:11px 20px;border-radius:99px;background:linear-gradient(#93202c,#5d0912);color:#fff;font:600 16px/1.3 'Cormorant Garamond',serif;text-align:center;border:1px solid var(--gold2);box-shadow:0 10px 30px rgba(0,0,0,.45);transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 body.drag #app::after{content:'Drop to add';position:fixed;inset:12px;border:3px dashed var(--gold2);border-radius:24px;display:grid;place-items:center;font:700 26px Cinzel,serif;color:#fff;background:rgba(77,7,15,.55);z-index:30}
@@ -416,9 +427,9 @@ const BODY=[
 const SET={
  video:[
   {k:'model',label:'Model',opts:VMODELS,def:'wan30p'},
-  {k:'quality',label:'Quality',opts:o(['480p','720p','1080p']),def:'1080p'},
+  {k:'quality',label:'Quality',opts:o(['480p','720p','1080p']),def:'480p'},
   {k:'ratio',label:'Ratio',opts:o(RATIOS),def:'9:16'},
-  {k:'length',label:'Length',opts:o(['3s','5s','8s','10s','12s','15s','20s','30s']),def:'10s'},
+  {k:'length',label:'Length',opts:o(['3s','5s','8s','10s','12s','15s','20s','30s']),def:'5s'},
   {k:'count',label:'How many',opts:o(['1','2','3','4']),def:'1'},
   {k:'audio',label:'Audio',opts:o(['On','Off']),def:'On'},
   {k:'camera',label:'Camera',opts:o(['Auto','Static','Slow push in','Pull out','Pan left','Pan right','Orbit','Tracking','Handheld','Drone','Low angle hero']),def:'Auto'},
@@ -471,6 +482,8 @@ st.folders=LS.get('folders',[]);
 st.playlists=LS.get('playlists',[]);
 st.val=Object.assign(st.val,LS.get('val',{}));
 for(const s of Object.keys(SET))st.val[s]=Object.assign(Object.fromEntries([...SET[s],...SHOTS[s]].map(x=>[x.k,x.def])),st.val[s]||{});
+if(LS.get('valv',0)<2){st.val.video.quality='480p';st.val.video.length='5s';LS.set('valv',2)}
+st.cap=LS.get('cap',5);st.bal=null;st.bill=null;
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 st.notes=LS.get('notes',[]);st.noteId=(st.notes[0]||{}).id||null;st.oTab='find';
@@ -584,11 +597,67 @@ function rSecs(){
  $$('.u-secs').forEach(e=>{e.innerHTML=h;e.style.gridTemplateColumns=e.closest('#f-mhome')?'repeat(2,minmax(0,1fr))':'repeat(6,minmax(0,1fr))';e.style.gridTemplateRows=e.closest('#f-mhome')?'auto repeat(3,minmax(0,1fr))':'auto minmax(0,1fr)'});
 }
 function curModel(){const s=SET[st.sec].find(x=>x.k==='model');if(!s)return null;return s.opts.find(x=>x.v===st.val[st.sec].model)||s.opts[0]}
-function price(){
- const m=curModel(),v=st.val[st.sec];if(st.sec==='design')return .036*(+(v.count||1));if(!m||m.price==null)return null;
- const n=st.tool==='image/make-4'?4:+(v.count||1);
- if(st.sec==='video'){const s=parseFloat(v.length)||5;return m.price*s*n}
- return m.price*n;
+/* ---------- money ---------- */
+// Per-second video rates by quality. Atlas's pages list one "from" price, so these are the
+// higher, tiered rates until the app measures your real charge from your Atlas balance.
+const VRATE={wan30p:{'480p':.068,'720p':.14,'1080p':.28},auto:{'480p':.068,'720p':.14,'1080p':.28},wan30:{'480p':.05,'720p':.10,'1080p':.20},
+ wan26s:{'480p':.10,'720p':.10,'1080p':.15},wan22l:{'480p':.05,'720p':.08,'1080p':.12},seed15:{'480p':.05,'720p':.07,'1080p':.10}};
+const money=x=>'$'+(x<10?x.toFixed(2):x.toFixed(2));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function rateFor(kind,model,res,base){const L=(LS.get('rates',{})||{})[model+'|'+res];if(L&&L.r>0)return{r:L.r,measured:true,at:L.at};return{r:base,measured:false}}
+function vFirst(){const id=st.tool,img=x=>x&&x.type!=='video'?x:null,m=img(st.media)||st.refs.find(r=>r.type!=='video')||null;return id==='video/frames'?(img(st.frames.first)||m):id==='video/image-to-video'?m:null}
+function quote(){
+ const t=TOOLS[st.tool]||{},id=st.tool,sec=st.sec,v=st.val[sec]||{},m=curModel()||{};
+ if(sec==='audio'||sec==='library'||!t)return null;
+ const n=id==='image/make-4'?4:Math.min(4,+(v.count||1));
+ if(sec==='video'){
+  const model=id==='video/text-to-video'?m.t2v:m.i2v;if(!model)return null;
+  const res=String(v.quality||'480p').toLowerCase(),secs=parseInt(v.length)||5,tb=VRATE[m.v]||{};
+  const R=rateFor('video',model,res,tb[res]??tb['1080p']??.3);
+  return{kind:'video',model,label:m.label||'Video',res,secs,n,rate:R.r,measured:R.measured,each:R.r*secs,total:R.r*secs*n};
+ }
+ const im=sec==='image'||sec==='edit'?m:IMODELS[0];if(!im.edit)return null;
+ const plan=refPlan(),hasImgs=plan.mediaFirst||plan.order.length>0;
+ const model=hasImgs?im.edit:(im.t2i||IMODELS[0].t2i);const q=sec==='design'?'2K':(v.quality==='4K'?'4K':'2K');
+ const R=rateFor('image',model,q,Math.max(im.price||.04,.04)*(q==='4K'?2:1));
+ return{kind:'image',model,label:sec==='design'?'Seedream':(im.label||'Image'),res:q,secs:0,n,rate:R.r,measured:R.measured,each:R.r,total:R.r*n};
+}
+function price(){const q=quote();return q?q.total:null}
+function photoInfo(){
+ if(st.sec!=='video')return null;const id=st.tool,first=vFirst();
+ const all=[...(st.media?[st.media]:[]),...st.refs.filter(r=>!st.media||r.id!==st.media.id)].filter(x=>x.type!=='video');
+ if(id==='video/text-to-video')return{t2v:true,sent:[],ignored:all};
+ const sent=first?[first]:[];if(id==='video/frames'&&st.frames.last&&(curModel()||{}).sch==='wan3')sent.push(st.frames.last);
+ const ids=new Set(sent.map(x=>x.id||x.url));return{t2v:false,sent,ignored:all.filter(x=>!ids.has(x.id||x.url))};
+}
+function nextReset(){const d=new Date();const r=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1));return r.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function recentSpend(){const c=Date.now()-26*3600e3;return LS.get('spend',[]).filter(x=>x.t>c).map(x=>[x.t,+(x.a||0).toFixed(4)])}
+function todaySpent(){ // Atlas's count for its (UTC) day + this device's jobs Atlas hasn't counted yet
+ const b=st.bill;if(!b||!b.today)return null;const until=b.today.until||0;
+ return b.today.counted+LS.get('spend',[]).filter(x=>x.t>until).reduce((a,x)=>a+(x.a||0),0)}
+async function refreshBilling(days){
+ try{const j=await api('billing&days='+(days||1));st.bal=j.balance??null;st.balErr=j.balError||null;st.costErr=j.costError||null;
+  const today=new Date().toISOString().slice(0,10),d=(j.days||[]).find(x=>x.date===today);
+  st.bill={days:j.days||[],today:{counted:d?d.items.reduce((a,x)=>a+x.cost,0):0,until:d&&d.covered_until?Date.parse(d.covered_until):Date.parse(today+'T00:00:00Z')},at:Date.now()};
+ }catch(e){st.balErr=e.message}
+ rBal();if(st.open==='spend')panel('spend');}
+function rBal(){$$('.gbal').forEach(e=>e.textContent=st.bal!=null?money(st.bal)+' left':'')}
+const meas=[];
+async function measure(M){ // real cost = Atlas balance before minus after
+ if(M.b0==null)return;
+ for(const ms of [3000,12000,30000]){
+  await wait(ms);if(M.b1==null){let b;try{b=await api('balance')}catch(e){return}if(b.balance==null)return;st.bal=b.balance;rBal();if(b.balance<M.b0-.0005)M.b1=b.balance}
+  if(M.b1!=null)break}
+ const i=meas.indexOf(M);if(i>=0)meas.splice(i,1);
+ if(M.b1==null){M.jobs.forEach(j=>j.costNote='Atlas has not shown a charge yet');return}
+ const spent=+(M.b0-M.b1).toFixed(4),per=spent/Math.max(1,M.ok||M.jobs.length);
+ if(M.dirty){M.jobs.forEach(j=>j.costNote='Another job started before Atlas charged this one, so it could not be measured alone');toast(`Atlas balance dropped ${money(spent)}, but another job overlapped, so the app didn't use it to set prices.`);refreshBilling(1);return}
+ M.jobs.forEach(j=>{j.real=j.status==='failed'&&M.ok?0:per});
+ const L=LS.get('spend',[]);for(const x of L)if(x.k===M.k){x.a=per;x.real=1}LS.set('spend',L);
+ const unit=M.q.kind==='video'?per/M.q.secs:per,ratio=unit/(M.q.base||unit);
+ if(M.ok&&ratio>.12&&ratio<8){const R=LS.get('rates',{});R[M.q.model+'|'+M.q.res]={r:+unit.toFixed(5),at:Date.now()};LS.set('rates',R)}
+ toast(`Real charge from Atlas: ${money(spent)}${M.jobs.length>1?' for '+M.jobs.length:''}. Estimate was ${money(M.q.total)}.`);
+ render();if(st.open==='bell')panel('bell');refreshBilling(1);
 }
 function optLabel(s,v){const x=s.opts.find(q=>q.v===v);return x?x.label:v}
 function rScreen(){
@@ -636,7 +705,7 @@ function rDeck(){
  }
  const p=price();
  const ph=(TOOLS[st.tool]||{}).hint||'Describe your idea…';
- const prow=`<div class="prow"><div class="pbox"><button class="ib" data-a="panel|oracle" aria-label="The Oracle" title="The Oracle">${ORA('f')}</button><div class="hlw"><div class="hlm" aria-hidden="true"></div><textarea class="pin hl" placeholder="${esc(ph)}" aria-label="Prompt" rows="2"${mob?' readonly data-a="compose"':''}></textarea></div>${mob?'':`<button class="ib" data-a="compose" aria-label="Open big writing box" title="Open big writing box">${I('full','')}</button>`}<button class="ib" data-a="plus" aria-label="Add references" title="Add references">${I('plus','')}${st.refs.length?`<i class="badge">${st.refs.length}</i>`:''}</button><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak">${I('mic','')}</button></div><button class="genb" data-a="send"><span class="cin">GENERATE</span><small>${p!=null?'$'+p.toFixed(2):'—'}</small></button></div>`;
+ const prow=`<div class="prow"><div class="pbox"><button class="ib" data-a="panel|oracle" aria-label="The Oracle" title="The Oracle">${ORA('f')}</button><div class="hlw"><div class="hlm" aria-hidden="true"></div><textarea class="pin hl" placeholder="${esc(ph)}" aria-label="Prompt" rows="2"${mob?' readonly data-a="compose"':''}></textarea></div>${mob?'':`<button class="ib" data-a="compose" aria-label="Open big writing box" title="Open big writing box">${I('full','')}</button>`}<button class="ib" data-a="plus" aria-label="Add references" title="Add references">${I('plus','')}${st.refs.length?`<i class="badge">${st.refs.length}</i>`:''}</button><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak">${I('mic','')}</button></div><button class="genb" data-a="send"><span class="cin">GENERATE</span><small>${p!=null?'~'+money(p):'—'}</small><small class="gbal">${st.bal!=null?money(st.bal)+' left':''}</small></button></div>`;
  const h=(mob?secRow:'')+toolsRow+setRow+shotRow+(sec==='library'?'':refRow)+prow;
  $$('.u-deck').forEach(e=>{e.innerHTML=h});
  $$('.pin').forEach(x=>{x.value=st.prompt;x.style.fontSize=st.dev==='m'?'16px':'';hlSync(x)});
@@ -674,7 +743,8 @@ function openDD(k,el){
  if(ddKey===k){closeDD();return}
  ddKey=k;let h='',g=null;
  for(const x of d.opts){if(x.group!==undefined&&x.group!==g){g=x.group;if(g)h+=`<div class="gh">${esc(g.toUpperCase())}</div>`}
-  const pr=x.price!=null&&st.sec==='video'&&k==='model'?` · $${x.price.toFixed(3)}/s`:x.price!=null&&k==='model'?` · ~$${x.price.toFixed(3)}`:'';
+  const vres=String((st.val.video||{}).quality||'480p').toLowerCase(),vrt=st.sec==='video'&&k==='model'&&(x.i2v||x.t2v)?rateFor('video',st.tool==='video/text-to-video'?(x.t2v||x.i2v):(x.i2v||x.t2v),vres,(VRATE[x.v]||{})[vres]??.3):null;
+  const pr=vrt?` · ${vrt.measured?'':'~'}$${vrt.r.toFixed(3)}/s at ${vres}${vrt.measured?' (your real charge)':''}`:x.price!=null&&st.sec==='video'&&k==='model'?'':x.price!=null&&k==='model'?` · ~$${x.price.toFixed(3)}`:'';
   h+=`<button class="op${x.v===d.val?' on':''}" data-a="dd|${esc(x.v)}"><span>${esc(x.label)}${(x.sub||pr)?`<small>${esc(x.sub||'')}${pr}</small>`:''}</span>${x.tag?`<span class="tg">${esc(x.tag)}</span>`:''}</button>`}
  const dd=$('#dd');dd.innerHTML=h;dd.classList.add('on');
  const r=el.getBoundingClientRect(),W=innerWidth,H=innerHeight;
@@ -765,8 +835,42 @@ const PANELS={
   <div class="row scroll" style="gap:6px;margin:12px 0 8px">${[{id:'all',name:'All songs'},...st.playlists].map(p=>`<button class="pill sm${p.id===st.pl?' on':''}" data-a="plsel|${p.id}">${esc(p.name)}</button>`).join('')}</div>
   ${list.length?`<div class="songs">${list.map(s=>`<div class="song${st.songs[st.cur]&&st.songs[st.cur].id===s.id?' on':''}"><button data-a="play|${s.id}" aria-label="Play">${I(st.songs[st.cur]&&st.songs[st.cur].id===s.id&&!aud.paused?'pause':'play')}</button><span class="nm">${esc(s.name.replace(/\.[^.]+$/,''))}</span>${st.playlists.length?`<select data-song="${s.id}" aria-label="Add to playlist"><option value="">Add to…</option>${st.playlists.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`:''}<button data-a="${st.pl==='all'?'delsong':'unpl'}|${s.id}">${st.pl==='all'?'Delete':'Remove'}</button></div>`).join('')}</div>`:'<div class="note">No songs here yet. Tap Import songs and pick them from Files.</div>'}
   <h3>COMING TO AUDIO</h3><div class="tiles">${secTools('audio').filter(t=>t.id!=='audio/dj-booth').map(t=>tile(t)).join('')}</div>`},
- profile:()=>`<h2>Marc</h2><p class="sub">Private. Only you get in.</p>${st.live?`<div class="prow2" style="margin-bottom:12px"><span class="note" style="flex:1;font-style:normal">Engine: <b>${st.engine?'Atlas connected':'add ATLASCLOUD_API_KEY in Netlify'}</b> · Spent from this device: <b>$${spent(1).toFixed(2)}</b> today, <b>$${spent().toFixed(2)}</b> total</span><button class="btn" data-a="lock">Lock now</button></div>`:'<div class="note" style="margin-bottom:12px">This is the preview. The lock and the engine run on your live site.</div>'}<div class="tiles">${[['Engine','Atlas Cloud + other services',2],['Spend Meter','Every service in one number',7],['Passkey Lock','Face ID / fingerprint only',8],['Model Scorecard','Your ratings per model',7],['Block Log','Which model refused what',7],['Defaults','Your go-to models and sizes',2]].map(([n,s,p])=>`<button class="tile" data-a="soonp|${n}|${p}">${n}<small>${s}</small><i class="ph">P${p}</i></button>`).join('')}</div>`,
- bell:()=>`<h2>Jobs</h2><p class="sub">Everything you've sent this session. Finished ones are saved in Library › Creations.</p>${st.jobs.length?`<div class="jobs">${st.jobs.slice().reverse().map(j=>`<div class="job"><span class="jt">${esc(j.tool)} · ${esc(j.model)}<small>${esc(j.prompt.slice(0,90))}${j.error?' · '+esc(j.error):''}</small></span><span class="st${j.status==='failed'?' bad':''}">${esc(j.status.toUpperCase())}</span>${j.outputs&&j.outputs[0]?`<button class="pill sm" data-a="jobshow|${j.n}">Show</button>`:''}</div>`).join('')}</div>`:'<div class="note">Nothing sent yet.</div>'}`,
+ profile:()=>`<h2>Marc</h2><p class="sub">Private. Only you get in.</p>${st.live?`<div class="prow2" style="margin-bottom:12px"><span class="note" style="flex:1;font-style:normal">Engine: <b>${st.engine?'Atlas connected':'add ATLASCLOUD_API_KEY in Netlify'}</b> · Atlas balance: <b>${st.bal!=null?money(st.bal):'—'}</b></span><button class="btn lt" data-a="panel|spend">Spending</button><button class="btn" data-a="lock">Lock now</button></div>`:'<div class="note" style="margin-bottom:12px">This is the preview. The lock and the engine run on your live site.</div>'}<div class="tiles">${[['Engine','Atlas Cloud + other services',2],['Spend Meter','Every service in one number',7],['Passkey Lock','Face ID / fingerprint only',8],['Model Scorecard','Your ratings per model',7],['Block Log','Which model refused what',7],['Defaults','Your go-to models and sizes',2]].map(([n,s,p])=>`<button class="tile" data-a="soonp|${n}|${p}">${n}<small>${s}</small><i class="ph">P${p}</i></button>`).join('')}</div>`,
+ confirm:()=>{const P=st.pend||{},Q=P.Q,PI=P.PI,v=st.val[st.sec]||{};let h='';
+  const thumbs=a=>`<div class="thumbs">${a.map(x=>`<i style="${x.type==='image'?`background-image:url(${x.url})`:''}"></i>`).join('')}</div>`;
+  const title=P.blocked||P.overBal||P.overCap?'Stopped before charging':PI&&PI.t2v&&PI.ignored.length?"Your photos won't be used":P.overCap?'Over your daily limit':P.overBal?'Not enough balance':'Check before you pay';
+  if(P.blocked)h+=`<div class="warnbox">${esc(P.blocked)}</div>`;
+  if(!P.blocked&&P.overBal&&Q)h+=`<div class="warnbox">This costs about ${money(Q.total)}, more than the ${money(st.bal)} left in Atlas. Nothing was sent.</div>`;
+  if(!P.blocked&&P.overCap&&Q)h+=`<div class="warnbox">This would pass your ${money(st.cap)} daily limit (${money(P.cs||0)} used today). Nothing was sent.</div>`;
+  if(PI&&PI.t2v&&PI.ignored.length)h+=`<div class="warnbox">Text to Video sends only your words. ${PI.ignored.length>1?`None of your ${PI.ignored.length} photos go to the model, so the people won't match.`:"Your photo doesn't go to the model, so the person won't match."}</div>${thumbs(PI.ignored.slice(0,8))}`;
+  else if(PI&&!PI.t2v){h+=PI.sent.length?`<div class="okbox">This model gets ${PI.sent.length>1?'these 2 photos (first and last frame)':'one photo, the first frame'}:</div>${thumbs(PI.sent)}`:'';
+   if(PI.ignored.length)h+=`<div class="warnbox">Your other ${PI.ignored.length} photo${PI.ignored.length>1?'s are':' is'} not sent. Video models here only take the first frame.</div>`}
+  if(Q)h+=`<div class="row2"><span>${esc(Q.label)} · ${esc(Q.res)}${Q.kind==='video'?' · '+Q.secs+'s':''}${Q.n>1?' · ×'+Q.n:''}</span><b>${Q.measured?'':'about '}${money(Q.total)}</b></div><small>${Q.measured?'Based on your last real Atlas charge for this exact setup.':'Estimate. After it finishes, the app reads your Atlas balance and shows the real charge.'}</small>`;
+  else h+=`<div class="warnbox">The app doesn't know this model's price yet.</div>`;
+  if(st.bal!=null&&Q)h+=`<div class="row2"><span>Atlas balance</span><b>${money(st.bal)} → ${money(Math.max(0,st.bal-Q.total))}</b></div>`;
+  const cs=todaySpent();if(st.cap>0&&cs!=null)h+=`<div class="row2"><span>Today (resets ${esc(nextReset())})</span><b>${money(cs)} of ${money(st.cap)}</b></div>`;
+  const stop=P.blocked||P.overCap||P.overBal;let b='';
+  if(PI&&PI.t2v&&PI.ignored.length)b+=`<button class="btn" data-a="ci2v">Use Image to Video</button>`;
+  if(!stop)b+=`<button class="btn${PI&&PI.t2v&&PI.ignored.length?' lt':''}" data-a="cgo">${PI&&PI.t2v&&PI.ignored.length?'Make it without photos':'Make it'}${Q?' · '+money(Q.total):''}</button>`;
+  if(Q&&Q.kind==='video'&&Q.res!=='480p')b+=`<button class="btn lt" data-a="cq480">Use 480p instead</button>`;
+  if(Q&&Q.kind==='video'&&Q.secs>5)b+=`<button class="btn lt" data-a="cs5">Make it 5s</button>`;
+  if(P.overCap||(P.blocked&&/limit/i.test(P.blocked)))b+=`<button class="btn lt" data-a="panel|spend">Change daily limit</button>`;
+  b+=`<button class="btn lt" data-a="close">Cancel</button>`;
+  return `<h2>${title}</h2><div class="money">${h}<div class="prow2" style="margin-top:8px">${b}</div></div>`},
+ spend:()=>{const D=(st.bill&&st.bill.days||[]).slice().sort((a,b)=>a.date<b.date?1:-1);const R=LS.get('rates',{});const cs=todaySpent();
+  const names={};for(const x of [...VMODELS,...IMODELS]){if(x.t2v)names[x.t2v]=x.label+' text';if(x.i2v)names[x.i2v]=x.label+' image';if(x.edit)names[x.edit]=x.label+' edit';if(x.t2i)names[x.t2i]=x.label+' make'}
+  const nm=m=>names[m]||m;const VIDS=new Set(VMODELS.flatMap(x=>[x.t2v,x.i2v]).filter(Boolean));
+  return `<h2>Spending</h2><p class="sub">Straight from your Atlas account. The Generate button shows the cost before you tap.</p><div class="money">
+  <div class="row2"><span>Atlas balance</span><span class="big">${st.bal!=null?money(st.bal):'—'}</span></div>
+  ${st.balErr?`<div class="warnbox">Atlas didn't share your balance: ${esc(st.balErr)}</div>`:''}
+  <div class="row2"><span>Today so far (resets ${esc(nextReset())})</span><b>${cs!=null?money(cs):'—'}</b></div>
+  <div class="day">DAILY LIMIT</div><div class="prow2">${[0,2,5,10,20,50].map(c=>`<button class="pill sm${st.cap===c?' on':''}" data-a="cap|${c}">${c?'$'+c:'Off'}</button>`).join('')}</div>
+  <small>When today's spend plus the next job would pass this, the app and the server both stop before Atlas charges you. Atlas counts days in UTC, so it resets at ${esc(nextReset())} your time.</small>
+  ${st.costErr?`<div class="warnbox">Atlas didn't share cost history: ${esc(st.costErr)}</div>`:''}
+  ${D.length?D.map(d=>{const tot=d.items.reduce((a,x)=>a+x.cost,0);return `<div class="day">${esc(d.date)}${d.partial?' · STILL COUNTING':''}</div><div class="row2"><span>Total</span><b>${money(tot)}</b></div>${d.items.filter(x=>x.cost>0).sort((a,b)=>b.cost-a.cost).map(x=>`<div class="row2"><span>${esc(nm(x.model))}</span><b>${money(x.cost)}</b></div>`).join('')}`}).join(''):'<div class="note">No cost history loaded yet.</div>'}
+  ${Object.keys(R).length?`<div class="day">YOUR REAL PRICES (MEASURED)</div>${Object.entries(R).map(([k,x])=>{const [m,res]=k.split('|');return `<div class="row2"><span>${esc(nm(m))} · ${esc(res)}</span><b>$${x.r.toFixed(4)}${VIDS.has(m)?'/s':' each'}</b></div>`}).join('')}`:''}
+  <div class="prow2" style="margin-top:8px"><button class="btn" data-a="billrefresh">Refresh</button><a class="btn lt" href="https://www.atlascloud.ai/console" target="_blank" rel="noopener">Open Atlas</a></div></div>`},
+ bell:()=>`<h2>Jobs</h2><p class="sub">Everything you've sent this session. Finished ones are saved in Library › Creations.</p>${st.jobs.length?`<div class="jobs">${st.jobs.slice().reverse().map(j=>`<div class="job"><span class="jt">${esc(j.tool)} · ${esc(j.model)}${j.real!=null?` · <b>${money(j.real)}</b> real`:j.est?` · ~${money(j.est)}`:''}<small>${esc(j.prompt.slice(0,90))}${j.error?' · '+esc(j.error):''}</small></span><span class="st${j.status==='failed'?' bad':''}">${esc(j.status.toUpperCase())}</span>${j.outputs&&j.outputs[0]?`<button class="pill sm" data-a="jobshow|${j.n}">Show</button>`:''}</div>`).join('')}</div>`:'<div class="note">Nothing sent yet.</div>'}`,
  gsearch:()=>`<h2>Google Search Image</h2><p class="sub">Find a photo, save it, then add it with + or paste it.</p><form class="prow2" id="gform"><input class="field" id="gq" placeholder="Search Google Images" autocomplete="off"><a class="btn" id="glink" href="https://www.google.com/search?tbm=isch&amp;q=" target="_blank" rel="noopener">Search</a></form>`,
  refmeta:(i)=>{const r=st.refs[+i];if(!r)return '<h2>Photo</h2><div class="note">That photo is gone.</div>';const m=refMeta(r);
   return `<h2>Photo ${esc(tokFor(+i))}</h2><p class="sub">Name it and pick what it's for. Your tag then reads like a word, and the app tells the model exactly what to take from this photo.</p>
@@ -786,6 +890,7 @@ if(name==='scroll'&&!st.notes.length){const n={id:uid(),title:'',body:'',updated
  $('#panels').innerHTML=`<div class="panel" role="dialog" aria-modal="true"><button class="px" data-a="close" aria-label="Close">×</button>${fn(arg)}</div>`;
  $('#scrim').classList.add('on');st.open=name;rNav();
  if(name==='oracle'&&was!=='oracle')oracleSpeak(true);
+ if(name==='spend'&&was!=='spend'&&st.live&&st.engine&&(!st.bill||st.bill.days.length<2||Date.now()-st.bill.at>60e3))refreshBilling(7);
  if(name==='scroll'){const nt=$('#nt'),nb=$('#nb'),nq=$('#nq');let tm;const links=()=>{const n=curNote();if(!n)return;const u=[...new Set((n.body.match(/https?:\/\/[^\s<>"']+/g)||[]))];$('#nl').innerHTML=u.map(x=>`<a href="${esc(x)}" target="_blank" rel="noopener">${esc(x.replace(/^https?:\/\//,''))}</a>`).join('')};
   const save=()=>{const n=curNote();if(!n)return;n.title=nt.value;n.body=nb.value;n.updated=Date.now();$('#ns').textContent='Saving…';clearTimeout(tm);tm=setTimeout(()=>{st.notes.sort((a,b)=>b.updated-a.updated);LS.set('notes',st.notes);$('#ns').textContent='Saved';links();const pl=$('.panel .pill.on[data-a^="nopen"]');if(pl)pl.textContent=nt.value||'Untitled'},350)};
   if(nt){nt.oninput=save;nb.oninput=save;links()}
@@ -862,7 +967,7 @@ const SIZES={'2K':{'1:1':'2048*2048','4:3':'2304*1728','3:4':'1728*2304','16:9':
 const DSIZE={'Post 1:1':'1:1','Portrait 4:5':'4:5','Story 9:16':'9:16','Flyer 8.5×11':'17:22','Banner 16:9':'16:9','Thumbnail 16:9':'16:9','Logo square':'1:1'};
 st.jobs=[];st.results=[];st.batch=null;st.live=false;st.engine=false;st.upCache={};let jobN=0;
 function spent(today){const l=LS.get('spend',[]);const d0=new Date();d0.setHours(0,0,0,0);return l.filter(x=>!today||x.t>=+d0).reduce((a,x)=>a+(x.a||0),0)}
-async function api(path,opt={}){const r=await fetch('/.netlify/functions/api?op='+path,{credentials:'same-origin',cache:'no-store',...opt});let j={};try{j=await r.json()}catch(e){}if(r.status===401&&j.error==='locked'){showLock('');throw new Error('Locked. Enter your passcode.')}if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}
+async function api(path,opt={}){const r=await fetch('/.netlify/functions/api?op='+path,{credentials:'same-origin',cache:'no-store',...opt});let j={};try{j=await r.json()}catch(e){}if(r.status===401&&j.error==='locked'){showLock('');throw new Error('Locked. Enter your passcode.')}if(!r.ok){const e=new Error(j.error||('Error '+r.status));e.data=j;e.status=r.status;throw e}return j}
 async function toJpeg(src){const b=await (await fetch(src)).blob();let bmp;try{bmp=await createImageBitmap(b)}catch(e){bmp=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
  const w=bmp.width,h=bmp.height,k=Math.min(1,2048/Math.max(w,h)),up=Math.max(1,300/Math.min(w,h));const s=Math.max(k,Math.min(up,2048/Math.max(w,h)));
  const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
@@ -881,12 +986,12 @@ function vibe(sec,v,hasImg){const a=[];
  if(v.bodylock==='On'&&sec!=='design'&&hasImg)a.push('Keep faces and exact body proportions the same as the source images.');
  if(v.natural==='On')a.push('Natural body proportions, no enhancement.');
  return a.filter(Boolean).join(' ')}
-async function send(){
+async function send(force){
  const t=TOOLS[st.tool],id=st.tool,sec=st.sec,v=st.val[sec];
  if(!WIRED.has(id)){const live=secTools(sec).filter(x=>WIRED.has(x.id)).map(x=>x.name).slice(0,4);toast(`${t.name} isn't hooked up yet (Phase ${t.phase}).${live.length?' Working now: '+live.join(', ')+'.':''}`);return}
  if(!st.live){toast('Generate works on your live site: magicmarcmedia.netlify.app');return}
  if(!st.engine){toast('Add ATLASCLOUD_API_KEY in Netlify first (then redeploy).');return}
- if(t.needs&&!st.media){toast(`Load the ${t.needs} first.`);return}
+ if(t.needs&&!st.media&&!(sec==='video'&&st.refs.length)){toast(`Load the ${t.needs} first.`);return}
  if(id==='design/logo-on-item'&&!st.refs.length){toast('Add your logo with + first.');return}
  if((id==='image/20-ref-shot'||id==='image/character-shot')&&!st.refs.length){toast('Add references with + first.');return}
  if(!st.prompt.trim()&&!['edit/color-adjust','edit/3d-render','design/apparel-mockups'].includes(id)){toast('Describe it first.');$('.frame.on .pin')?.focus();return}
@@ -895,6 +1000,11 @@ async function send(){
  const mediaFirst=!!(st.media&&(t.needs||sec==='edit'||id==='design/logo-on-item'))&&sec!=='video';
  const plan=refPlan();if(plan.unknown.length){toast(`${plan.unknown.join(', ')} doesn't match a photo. Fix the tag or name the photo.`);return}
  let core=compileTags(st.prompt.trim(),plan);if(core&&!/[.!?]$/.test(core))core+='.';core=(core+' '+roleText(plan)).trim();
+ const Q=quote(),PI=photoInfo();
+ if(!force){
+  const cs=todaySpent(),overCap=st.cap>0&&cs!=null&&Q&&cs+Q.total>st.cap+.005,overBal=st.bal!=null&&Q&&Q.total>st.bal+.005;
+  if(overCap||overBal||(Q&&Q.total>1)||(PI&&PI.ignored.length)){st.pend={Q,PI,overCap,overBal,cs};panel('confirm');return}
+ }
  const hasImg=sec==='video'?!!(id!=='video/text-to-video'):(mediaFirst||st.refs.length>0);
  const prompt=((PREFIX[id]||'')+core+' '+vibe(sec,v,hasImg)).trim();
  oracleSpeak(true);
@@ -902,7 +1012,7 @@ async function send(){
   st.batch={total:n,left:n,model:'Uploading references…',t0:Date.now()};st.results=[];rScreen();
   if(sec==='video'){
    if(!m.t2v&&!m.i2v){st.batch=null;rScreen();toast(m.label+' is not hooked up yet. Pick Wan 3.0 Prime.');return}
-   const first=id==='video/frames'?(st.frames.first||st.media||st.refs[0]):id==='video/image-to-video'?(st.media||st.refs[0]):null;
+   const first=vFirst();
    if(id!=='video/text-to-video'&&!first)throw new Error('Load a first frame or image.');
    kind='video';
    if(first){if(!m.i2v)throw new Error(m.label+' needs a different setup.');model=m.i2v;input.image=await hostUrl(first);if(id==='video/frames'&&st.frames.last&&m.sch==='wan3')input.last_image=await hostUrl(st.frames.last)}
@@ -920,13 +1030,17 @@ async function send(){
    input.prompt=prompt;if(im.sch!=='imgs'||!use.length){input.size=SIZES[q][ratio]||'2048*2048';input.output_format='jpeg'}
   }
   st.batch.model=label;rScreen();
-  const each=(price()||0)/n;
+  const each=Q?Q.each:0,M={k:uid(),q:{...(Q||{kind,model,res:'',secs:1,total:0}),base:Q?(Q.measured?null:Q.rate):null},b0:null,b1:null,jobs:[],done:0,ok:0};
+  if(M.q.base==null&&Q){const tb=VRATE[(curModel()||{}).v]||{};M.q.base=Q.kind==='video'?(tb[Q.res]??Q.rate):Q.rate}
   for(let i=0;i<n;i++){
-   const r=await api('generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input})});
-   const job={n:++jobN,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now()};st.jobs.push(job);
-   const l=LS.get('spend',[]);l.push({t:Date.now(),a:each,m:label});LS.set('spend',l.slice(-2000));
+   let r;try{r=await api('generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input,est:each,cap:st.cap,recent:recentSpend()})})}
+   catch(e){if(e.data&&e.data.stop){if(e.data.balance!=null){st.bal=e.data.balance;rBal()}if(!M.jobs.length){st.batch=null;rScreen();st.pend={Q,PI,blocked:e.message};panel('confirm');return}toast(e.message);break}throw e}
+   if(i===0){M.b0=r.b0??null;for(const o of meas.splice(0)){if(o.b1==null&&M.b0!=null&&M.b0<o.b0-.0005)o.b1=M.b0;else if(o.b1==null)o.dirty=1}}
+   const job={n:++jobN,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now(),est:each,M};st.jobs.push(job);M.jobs.push(job);
+   const l=LS.get('spend',[]);l.push({t:Date.now(),a:each,m:label,k:M.k});LS.set('spend',l.slice(-2000));
    poll(job);
   }
+  if(st.batch&&M.jobs.length<n){st.batch.total=st.batch.left=M.jobs.length;if(!M.jobs.length)st.batch=null;rScreen()}
  }catch(e){st.batch=null;rScreen();toast(e.message||'Something went wrong.')}
 }
 async function poll(job){
@@ -959,6 +1073,7 @@ async function landed(job){
 }
 function finish(job,ok){
  if(st.batch){st.batch.left=Math.max(0,st.batch.left-1);if(!st.batch.left)st.batch=null}
+ const M=job.M;if(M&&!job.counted){job.counted=1;M.done++;if(ok)M.ok++;if(M.done===M.jobs.length){meas.push(M);measure(M)}}
  render();if(st.open==='bell')panel('bell');
  toast(ok?`${job.tool} is done. Saved to Library › Creations.`:`${job.tool} failed: ${job.error||job.status}`);
 }
@@ -969,13 +1084,13 @@ function showLock(kind){const l=$('#lock');l.classList.add('on');const v=$('#lkv
  const msg=$('#lkmsg');if(kind==='setup'){msg.innerHTML='Set <b>MM_PASSCODE</b> in Netlify → Environment variables, then redeploy.';$('#lkf').style.display='none'}else{msg.textContent='Enter your passcode';$('#lkf').style.display='';setTimeout(()=>$('#lkc').focus(),80)}}
 $('#lkf').addEventListener('submit',async e=>{e.preventDefault();const c=$('#lkc').value;if(!c)return;const b=$('#lkb');b.disabled=true;b.textContent='Checking…';
  try{const r=await fetch('/.netlify/functions/api?op=auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:c}),credentials:'same-origin'});
-  if(r.ok){$('#lkc').value='';$('#lkc').blur();oracleSpeak(true);setTimeout(()=>{$('#lock').classList.remove('on');toast('Welcome back, Marc.')},1900)}else{$('#lkmsg').innerHTML='<span class="err">Wrong passcode</span>';$('#lkc').select()}}
+  if(r.ok){$('#lkc').value='';$('#lkc').blur();oracleSpeak(true);if(st.engine)refreshBilling(1);setTimeout(()=>{$('#lock').classList.remove('on');toast('Welcome back, Marc.')},1900)}else{$('#lkmsg').innerHTML='<span class="err">Wrong passcode</span>';$('#lkc').select()}}
  catch(e){$('#lkmsg').textContent='Could not reach the lock. Check your connection.'}
  b.disabled=false;b.textContent='Enter'});
 async function boot(){
  try{const r=await fetch('/.netlify/functions/api?op=auth',{cache:'no-store',credentials:'same-origin'});const j=await r.json();if(j.app!=='magic-media')throw 0;
   st.live=true;st.engine=!!j.engine;if(!j.configured)showLock('setup');else if(!j.ok)showLock('')}catch(e){st.live=false}
- render();if(!$('#lock').classList.contains('on'))setTimeout(()=>oracleSpeak(false),400)}
+ render();if(!$('#lock').classList.contains('on'))setTimeout(()=>oracleSpeak(false),400);if(st.live&&st.engine)refreshBilling(1)}
 
 /* ---------- reference tags ---------- */
 const RMETA=LS.get('refmeta',{});
@@ -1014,7 +1129,9 @@ document.addEventListener('scroll',e=>{const x=e.target;if(x&&x.classList&&x.cla
 function rCrefs(){const el=$('#crefs');if(!el)return;el.innerHTML=st.refs.length?st.refs.map((r,i)=>{const m=refMeta(r);return `<button class="ref" data-a="cref|${i}" data-ctx="ref|${i}" style="${r.type==='image'?`background-image:url(${r.url})`:''}" title="Tag ${esc(tokFor(i))}"><span>${esc(m.label||'@'+(i+1))}</span>${m.role&&m.role!=='Any'?`<b class="rr">${esc(m.role)}</b>`:''}</button>`}).join(''):'<span class="cnt">No photos yet. Add some with +.</span>'}
 function rPlan(){const el=$('#cplan');if(!el)return;const p=refPlan();let h='';
  if(p.unknown.length)h+=`<span class="warn">${esc(p.unknown.join(', '))}: no photo by that name</span>`;
- if(p.video){h+=p.used.length?'<span class="lbl">VIDEO</span><span>uses your first frame; tags become the photo names</span>':''}
+ if(p.video){const PI=photoInfo();if(PI){if(PI.t2v){if(PI.ignored.length)h+=`<span class="warn">Text to Video sends no photos. Your ${PI.ignored.length} won't be used.</span>`}
+  else{for(const x of PI.sent)h+=`<span class="pi"><i style="${x.type==='image'?`background-image:url(${x.url})`:''}"></i><b>${x===PI.sent[0]?'FIRST FRAME':'LAST FRAME'}</b></span>`;
+   if(!PI.sent.length)h+='<span class="warn">Load a first frame</span>';if(PI.ignored.length)h+=`<span class="warn">${PI.ignored.length} other photo${PI.ignored.length>1?'s':''} not sent</span>`}}}
  else{const ents=Object.entries(p.map).sort((a,b)=>a[1]-b[1]);
   if(p.mediaFirst&&!ents.some(e=>e[1]===1))h+=`<span class="pi"><i style="${st.media.type==='image'?`background-image:url(${st.media.url})`:''}"></i><b>IMAGE 1</b>your photo</span>`;
   for(const [i,n] of ents){const r=st.refs[+i],m=refMeta(r);h+=`<span class="pi"><i style="${r.type==='image'?`background-image:url(${r.url})`:''}"></i><b>IMAGE ${n}</b>${esc(m.label||'@'+(+i+1))}${m.role&&m.role!=='Any'?' · '+esc(m.role):''}${p.used.includes(+i)?'':' · not tagged'}</span>`}
@@ -1041,7 +1158,7 @@ function openComp(){
  const t=TOOLS[st.tool]||{};$('#ctool').textContent=t.name||'Prompt';
  $('#comp .ib.mic').innerHTML=I('mic','');$('#comp [data-a=plus]').innerHTML=I('plus','');
  rCrefs();
- const p=price();$('#cprice').textContent=p!=null?'$'+p.toFixed(2):'—';
+ const p=price();$('#cprice').textContent=p!=null?'~'+money(p):'—';
  const ta=$('#cta');ta.placeholder=t.hint||'Describe your idea…';ta.value=st.prompt;syncPrompt();
  $('#compw').classList.add('on');sizeComp();ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
 }
@@ -1062,6 +1179,12 @@ async function act(a,el,ev){
   case 'secsheet':panel('sheet:'+v);break;
   case 'panel':panel(v);break;
   case 'close':closePanel();break;
+  case 'cgo':closePanel();st.pend=null;send(true);break;
+  case 'cq480':st.val.video.quality='480p';closePanel();render();send();break;
+  case 'cs5':st.val.video.length='5s';closePanel();render();send();break;
+  case 'ci2v':closePanel();if(!st.media&&st.refs[0]){st.media={...st.refs[0]};st.editRef=null}setTool('video/image-to-video');send();break;
+  case 'cap':st.cap=+v;LS.set('cap',st.cap);panel('spend');render();break;
+  case 'billrefresh':toast('Checking Atlas…');refreshBilling(7);break;
   case 'soonp':{const [n,p]=v.split('|');closeRing();soon(n,p);break}
   case 'dd':{const set=$('#dd')._set;closeDD();set&&set(v);break}
   case 'spicy':st.spicy=!st.spicy;{const m=curModel();if(st.spicy&&m&&!m.spicy&&m.v!=='auto'){const s=SET[st.sec].find(x=>x.k==='model');st.val[st.sec].model=s.opts.find(x=>x.spicy).v}}render();toast(st.spicy?'Spicy on: only models that take adult content.':'Spicy off: every model shows.');break;
