@@ -3,11 +3,14 @@
 //   POST ?op=upload            send one image to Atlas, get a temporary URL
 //   POST ?op=generate          start a generation (whitelisted models only)
 //   GET  ?op=status&id=...     poll a generation
+//   GET  ?op=balance           live Atlas balance
+//   GET  ?op=billing&days=7    balance + real Atlas costs per model per day
 // Secrets live only in Netlify env vars: MM_PASSCODE and ATLASCLOUD_API_KEY.
 import crypto from "node:crypto";
 
 const env = (k) => (globalThis.Netlify ? Netlify.env.get(k) : process.env[k]) || "";
 const ATLAS = "https://api.atlascloud.ai/api/v1/model";
+const PUB = "https://api.atlascloud.ai/public/v1";
 const DAYS = 30;
 
 const json = (obj, status = 200, headers = {}) =>
@@ -58,6 +61,50 @@ const MODELS = {
 const FIELDS = ["prompt", "image", "last_image", "images", "resolution", "duration", "ratio", "audio", "seed", "size", "output_format"];
 const atlasError = (j, status) => j?.message || j?.msg || j?.error || j?.data?.error || `Atlas error ${status}`;
 
+// ---- real money, straight from Atlas billing ----
+const num = (x) => { const v = x && typeof x === "object" ? x.value : x; const n = Number(v); return v !== undefined && v !== null && v !== "" && Number.isFinite(n) ? n : null; };
+const ymd = (d) => d.toISOString().slice(0, 10);
+async function getBalance(auth) {
+  try {
+    const r = await fetch(`${PUB}/balance`, { headers: auth });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok) return { balError: atlasError(j?.error || j, r.status) };
+    const b = num(j?.available) ?? num(j?.data?.available) ?? num(j?.balance) ?? num(j);
+    return b === null ? { balError: "Atlas sent no balance" } : { balance: b };
+  } catch { return { balError: "Could not reach Atlas billing" }; }
+}
+async function getCosts(auth, days, byModel) {
+  const end = new Date(); end.setUTCHours(0, 0, 0, 0); end.setUTCDate(end.getUTCDate() + 1);
+  const start = new Date(end); start.setUTCDate(start.getUTCDate() - days);
+  const base = new URLSearchParams({ start_date: ymd(start), end_date: ymd(end), limit: "1000" });
+  if (byModel) base.append("group_by[]", "model");
+  try {
+    const out = []; let page = null, n = 0;
+    do {
+      const q = new URLSearchParams(base); if (page) q.set("page", page);
+      const r = await fetch(`${PUB}/model-costs?${q}`, { headers: auth });
+      let j = {}; try { j = await r.json(); } catch {}
+      if (!r.ok) return { costError: atlasError(j?.error || j, r.status) };
+      for (const b of j?.data || []) out.push({
+        date: b.date, partial: !!b.partial, covered_until: b.covered_until || null,
+        items: (b.results || []).map((x) => ({ model: x.model || x.model_id || x.model_name || x.model_type || "All", cost: num(x.amount) || 0 })),
+      });
+      page = j?.has_more ? j.next_page : null;
+    } while (page && ++n < 5);
+    return { days: out };
+  } catch { return { costError: "Could not reach Atlas billing" }; }
+}
+// Today's real Atlas spend (UTC day) plus this device's jobs Atlas hasn't counted yet.
+function spentToday(c, recent) {
+  const today = ymd(new Date());
+  const d = (c.days || []).find((x) => x.date === today);
+  const counted = d ? d.items.reduce((a, x) => a + x.cost, 0) : 0;
+  const until = d && d.covered_until ? Date.parse(d.covered_until) : Date.parse(today + "T00:00:00Z");
+  let pending = 0;
+  if (Array.isArray(recent)) for (const x of recent.slice(-200)) { const t = Number(x?.[0]), a = Number(x?.[1]); if (t > until && a > 0 && a < 100) pending += a; }
+  return { counted, pending, total: counted + pending };
+}
+
 export default async (req) => {
   const url = new URL(req.url);
   const op = url.searchParams.get("op");
@@ -99,13 +146,24 @@ export default async (req) => {
     const input = {};
     for (const f of FIELDS) { const v = body.input?.[f]; if (v !== undefined && v !== null && v !== "") input[f] = v; }
     if (input.images && (!Array.isArray(input.images) || input.images.length > 14)) return json({ error: "images must be 1–14 URLs" }, 400);
+    // Money guard: checked here on the server so a bad estimate on the phone can't overspend.
+    const est = Math.max(0, Number(body.est) || 0), cap = Math.max(0, Number(body.cap) || 0);
+    const [b, c] = await Promise.all([getBalance(auth), cap > 0 ? getCosts(auth, 1, false) : Promise.resolve(null)]);
+    const bal = b.balance ?? null;
+    if (bal !== null && est > 0 && est > bal + 0.005)
+      return json({ error: `Not enough Atlas balance: $${bal.toFixed(2)} left, this costs about $${est.toFixed(2)}.`, stop: "balance", balance: bal }, 402);
+    if (cap > 0 && c && !c.costError) {
+      const s = spentToday(c, body.recent);
+      if (s.total + est > cap + 0.005)
+        return json({ error: `Daily limit reached: $${s.total.toFixed(2)} of your $${cap.toFixed(2)} used today. This one costs about $${est.toFixed(2)}.`, stop: "cap", spent: s.total, balance: bal }, 402);
+    }
     const r = await fetch(`${ATLAS}/${kind === "video" ? "generateVideo" : "generateImage"}`, {
       method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ model: body.model, ...input }),
     });
     let j = {}; try { j = await r.json(); } catch {}
     const id = j?.data?.id || j?.id || j?.predictionId;
     if (!r.ok || !id) return json({ error: atlasError(j, r.status) }, r.ok ? 502 : r.status);
-    return json({ id });
+    return json({ id, b0: bal });
   }
 
   if (op === "status") {
@@ -116,6 +174,14 @@ export default async (req) => {
     if (!r.ok) return json({ status: "failed", error: atlasError(j, r.status) });
     const d = j?.data || j;
     return json({ status: d?.status || "processing", outputs: d?.outputs || [], error: d?.error || null });
+  }
+
+  if (op === "balance") return json(await getBalance(auth));
+
+  if (op === "billing") {
+    const days = Math.min(30, Math.max(1, Math.floor(Number(url.searchParams.get("days")) || 7)));
+    const [b, c] = await Promise.all([getBalance(auth), getCosts(auth, days, true)]);
+    return json({ ...b, days: c.days || [], costError: c.costError || null, now: new Date().toISOString() });
   }
 
   return json({ error: "unknown op" }, 404);
