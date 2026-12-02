@@ -297,6 +297,11 @@ textarea.hl::placeholder{color:#8d7c70;-webkit-text-fill-color:#8d7c70}
 .etools button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
 .etools button.tx,#f-mcreate .etools button.tx{font:700 .62em Cinzel,serif;letter-spacing:.02em;width:auto;min-width:2.7em;padding:0 .55em}
 #f-mcreate .etools{gap:.25em;flex-wrap:nowrap;max-width:98%}
+.chars{display:flex;flex-direction:column;gap:10px}.chc{display:flex;gap:12px;align-items:center;background:rgba(255,251,245,.9);border:1px solid var(--line);border-radius:14px;padding:8px}
+.chi{width:64px;height:64px;flex:none;border-radius:12px;background:#e8d2a8 center/cover}.chb{display:flex;flex-direction:column;gap:4px;min-width:0}.chb small{color:var(--soft)}
+.chps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.chp{display:flex;flex-direction:column;gap:4px;align-items:center;width:84px}.chp i{width:76px;height:76px;border-radius:10px;background:#e8d2a8 center/cover}.chp select{width:100%}
+.bmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.bmap label,.fl{display:flex;flex-direction:column;gap:4px;font-size:.9em;color:#6b4a2b;margin-bottom:8px}.fl textarea,.fl input,.bmap select,#chform select,#chform input,#chform textarea{font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:#fffaf2}
+.era{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.era small{color:var(--soft)}
 .ascr{justify-self:stretch;align-self:stretch;width:100%;height:100%;overflow:auto;display:flex;flex-direction:column;gap:.6em;padding:.2em}
 .acard{background:rgba(255,251,245,.94);border:1px solid var(--line);border-radius:14px;padding:.6em .7em;display:flex;flex-direction:column;gap:.45em}
 .acard audio{width:100%;height:2.4em}.acard video{width:100%;max-height:42vh;border-radius:10px;background:#000}
@@ -407,7 +412,7 @@ const SYN={'Cut Out':'cutout transparent png magic wand person','Remove Backgrou
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const TOOLS={};
 for(const s of SECTIONS)for(const [g,ts] of s.groups)for(const [n,ph,needs,hint] of ts){const id=s.id+'/'+slug(n);TOOLS[id]={id,sec:s.id,name:n,phase:ph,needs,hint,group:g}}
-const VIEWS=new Set(['library/uploads','library/references','library/screenshots','library/creations']);
+const VIEWS=new Set(['library/uploads','library/references','library/screenshots','library/creations','library/characters','library/body-map','library/eras']);
 const ready=t=>t&&(WIRED.has(t.id)||t.phase<=1||VIEWS.has(t.id));
 const secTools=sec=>Object.values(TOOLS).filter(t=>t.sec===sec&&ready(t));
 const secSoon=sec=>Object.values(TOOLS).filter(t=>t.sec===sec&&!ready(t));
@@ -439,8 +444,8 @@ const MUS={suno6:{v:'suno6',model:'suno/chirp-v6',label:'Suno v6',sub:'Best voca
 const EVOICES=[['nPczCjzI2devNBz1zQrb','Brian','Deep, warm narrator man'],['pNInz6obpgDQGcFmaJgB','Adam','Firm, deep American man'],['pqHfZKP75CvOlQylNhV4','Bill','Older, wise American man'],['IKne3meq5aSn9XLyUdCD','Charlie','Confident Aussie man, any language'],['TX3LPaxmHKxFdv7VOQHJ','Liam','Energetic young man, any language'],['CwhRBWXzGAHq8TQ4Fs17','Roger','Laid-back American man'],['cjVigY5qzO86Huf0OWal','Eric','Smooth American man'],['iP95p4xoKVk53GoZ742B','Chris','Down-to-earth American man'],['bIHbv24MWmeRgasZH58o','Will','Relaxed young man'],['SOYHLrjzK2X1ezoPC6cr','Harry','Fierce young man'],['N2lVS1w4EtoT3dr4eOWO','Callum','Husky, gravelly man'],['JBFqnCBsd6RMkjVDRZzb','George','Warm British storyteller'],['onwK4e9ZLuTAKqWW03F9','Daniel','British broadcaster'],['SAz9YHcvj6GT2YYXdXww','River','Calm, neutral'],['hpp4J3VqNfWAUOO0d1Us','Bella','Bright, warm woman, any language'],['cgSgspJ2msm6clMCkdW9','Jessica','Playful young woman, any language'],['EXAVITQu4vr4xnSDxMaL','Sarah','Confident young woman'],['FGY2WhTYpPnrIDTdsKH5','Laura','Upbeat, quirky young woman'],['XrExE9yKIg1WjnnlVkGX','Matilda','Professional American woman'],['Xb7hH8MSUJpSbSDYk0k2','Alice','Clear British woman'],['pFZP5JQG7iQjIQuC4Bku','Lily','Velvety British woman']];
 const DUBL=[['en','English'],['es-MX','Spanish (Mexico)'],['es-ES','Spanish (Spain)'],['fr','French'],['de','German'],['it','Italian'],['pt-BR','Portuguese (Brazil)'],['pt-PT','Portuguese (Portugal)'],['ru','Russian'],['ja','Japanese'],['ko','Korean'],['zh','Chinese'],['ar','Arabic'],['hi','Hindi'],['nl','Dutch'],['pl','Polish'],['tr','Turkish'],['sv','Swedish'],['no','Norwegian'],['da','Danish'],['fi','Finnish'],['el','Greek'],['cs','Czech'],['hu','Hungarian'],['ro','Romanian'],['th','Thai'],['vi','Vietnamese'],['id','Indonesian'],['ms','Malay'],['fil','Filipino']];
 const SHOT=(extra=[])=>[
- {k:'character',label:'Character',opts:[{v:'none',label:'None'},{v:'_new',label:'+ Save a new Character',sub:'Characters and Body Maps open in Phase 3'}],def:'none',shot:1},
- {k:'era',label:'Era',opts:[{v:'none',label:'Any'},{v:'_new',label:'+ Add an era',sub:'e.g. lighter nickel vs bigger safety · Phase 3'}],def:'none',shot:1},
+ {k:'character',label:'Character',opts:[{v:'none',label:'None'}],def:'none',shot:1},
+ {k:'era',label:'Era',opts:[{v:'none',label:'Any'}],def:'none',shot:1},
  {k:'outfit',label:'Outfit',opts:[{v:'none',label:'As in photo'},{v:'_new',label:'+ From Wardrobe',sub:'Phase 3'}],def:'none',shot:1},
  {k:'look',label:'Look',opts:[{v:'none',label:'As in photo'},{v:'_new',label:'+ Saved looks',sub:'Tattoos, makeup, face paint · Phase 3'}],def:'none',shot:1},
  {k:'set',label:'Set',opts:[{v:'none',label:'As described'},{v:'_new',label:'+ Saved sets',sub:'Phase 3'}],def:'none',shot:1},
@@ -703,7 +708,7 @@ async function measure(M){ // real cost = Atlas balance before minus after
  toast(`Real charge from Atlas: ${money(spent)}${M.jobs.length>1?' for '+M.jobs.length:''}. Estimate was ${money(M.q.total)}.`);
  render();if(st.open==='bell')panel('bell');refreshBilling(1);
 }
-function optLabel(s,v){const x=s.opts.find(q=>q.v===v);return x?x.label:v}
+function optLabel(s,v){if(s.k==='character'){const c=charById(v);return c?c.name:'None'}if(s.k==='era'){const c=charById((st.val[st.sec]||{}).character),e=c&&(c.eras||[]).find(x=>x.id===v);return e?e.name:'Any'}const x=s.opts.find(q=>q.v===v);return x?x.label:v}
 function rScreen(){
  const t=TOOLS[st.tool]||{};const sec=SEC[st.sec];
  let body;const aScr=st.sec==='audio'&&ASPX[st.tool]&&!t.needs;
@@ -781,6 +786,8 @@ function ddDefs(k){
  if(k==='limit')return{opts:LIMITS,val:st.limit,set:v=>{st.limit=v}};
  if(k==='playlist')return{opts:[{v:'all',label:'All songs',sub:st.songs.length+' songs'},...st.playlists.map(p=>({v:p.id,label:p.name,sub:p.songs.length+' songs'})),{v:'_new',label:'+ New playlist'}],val:st.pl,set:v=>{if(v==='_new'){panel('dj');return}st.pl=v;rTop()}};
  if(k==='song'){const list=plSongs();return{opts:list.length?list.map(s=>({v:s.id,label:s.name.replace(/\.[^.]+$/,'')})):[{v:'_imp',label:'+ Import songs from Files'}],val:(st.songs[st.cur]||{}).id,set:v=>{if(v==='_imp'){$('#afile').click();return}playId(v)}}}
+ if(k==='character')return{opts:[{v:'none',label:'None'},...liveChars().map(c=>({v:c.id,label:c.name,sub:(c.refs||[]).length+' photo'+((c.refs||[]).length===1?'':'s')+((c.eras||[]).length?' · '+c.eras.length+' era'+(c.eras.length===1?'':'s'):'')})),{v:'_new',label:'+ New Character',sub:'Starts with the photos in Refs'}],val:st.val[st.sec].character,set:v=>{if(v==='_new'){act('charnew');return}st.val[st.sec].character=v;st.val[st.sec].era='none';applyChar()}};
+ if(k==='era'){const c=charById(st.val[st.sec].character);return{opts:[{v:'none',label:'Any'},...(c?(c.eras||[]).map(e=>({v:e.id,label:e.name,sub:e.desc||''})):[]),{v:'_new',label:c?'+ Add an era to '+c.name:'Pick a Character first'}],val:st.val[st.sec].era,set:v=>{if(v==='_new'){if(c){act('charedit|'+c.id);setTimeout(()=>{const e=$('#cheras');e&&e.scrollIntoView({block:'start'})},120)}else toast('Pick a Character first.');return}st.val[st.sec].era=v;applyChar()}}}
  const s=[...SET[st.sec],...SHOTS[st.sec]].find(x=>x.k===k);if(!s)return null;
  let opts=s.opts;if(k==='model'&&st.spicy===false)opts=opts;else if(k==='model'&&st.spicy)opts=opts.filter(x=>x.v==='auto'||x.spicy);
  return{opts,val:st.val[st.sec][k],set:v=>{
@@ -808,7 +815,8 @@ function closeDD(){ddKey=null;$('#dd').classList.remove('on')}
 
 /* ---------- media, refs, library ---------- */
 function blobItem(f,folder){const id=uid();const it={id,name:f.name||('Pasted '+new Date().toLocaleTimeString()),type:(f.type||'').startsWith('video')?'video':'image',folder,added:Date.now(),blob:f};it.url=URL.createObjectURL(f);return it}
-async function saveLib(it){st.lib.unshift(it);await dbPut('lib',{id:it.id,name:it.name,type:it.type,folder:it.folder,added:it.added,blob:it.blob||null,remote:it.remote||(it.blob?null:it.url)})}
+const libRec=it=>({id:it.id,name:it.name,type:it.type,folder:it.folder,added:it.added,t:it.t||it.added,blob:it.blob||null,remote:it.remote||(it.blob?null:it.url)});
+async function saveLib(it){it.t=it.t||Date.now();st.lib.unshift(it);await dbPut('lib',libRec(it));syncSoon()}
 async function addFiles(fs,how,folder){
  fs=fs.filter(f=>/^(image|video)\//.test(f.type));let n=0;
  for(const f of fs){const it=blobItem(f,folder||'Uploads');await saveLib(it);if(st.refs.length<20){st.refs.push({id:it.id,url:it.url,type:it.type,name:it.name});n++}else{toast('20 references max. Saved to your Library.')}}
@@ -839,7 +847,7 @@ const aud=$('#aud');
 function plSongs(){if(st.pl==='all')return st.songs;const p=st.playlists.find(x=>x.id===st.pl);return p?p.songs.map(id=>st.songs.find(s=>s.id===id)).filter(Boolean):[]}
 async function importSongs(fs){
  fs=fs.filter(f=>f.type.startsWith('audio')||/\.(mp3|m4a|wav|aac|flac|ogg)$/i.test(f.name));
- for(const f of fs){const s={id:uid(),name:f.name,added:Date.now(),blob:f,url:URL.createObjectURL(f)};st.songs.push(s);await dbPut('songs',{id:s.id,name:s.name,added:s.added,blob:f})}
+ for(const f of fs){const s={id:uid(),name:f.name,added:Date.now(),t:Date.now(),blob:f,url:URL.createObjectURL(f)};st.songs.push(s);await dbPut('songs',{id:s.id,name:s.name,added:s.added,t:s.t,blob:f})}if(fs.length)syncSoon();
  if(fs.length)toast(`Imported ${fs.length} song${fs.length>1?'s':''}. ${db?'Saved on this device.':'Saved for this session.'}`);
  rTop();if(st.open==='dj')panel('dj');
 }
@@ -873,7 +881,7 @@ const PANELS={
  library:()=>{
   const fl=['All','Uploads','References','Screenshots','Creations',...st.folders];
   const items=st.lib.filter(x=>st.folder==='All'||x.folder===st.folder||(st.folder==='References'&&st.refs.some(r=>r.id===x.id)));
-  return `<h2>Library</h2><p class="sub">${db?'Saved on this device. Syncing to your phone and both computers comes with online storage.':'Saved for this session only here.'} Long-press any item for more.</p>
+  return `<h2>Library</h2><p class="sub">${db?'Saved on this device and synced to your phone and computers.':'Saved for this session only here.'} Long-press any item for more.</p>${db&&st.live?`<div class="prow2" style="margin-bottom:6px"><span class="note" id="syl" style="flex:1;font-style:normal">${syncLine()}</span><button class="pill sm" data-a="syncnow">Sync now</button></div>`:''}
   <div class="row scroll" style="gap:6px;padding-bottom:4px">${fl.map(f=>`<button class="pill sm${f===st.folder?' on':''}" data-a="folder|${esc(f)}">${esc(f)}</button>`).join('')}<button class="pill sm" data-a="newfolder">+ Folder</button></div>
   <div class="prow2" style="margin:10px 0"><button class="btn" data-a="libup">${I('upload')}Upload here</button><span style="color:var(--soft);font-style:italic">or paste a screenshot, or drag files in</span></div>
   ${items.length?`<div class="grid">${items.map(x=>`<button class="gi" data-a="libopen|${x.id}" data-ctx="lib|${x.id}" style="${x.type==='image'?`background-image:url(${x.url})`:''}" title="${esc(x.name)}">${x.type==='video'?'<span class="vt">VIDEO</span>':''}</button>`).join('')}</div>`:`<div class="note">Nothing in ${esc(st.folder)} yet.</div>`}
@@ -944,25 +952,28 @@ if(name==='scroll'&&!st.notes.length){const n={id:uid(),title:'',body:'',updated
  if(name==='oracle'&&was!=='oracle')oracleSpeak(true);
  if(name==='spend'&&was!=='spend'&&st.live&&st.engine&&(!st.bill||st.bill.days.length<2||Date.now()-st.bill.at>60e3))refreshBilling(7);
  if(name==='scroll'){const nt=$('#nt'),nb=$('#nb'),nq=$('#nq');let tm;const links=()=>{const n=curNote();if(!n)return;const u=[...new Set((n.body.match(/https?:\/\/[^\s<>"']+/g)||[]))];$('#nl').innerHTML=u.map(x=>`<a href="${esc(x)}" target="_blank" rel="noopener">${esc(x.replace(/^https?:\/\//,''))}</a>`).join('')};
-  const save=()=>{const n=curNote();if(!n)return;n.title=nt.value;n.body=nb.value;n.updated=Date.now();$('#ns').textContent='Saving…';clearTimeout(tm);tm=setTimeout(()=>{st.notes.sort((a,b)=>b.updated-a.updated);LS.set('notes',st.notes);$('#ns').textContent='Saved';links();const pl=$('.panel .pill.on[data-a^="nopen"]');if(pl)pl.textContent=nt.value||'Untitled'},350)};
+  const save=()=>{const n=curNote();if(!n)return;n.title=nt.value;n.body=nb.value;n.updated=Date.now();$('#ns').textContent='Saving…';clearTimeout(tm);tm=setTimeout(()=>{st.notes.sort((a,b)=>b.updated-a.updated);LS.set('notes',st.notes);syncSoon(8000);$('#ns').textContent='Saved';links();const pl=$('.panel .pill.on[data-a^="nopen"]');if(pl)pl.textContent=nt.value||'Untitled'},350)};
   if(nt){nt.oninput=save;nb.oninput=save;links()}
   nq.oninput=()=>{st.nq=nq.value;const pos=nq.selectionStart;panel('scroll');const x=$('#nq');x.focus();x.setSelectionRange(pos,pos)}}
  if(name==='oracle'&&st.oTab!=='teach'){const q=$('#oq');const draw=()=>{const s=q.value.trim().toLowerCase();const ts=Object.values(TOOLS).filter(t=>ready(t)&&(!s||s.split(/\s+/).every(w=>(t.name+' '+t.group+' '+t.sec+' '+(t.hint||'')+' '+(SYN[t.name]||'')).toLowerCase().includes(w))));$('#ores').innerHTML=ts.slice(0,s?60:24).map(t=>tile(t,`<span class="pinb${st.pins.includes(t.id)?' on':''}" data-a="pin|${t.id}" role="button" aria-label="Pin">★</span>`)).join('')||'<div class="note">No working tool by that name yet.</div>'};q.oninput=draw;draw();setTimeout(()=>q.focus(),50)}
  if(name==='gsearch'){const gq=$('#gq');const u=()=>$('#glink').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(gq.value);gq.oninput=u;$('#gform').onsubmit=e=>{e.preventDefault();$('#glink').click()};setTimeout(()=>gq.focus(),50)}
+ if(name==='char'&&$('#chform'))$('#chform').onsubmit=e=>{e.preventDefault();saveChar()};
  if(name==='newfolder'){$('#nfform').onsubmit=e=>{e.preventDefault();const v=$('#nfq').value.trim();if(!v)return;if(!st.folders.includes(v))st.folders.push(v);LS.set('folders',st.folders);if(pendingMove){moveTo(v)}else{st.folder=v;panel('library')}};setTimeout(()=>$('#nfq').focus(),50)}
  if(name==='newpl'){$('#npform').onsubmit=e=>{e.preventDefault();const v=$('#npq').value.trim();if(!v)return;const p={id:uid(),name:v,songs:[]};st.playlists.push(p);LS.set('playlists',st.playlists.map(x=>({id:x.id,name:x.name,songs:x.songs})));st.pl=p.id;panel('dj');rTop()};setTimeout(()=>$('#npq').focus(),50)}
  if(name==='dj')$$('.song select').forEach(s=>s.onchange=()=>{const p=st.playlists.find(x=>x.id===s.value);if(p&&!p.songs.includes(s.dataset.song)){p.songs.push(s.dataset.song);LS.set('playlists',st.playlists);toast('Added to '+p.name)}s.value=''});
 }
 function closePanel(){$('#panels').innerHTML='';$('#scrim').classList.remove('on');st.open=null;rNav()}
-function openLib(name){st.folder=['Uploads','References','Screenshots','Creations'].includes(name)?name:'All';panel('library');if(!['Uploads','References','Screenshots','Creations'].includes(name)){const t=Object.values(TOOLS).find(x=>x.name===name);if(t&&t.phase>1)soon(name,t.phase)}}
-async function moveTo(f){const it=st.lib.find(x=>x.id===pendingMove);pendingMove=null;if(it){it.folder=f;await dbPut('lib',{id:it.id,name:it.name,type:it.type,folder:f,added:it.added,blob:it.blob||null,remote:it.remote||(it.blob?null:it.url)});toast('Saved to '+f)}closePanel()}
+function openLib(name){
+ if(['Characters','Body Map','Eras'].includes(name)){const cs=liveChars();if(name!=='Characters'&&cs.length===1){act('charedit|'+cs[0].id);setTimeout(()=>{const e=$(name==='Body Map'?'#chbody':'#cheras');e&&e.scrollIntoView({block:'start'})},120)}else{panel('chars');if(name!=='Characters'&&cs.length)toast(`Tap Edit on a character to change its ${name==='Body Map'?'body map':'eras'}.`)}return}
+ st.folder=['Uploads','References','Screenshots','Creations'].includes(name)?name:'All';panel('library');if(!['Uploads','References','Screenshots','Creations'].includes(name)){const t=Object.values(TOOLS).find(x=>x.name===name);if(t&&t.phase>1)soon(name,t.phase)}}
+async function moveTo(f){const it=st.lib.find(x=>x.id===pendingMove);pendingMove=null;if(it){it.folder=f;it.t=Date.now();await dbPut('lib',libRec(it));syncSoon();toast('Saved to '+f)}closePanel()}
 
 /* ---------- action ring ---------- */
 let ringCtx=null,suppressClick=false;
 function ringItems(ctx){
  if(ctx.startsWith('ref|')){const i=ctx.slice(4);return[['Name & role','refmeta|'+i],['Tag in prompt','reftag|'+i],['Edit','r|edit'],['Animate','r|animate'],['Save to folder','r|save'],['Full View','r|full'],['Remove','rmref|'+i]]}
  if(ctx.startsWith('tool|')){const id=ctx.slice(5);return[['Open','tool|'+id],[st.pins.includes(id)?'Unpin':'Pin to Home','pin|'+id],['All in section','secsheet|'+TOOLS[id].sec]]}
- return[['Edit','r|edit'],['Cut out','soonp|Magic Select cut-outs|4'],['Sharpen','soonp|Sharpen & Restore|4'],['Animate','r|animate'],['Use as reference','r|ref'],['Face swap','soonp|Face swap|4'],['Send to editor','soonp|The editor|5'],['Save to folder','r|save'],['Full View','r|full']];
+ const it=[['Edit','r|edit'],['Cut out','r|cutout'],['Sharpen','r|sharpen'],['Animate','r|animate'],['Use as reference','r|ref'],['Face swap','r|faceswap'],['Save to folder','r|save'],['Full View','r|full']];if(ctx.startsWith('lib|'))it.push(['Delete','r|del']);return it;
 }
 function ctxMedia(ctx){
  if(ctx==='media')return st.media;
@@ -1035,6 +1046,7 @@ function vibe(sec,v,hasImg){const a=[];
  if(sec==='image'){a.push(v.style==='Photo'?'Photorealistic photograph.':v.style+' style.')}
  if(sec==='design'){a.push(`Style: ${v.style}. Clean professional graphic design with exact, correctly spelled text.`)}
  if(sec==='edit'){a.push({'10%':'Make only a very subtle, minimal change.','25%':'Keep the change subtle.','50%':'Moderate change.'}[v.strength]||'');a.push({'Face':'Do not change the face.','Face + body':'Do not change the face or body shape (chest, waist, hips, legs, arms).','Everything outside selection':'Change nothing except what is described.'}[v.protect]||'')}
+ {const c=charById(v.character);if(c&&['video','image','edit'].includes(sec))a.push(charText(c,(c.eras||[]).find(e=>e.id===v.era)))}
  if(v.bodylock==='On'&&sec!=='design'&&hasImg)a.push('Keep faces and exact body proportions the same as the source images.');
  if(v.natural==='On')a.push('Natural body proportions, no enhancement.');
  return a.filter(Boolean).join(' ')}
@@ -1158,13 +1170,13 @@ function showLock(kind){const l=$('#lock');l.classList.add('on');const v=$('#lkv
  const msg=$('#lkmsg');if(kind==='setup'){msg.innerHTML='Set <b>MM_PASSCODE</b> in Netlify → Environment variables, then redeploy.';$('#lkf').style.display='none'}else{msg.textContent='Enter your passcode';$('#lkf').style.display='';setTimeout(()=>$('#lkc').focus(),80)}}
 $('#lkf').addEventListener('submit',async e=>{e.preventDefault();const c=$('#lkc').value;if(!c)return;const b=$('#lkb');b.disabled=true;b.textContent='Checking…';
  try{const r=await fetch('/.netlify/functions/api?op=auth',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:c}),credentials:'same-origin'});
-  if(r.ok){$('#lkc').value='';$('#lkc').blur();oracleSpeak(true);if(st.engine)refreshBilling(1);setTimeout(()=>{$('#lock').classList.remove('on');toast('Welcome back, Marc.')},1900)}else{$('#lkmsg').innerHTML='<span class="err">Wrong passcode</span>';$('#lkc').select()}}
+  if(r.ok){$('#lkc').value='';$('#lkc').blur();oracleSpeak(true);if(st.engine)refreshBilling(1);setTimeout(()=>{$('#lock').classList.remove('on');toast('Welcome back, Marc.');syncSoon(1500)},1900)}else{$('#lkmsg').innerHTML='<span class="err">Wrong passcode</span>';$('#lkc').select()}}
  catch(e){$('#lkmsg').textContent='Could not reach the lock. Check your connection.'}
  b.disabled=false;b.textContent='Enter'});
 async function boot(){
  try{const r=await fetch('/.netlify/functions/api?op=auth',{cache:'no-store',credentials:'same-origin'});const j=await r.json();if(j.app!=='magic-media')throw 0;
   st.live=true;st.engine=!!j.engine;if(!j.configured)showLock('setup');else if(!j.ok)showLock('')}catch(e){st.live=false}
- render();if(!$('#lock').classList.contains('on'))setTimeout(()=>oracleSpeak(false),400);if(st.live&&st.engine)refreshBilling(1)}
+ render();if(!$('#lock').classList.contains('on'))setTimeout(()=>oracleSpeak(false),400);if(st.live&&st.engine)refreshBilling(1);syncSoon(3000)}
 
 /* ---------- video extras ---------- */
 const VSPX={
@@ -1194,7 +1206,7 @@ function toWav(b){const ch=Math.min(2,b.numberOfChannels),sr=b.sampleRate,n=b.le
 async function ripAudio(){const m=st.media;if(!m||m.type!=='video'){toast('Load the video first.');return}toast('Pulling the audio…');
  try{const ab=await (await fetch(m.url,{referrerPolicy:'no-referrer'})).arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();const buf=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));ctx.close&&ctx.close();
   const name=(m.name||'video').replace(/\.[a-z0-9]+$/i,'').slice(0,60)+' audio.wav',f=new File([toWav(buf)],name,{type:'audio/wav'});
-  const s={id:uid(),name,added:Date.now(),blob:f,url:URL.createObjectURL(f)};st.songs.push(s);await dbPut('songs',{id:s.id,name:s.name,added:s.added,blob:f});
+  const s={id:uid(),name,added:Date.now(),blob:f,url:URL.createObjectURL(f)};s.t=s.added;st.songs.push(s);await dbPut('songs',{id:s.id,name:s.name,added:s.added,t:s.t,blob:f});syncSoon();
   const a=document.createElement('a');a.href=s.url;a.download=name;document.body.appendChild(a);a.click();a.remove();if(st.open==='dj')panel('dj');toast('Audio saved to DJ Booth and downloaded.')}
  catch(e){toast("This video has no sound track the app can read.")}}
 
@@ -1275,6 +1287,100 @@ function toolOpts(){const id=st.tool;let o='';
  return o?`<div class="topts">${o}</div>`:''}
 window.addEventListener('resize',()=>setTimeout(fitMask,50));
 
+/* ---------- characters, body map, eras ---------- */
+st.chars=LS.get('chars',[]);
+const liveChars=()=>st.chars.filter(c=>!c.del);
+const charById=id=>id&&id!=='none'?liveChars().find(c=>c.id===id):null;
+const BMAP=[['build','Build',['Slim','Athletic','Muscular','Curvy','Thick','Heavy']],['height','Height',['Short','Average','Tall']],['chest','Chest',['Small','Medium','Large','Very large']],['waist','Waist',['Small','Medium','Wide']],['hips','Hips',['Narrow','Medium','Wide','Very wide']],['glutes','Glutes',['Small','Medium','Large','Very large']],['legs','Legs',['Slim','Toned','Muscular','Thick']],['arms','Arms',['Slim','Toned','Muscular']]];
+const trim=x=>String(x||'').trim().replace(/[.\s]+$/,'');
+function bodySum(c){const b=c.body||{};return BMAP.filter(([k])=>b[k]).map(([k])=>b[k].toLowerCase()).slice(0,3).join(', ')}
+function charText(c,e){const b=c.body||{},parts=BMAP.filter(([k])=>b[k]).map(([k,l])=>`${l.toLowerCase()} ${b[k].toLowerCase()}`);
+ let s=`${c.name}${c.desc?': '+trim(c.desc):''}.`;if(parts.length)s+=` ${c.name}'s body: ${parts.join(', ')}.`;if(trim(b.notes))s+=` ${trim(b.notes)}.`;if(e)s+=` ${c.name} as in the ${e.name} era${e.desc?': '+trim(e.desc):''}.`;return s}
+function applyChar(){const v=st.val[st.sec]||{},c=charById(v.character);st.refs=st.refs.filter(r=>!r.fromChar);
+ if(c){const e=(c.eras||[]).find(x=>x.id===v.era),list=[...(e&&e.refs||[]).map(id=>({id,role:'Any'})),...(c.refs||[])],seen=new Set(),add=[];
+  for(const p of list){if(seen.has(p.id))continue;seen.add(p.id);const it=st.lib.find(x=>x.id===p.id);if(!it||!it.url)continue;
+   if(!RMETA[it.id]||!RMETA[it.id].label)RMETA[it.id]={label:c.name,role:p.role||'Any',note:''};add.push({id:it.id,url:it.url,type:it.type,name:it.name,fromChar:c.id})}
+  LS.set('refmeta',RMETA);st.refs=[...add,...st.refs].slice(0,20);if(!add.length)toast(`${c.name} has no photos on this device yet.`)}
+ render()}
+function readDraft(){const c=st.cdraft;if(!c||!$('#chform'))return c;c.name=$('#chn').value.trim();c.desc=$('#chd').value.trim();c.body=c.body||{};
+ $$('#chform [data-bm]').forEach(x=>{if(x.value)c.body[x.dataset.bm]=x.value;else delete c.body[x.dataset.bm]});c.body.notes=$('#chbn').value.trim();
+ $$('#chform [data-cr]').forEach(x=>{const p=c.refs[+x.dataset.cr];if(p)p.role=x.value});return c}
+const refIds=()=>st.refs.filter(r=>r.type!=='video'&&st.lib.some(x=>x.id===r.id)).map(r=>r.id);
+PANELS.chars=()=>{const cs=liveChars();return `<h2>Characters</h2><p class="sub">Save a person once: photos, body map and eras. Pick them in Shot › Character and the app puts their photos in Refs and their body details in the prompt.</p>
+ <div class="prow2" style="margin-bottom:10px"><button class="btn" data-a="charnew">+ New Character</button><span class="note" style="font-style:normal">Tip: add their photos with + first.</span></div>
+ ${cs.length?`<div class="chars">${cs.map(c=>{const cov=(c.refs||[]).map(p=>st.lib.find(x=>x.id===p.id)).find(x=>x&&x.type==='image'&&x.url);return `<div class="chc"><div class="chi" style="${cov?`background-image:url(${cov.url})`:''}"></div><div class="chb"><b>${esc(c.name)}</b><small>${(c.refs||[]).length} photo${(c.refs||[]).length===1?'':'s'} · ${(c.eras||[]).length} era${(c.eras||[]).length===1?'':'s'}${bodySum(c)?' · '+esc(bodySum(c)):''}</small><div class="apick"><button class="pill sm" data-a="charuse|${c.id}|video">Use in Video</button><button class="pill sm" data-a="charuse|${c.id}|image">Use in Image</button><button class="pill sm" data-a="charedit|${c.id}">Edit</button></div></div></div>`}).join('')}</div>`:'<div class="note">No characters yet.</div>'}`};
+PANELS.char=()=>{const c=st.cdraft;if(!c)return '<h2>Character</h2>';const b=c.body||{};
+ const ph=(c.refs||[]).map((p,i)=>{const it=st.lib.find(x=>x.id===p.id);return `<div class="chp"><i style="${it&&it.type==='image'&&it.url?`background-image:url(${it.url})`:''}"></i><select data-cr="${i}" aria-label="Role">${['Any','Face','Body','Hair'].map(r=>`<option${r===(p.role||'Any')?' selected':''}>${r}</option>`).join('')}</select><button type="button" class="pill sm" data-a="chrm|${i}">Remove</button></div>`}).join('');
+ const n=refIds().filter(id=>!(c.refs||[]).some(p=>p.id===id)).length;
+ return `<h2>${c.isNew?'New Character':'Edit '+esc(c.name)}</h2><form id="chform" autocomplete="off">
+ <label class="fl">Name<input id="chn" value="${esc(c.name||'')}" maxlength="40" placeholder="Maria"></label>
+ <label class="fl">Who they are<textarea id="chd" rows="2" maxlength="400" placeholder="Late 20s, long dark wavy hair, olive skin, brown eyes">${esc(c.desc||'')}</textarea></label>
+ <h3>PHOTOS</h3><div class="chps">${ph||'<span class="note">No photos yet.</span>'}</div>
+ <div class="apick">${n?`<button type="button" class="pill sm" data-a="chaddrefs">Add the ${n} photo${n>1?'s':''} in Refs</button>`:'<span class="note">To add photos: close this, add them with +, then come back.</span>'}</div>
+ <h3 id="chbody">BODY MAP</h3><div class="bmap">${BMAP.map(([k,l,os])=>`<label>${l}<select data-bm="${k}"><option value="">Not set</option>${os.map(x=>`<option${b[k]===x?' selected':''}>${x}</option>`).join('')}</select></label>`).join('')}</div>
+ <label class="fl">Body notes<textarea id="chbn" rows="2" maxlength="300" placeholder="Tattoo sleeve on right arm, scar over left eyebrow…">${esc(b.notes||'')}</textarea></label>
+ <h3 id="cheras">ERAS</h3>${(c.eras||[]).map((e,i)=>`<div class="era"><b>${esc(e.name)}</b><small>${esc(e.desc||'')} · ${(e.refs||[]).length} photos</small><button type="button" class="pill sm" data-a="erarefs|${i}">Use Refs as its photos</button><button type="button" class="pill sm" data-a="erarm|${i}">Remove</button></div>`).join('')||'<div class="note">Versions of them over time, like lighter vs bigger, or 2019 vs now.</div>'}
+ <div class="prow2"><input id="ern" placeholder="Era name, e.g. Bigger safety" maxlength="40"><input id="erd" placeholder="How they look then" maxlength="200"><button type="button" class="btn lt" data-a="eraadd">Add era</button></div>
+ <div class="prow2" style="margin-top:14px"><button class="btn" type="submit">Save</button><button type="button" class="btn lt" data-a="panel|chars">Back</button>${c.isNew?'':'<button type="button" class="btn lt" data-a="chdel">Delete</button>'}</div></form>`};
+function saveChar(){const c=readDraft();if(!c)return;if(!c.name){toast('Give them a name first.');$('#chn')&&$('#chn').focus();return}
+ c.t=Date.now();delete c.isNew;st.chars=st.chars.filter(x=>x.id!==c.id).concat([JSON.parse(JSON.stringify(c))]);LS.set('chars',st.chars);st.cdraft=null;syncSoon();
+ for(const s of ['video','image','edit'])if(st.val[s]&&st.val[s].character===c.id&&st.sec===s)applyChar();
+ toast(`${c.name} saved.`);panel('chars')}
+
+/* ---------- sync: Library, songs, characters, notes and settings across your devices ---------- */
+const SY={busy:false,again:false,msg:'',err:'',t:0,tm:null};
+const CHK=4e6;
+function syncSoon(ms){clearTimeout(SY.tm);SY.tm=setTimeout(()=>syncNow(),ms||4000)}
+function syncLine(){return SY.err?'Sync problem: '+SY.err:SY.busy?(SY.msg||'Syncing…'):SY.t?'Synced '+new Date(SY.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'Syncs with your phone and computers.'}
+function sySet(m){SY.msg=m;const e=$('#syl');if(e)e.textContent=syncLine()}
+function tomb(id){const g=LS.get('vdel',[]);if(!g.includes(id))g.push(id);LS.set('vdel',g);syncSoon()}
+const jpost=o=>({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
+const prefsNow=()=>({folders:st.folders,playlists:st.playlists.map(x=>({id:x.id,name:x.name,songs:x.songs})),refmeta:RMETA,voices:LS.get('voices',[])});
+async function syncNow(){
+ if(!st.live||!st.dbReady||$('#lock').classList.contains('on'))return;if(SY.busy){SY.again=true;return}SY.busy=true;SY.err='';
+ try{sySet('Checking your other devices…');
+  let idx=await api('vindex');const items=idx.items||{},gone=LS.get('vdel',[]),meta=[];
+  const need=[...st.lib.map(x=>['lib',x]),...st.songs.map(x=>['song',x])].filter(([k,x])=>{const r=items[x.id];return x.id&&!gone.includes(x.id)&&!(r&&r.del)&&(!r||(x.blob&&!(r.chunks&&r.size===x.blob.size))||(x.t||x.added||0)>(r.t||0))});
+  let i=0;for(const [k,x] of need){i++;const r=items[x.id];const m={id:x.id,kind:k,name:String(x.name||'').slice(0,200),type:x.type||(k==='song'?'audio':'image'),folder:x.folder||'',added:x.added||Date.now(),t:x.t||x.added||Date.now()};
+   if(x.blob&&!(r&&r.chunks&&r.size===x.blob.size)){m.size=x.blob.size;m.ct=x.blob.type||'';m.chunks=Math.max(1,Math.ceil(x.blob.size/CHK));
+    for(let n=0;n<m.chunks;n++){sySet(`Sending ${i} of ${need.length}: ${m.name.slice(0,40)}${m.chunks>1?` (part ${n+1} of ${m.chunks})`:''}`);await api(`vput&id=${encodeURIComponent(x.id)}&n=${n}`,{method:'POST',headers:{'content-type':'application/octet-stream'},body:x.blob.slice(n*CHK,(n+1)*CHK)})}}
+   else if(r&&r.chunks){m.size=r.size;m.ct=r.ct;m.chunks=r.chunks}
+   else if(/^https:/.test(x.remote||x.url||''))m.remote=x.remote||x.url;
+   else continue;
+   meta.push(m);if(meta.length>=40)idx=await api('vmeta',jpost({items:meta.splice(0)}))}
+  for(const id of gone)meta.push({id,del:1,t:Date.now()});
+  const docs=(arr,map,tk)=>arr.filter(d=>{const r=(map||{})[d.id];return d.id&&(!r||(d[tk]||0)>(r.t||0))}).map(d=>({...d,t:d[tk]||0}));
+  const chars=docs(st.chars,idx.chars,'t'),notes=docs([...st.notes,...LS.get('ndelt',[])],idx.notes,'updated');
+  const ph=JSON.stringify(prefsNow()),prefs=ph!==LS.get('prefsh','')?{...prefsNow(),t:Date.now()}:null;
+  if(meta.length||chars.length||notes.length||prefs){idx=await api('vmeta',jpost({items:meta,chars,notes,prefs}));LS.set('vdel',LS.get('vdel',[]).filter(x=>!gone.includes(x)));LS.set('ndelt',[]);if(prefs){LS.set('prefst',prefs.t);LS.set('prefsh',ph)}}
+  await pullAll(idx);SY.t=Date.now();
+ }catch(e){SY.err=e.message||'Could not reach your storage'}
+ SY.busy=false;sySet('');if(SY.again){SY.again=false;syncSoon(1500)}}
+async function pullAll(idx){
+ const items=idx.items||{};let changed=false;const edit=()=>document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input,textarea,select');
+ for(const r of Object.values(items)){if(!r.del)continue;
+  if(st.lib.some(x=>x.id===r.id)){st.lib=st.lib.filter(x=>x.id!==r.id);await dbDel('lib',r.id);changed=true}
+  if(st.songs.some(x=>x.id===r.id)){const cur=(st.songs[st.cur]||{}).id;if(cur===r.id){aud.pause();aud.removeAttribute('src')}st.songs=st.songs.filter(x=>x.id!==r.id);st.cur=st.songs.findIndex(x=>x.id===cur);await dbDel('songs',r.id);changed=true}}
+ for(const x of st.lib){const r=items[x.id];if(r&&!r.del&&(r.t||0)>(x.t||0)){x.folder=r.folder;x.name=r.name;x.t=r.t;await dbPut('lib',libRec(x));changed=true}}
+ const want=Object.values(items).filter(r=>!r.del&&r.id&&!(r.kind==='song'?st.songs:st.lib).some(x=>x.id===r.id)).sort((a,b)=>(b.added||0)-(a.added||0));
+ let i=0;for(const r of want){i++;
+  if(!r.chunks){if(r.kind!=='song'&&/^https:/.test(r.remote||'')){const it={id:r.id,name:r.name,type:r.type,folder:r.folder,added:r.added,t:r.t,remote:r.remote,url:r.remote,blob:null};st.lib.push(it);await dbPut('lib',libRec(it));changed=true}continue}
+  sySet(`Getting ${i} of ${want.length}: ${String(r.name||'').slice(0,40)}`);const parts=[];
+  for(let n=0;n<r.chunks;n++){const res=await fetch(`/.netlify/functions/api?op=vget&id=${encodeURIComponent(r.id)}&n=${n}`,{credentials:'same-origin',cache:'no-store'});if(!res.ok)throw new Error('a download failed ('+res.status+')');parts.push(await res.arrayBuffer())}
+  const blob=new Blob(parts,{type:r.ct||''});
+  if(r.kind==='song'){const s={id:r.id,name:r.name,added:r.added,t:r.t,blob,url:URL.createObjectURL(blob)};const cur=(st.songs[st.cur]||{}).id;st.songs.push(s);st.songs.sort((a,b)=>a.added-b.added);st.cur=st.songs.findIndex(x=>x.id===cur);await dbPut('songs',{id:s.id,name:s.name,added:s.added,t:s.t,blob})}
+  else{const it={id:r.id,name:r.name,type:r.type,folder:r.folder,added:r.added,t:r.t,blob,remote:null,url:URL.createObjectURL(blob)};st.lib.push(it);st.lib.sort((a,b)=>b.added-a.added);await dbPut('lib',libRec(it))}
+  changed=true;if(i%4===0){rTop();if((st.open==='library'||st.open==='dj')&&!edit())panel(st.open)}}
+ for(const c of Object.values(idx.chars||{})){const l=st.chars.find(x=>x.id===c.id);if(!l||(c.t||0)>(l.t||0)){st.chars=st.chars.filter(x=>x.id!==c.id).concat([c]);changed=true}}
+ LS.set('chars',st.chars);
+ for(const n of Object.values(idx.notes||{})){const l=st.notes.find(x=>x.id===n.id);if(n.del){if(l&&(n.t||0)>=(l.updated||0)){st.notes=st.notes.filter(x=>x.id!==n.id);changed=true}continue}
+  if(!l||(n.t||0)>(l.updated||0)){st.notes=st.notes.filter(x=>x.id!==n.id).concat([{id:n.id,title:n.title||'',body:n.body||'',updated:n.t||0}]);changed=true}}
+ st.notes.sort((a,b)=>b.updated-a.updated);LS.set('notes',st.notes);if(!st.notes.some(n=>n.id===st.noteId))st.noteId=(st.notes[0]||{}).id||null;
+ const P=idx.prefs;if(P&&(P.t||0)>LS.get('prefst',0)){if(Array.isArray(P.folders)){st.folders=P.folders;LS.set('folders',st.folders)}if(Array.isArray(P.playlists)){st.playlists=P.playlists;LS.set('playlists',st.playlists)}Object.assign(RMETA,P.refmeta||{});LS.set('refmeta',RMETA);if(Array.isArray(P.voices))LS.set('voices',P.voices);LS.set('prefst',P.t);LS.set('prefsh',JSON.stringify(prefsNow()));changed=true}
+ if(changed){rTop();if(st.open&&['library','dj','chars','scroll'].includes(st.open)&&!edit())panel(st.open);if(st.screen==='create')render()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-SY.t>60e3)syncSoon(800)});
+setInterval(()=>{if(!document.hidden)syncSoon(100)},180e3);
+
 /* ---------- audio tools ---------- */
 // Prices from Atlas's model list (Dec 2026). Units: per song, per character, or per second; the app learns the real rate after each charge.
 const AIN={'audio/split-stems':'song','audio/clone-voice':'voice','audio/follow-the-music':'song','audio/accents':'voice'};
@@ -1343,7 +1449,7 @@ async function landedAudio(job){
   const tag=(f.name||f.type)?prettyStem(f):(outs.length>1?'Take '+(i+1):'');
   const s={id:uid(),name:(job.tool+(tag?' · '+tag:'')+' '+when).slice(0,120),added:Date.now(),url:u,remote:u,type:'audio'};
   try{const r=await fetch(u,{referrerPolicy:'no-referrer'});if(r.ok){s.blob=await r.blob();s.url=URL.createObjectURL(s.blob)}}catch(e){}
-  if(s.blob){st.songs.push(s);try{await dbPut('songs',{id:s.id,name:s.name,added:s.added,blob:s.blob})}catch(e){}}
+  if(s.blob){s.t=Date.now();st.songs.push(s);try{await dbPut('songs',{id:s.id,name:s.name,added:s.added,t:s.t,blob:s.blob})}catch(e){}syncSoon()}
   st.ares.push(s);(job.items=job.items||[]).push(s)}
  if(st.ares.length>16)st.ares=st.ares.slice(-16);
  rTop();if(st.open==='dj')panel('dj');finish(job,true)}
@@ -1458,6 +1564,16 @@ async function act(a,el,ev){
   case 'mkbg':autoSelect(true);break;
   case 'opt':{const [k2,v2]=v.split('|');st.opt[k2]=k2==='exp'||k2==='vup'?v2:+v2;rScreen();rDeck();break}
   case 'lipsong':{const s=st.songs.find(x=>x.id===v);if(s){st.lip={id:s.id,name:s.name,type:'audio',url:s.url,blob:s.blob}}rScreen();break}
+  case 'syncnow':syncSoon(50);toast('Syncing…');break;
+  case 'charnew':{st.cdraft={id:uid(),isNew:1,name:'',desc:'',refs:refIds().map(id=>{const r=st.refs.find(x=>x.id===id),ro=refMeta(r).role;return{id,role:['Face','Body','Hair'].includes(ro)?ro:'Any'}}),body:{},eras:[]};panel('char');setTimeout(()=>$('#chn')&&$('#chn').focus(),60);break}
+  case 'charedit':{const c=charById(v);if(!c)break;st.cdraft=JSON.parse(JSON.stringify(c));panel('char');break}
+  case 'charuse':{const [cid,sec]=v.split('|');const c=charById(cid);if(!c)break;closePanel();st.val[sec].character=cid;st.val[sec].era='none';setSec(sec);applyChar();toast(`${c.name} is in: photos in Refs, body details in the prompt.`);break}
+  case 'chaddrefs':{const c=readDraft();if(!c)break;for(const id of refIds())if(!c.refs.some(p=>p.id===id)){const ro=refMeta(st.refs.find(x=>x.id===id)).role;c.refs.push({id,role:['Face','Body','Hair'].includes(ro)?ro:'Any'})}panel('char');break}
+  case 'chrm':{const c=readDraft();if(c){c.refs.splice(+v,1);panel('char')}break}
+  case 'eraadd':{const c=readDraft();if(!c)break;const n=$('#ern').value.trim(),d=$('#erd').value.trim();if(!n){toast('Name the era first.');$('#ern').focus();break}c.eras=c.eras||[];c.eras.push({id:uid(),name:n,desc:d,refs:refIds()});panel('char');setTimeout(()=>{const e=$('#cheras');e&&e.scrollIntoView({block:'start'})},60);break}
+  case 'erarefs':{const c=readDraft();const e=c&&c.eras[+v];if(e){e.refs=refIds();toast(`${e.name} now uses the ${e.refs.length} photos in Refs.`);panel('char')}break}
+  case 'erarm':{const c=readDraft();if(c){c.eras.splice(+v,1);panel('char')}break}
+  case 'chdel':{const c=st.cdraft;if(!c||!confirm(`Delete ${c.name||'this character'}? Their photos stay in your Library.`))break;st.chars=st.chars.map(x=>x.id===c.id?{id:c.id,del:1,t:Date.now()}:x);LS.set('chars',st.chars);st.cdraft=null;for(const s of ['video','image','edit'])if(st.val[s]&&st.val[s].character===c.id){st.val[s].character='none';st.val[s].era='none'}st.refs=st.refs.filter(r=>r.fromChar!==c.id);syncSoon();panel('chars');render();break}
   case 'audsel':{const s=st.songs.find(x=>x.id===v);if(s){st.aud={...s,type:'audio'};audDur(st.aud)}render();break}
   case 'audclear':st.aud=null;render();break;
   case 'aresclear':st.ares=[];rScreen();break;
@@ -1518,12 +1634,12 @@ async function act(a,el,ev){
   case 'nopen':st.noteId=v;panel('scroll');break;
   case 'ncopy':{const n=curNote();if(n)navigator.clipboard?.writeText((n.title?n.title+'\n\n':'')+n.body).then(()=>toast('Copied.'),()=>toast('Copy is blocked here. Select the text and copy it.'));break}
   case 'nprompt':{const n=curNote();if(n){st.prompt=n.body;closePanel();if(st.screen!=='create')go('create');else render();toast('Note is in the prompt box.')}break}
-  case 'ndel':{const n=curNote();if(!n)break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to delete';break}st.notes=st.notes.filter(x=>x.id!==n.id);st.noteId=(st.notes[0]||{}).id||null;LS.set('notes',st.notes);panel('scroll');toast('Note deleted.');break}
+  case 'ndel':{const n=curNote();if(!n)break;if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to delete';break}st.notes=st.notes.filter(x=>x.id!==n.id);st.noteId=(st.notes[0]||{}).id||null;LS.set('notes',st.notes);{const d=LS.get('ndelt',[]);d.push({id:n.id,del:1,updated:Date.now()});LS.set('ndelt',d);syncSoon()}panel('scroll');toast('Note deleted.');break}
   case 'pl':if(v==='toggle')toggle();else if(v==='next')step(1);else if(v==='prev')step(-1);else if(v==='seek'&&aud.duration){const r=el.getBoundingClientRect();aud.currentTime=((ev||{}).clientX-r.left)/r.width*aud.duration}break;
   case 'play':{const s=st.songs[st.cur];if(s&&s.id===v){toggle()}else playId(v);setTimeout(()=>st.open==='dj'&&panel('dj'),50);break}
   case 'plsel':st.pl=v;panel('dj');rTop();break;
   case 'newpl':panel('newpl');break;
-  case 'delsong':{const s=st.songs.find(x=>x.id===v);if(!s)break;const curId=(st.songs[st.cur]||{}).id;if(curId===v){aud.pause();aud.removeAttribute('src')}st.songs=st.songs.filter(x=>x.id!==v);st.cur=curId===v?-1:st.songs.findIndex(x=>x.id===curId);st.playlists.forEach(p=>p.songs=p.songs.filter(x=>x!==v));LS.set('playlists',st.playlists);await dbDel('songs',v);URL.revokeObjectURL(s.url);panel('dj');rTop();toast('Song deleted from the app.');break}
+  case 'delsong':{const s=st.songs.find(x=>x.id===v);if(!s)break;tomb(v);const curId=(st.songs[st.cur]||{}).id;if(curId===v){aud.pause();aud.removeAttribute('src')}st.songs=st.songs.filter(x=>x.id!==v);st.cur=curId===v?-1:st.songs.findIndex(x=>x.id===curId);st.playlists.forEach(p=>p.songs=p.songs.filter(x=>x!==v));LS.set('playlists',st.playlists);await dbDel('songs',v);URL.revokeObjectURL(s.url);panel('dj');rTop();toast('Song deleted from the app.');break}
   case 'unpl':{const p=st.playlists.find(x=>x.id===st.pl);if(p){p.songs=p.songs.filter(x=>x!==v);LS.set('playlists',st.playlists)}panel('dj');break}
   case 'folder':st.folder=v;panel('library');break;
   case 'newfolder':panel('newfolder');break;
@@ -1536,6 +1652,8 @@ async function act(a,el,ev){
    else if(v==='animate'){st.sec='video';st.tool='video/frames';st.frames.first={url:m.url,type:m.type,name:m.name};closePanel();if(st.screen!=='create')go('create');else render();toast('Set as the first frame.')}
    else if(v==='ref'){if(st.refs.length>=20){toast('20 references max.');break}st.refs.push({id:m.id,url:m.url,type:m.type,name:m.name});render();toast(`Added as @${st.refs.length}.`)}
    else if(v==='save'){if(!m.id||!st.lib.find(x=>x.id===m.id)){toast('Only Library items can move folders.');break}pendingMove=m.id;panel('pickfolder')}
+   else if(v==='cutout'||v==='sharpen'||v==='faceswap'){if(m.type==='video'){toast('That works on photos.');break}st.sec='edit';st.tool={cutout:'edit/cut-out',sharpen:'edit/sharpen-restore',faceswap:'edit/face-swap'}[v];st.media={url:m.url,type:m.type,name:m.name,id:m.id,remote:m.remote};st.editRef=null;mk.on=false;closePanel();if(st.screen!=='create')go('create');else render();if(v==='faceswap')toast('Add the face to put in with +, name it, role Face. Then Generate.')}
+   else if(v==='del'){const x=st.lib.find(q=>q.id===m.id);if(!x)break;if(!confirm(`Delete "${x.name}" from your Library on all your devices?`))break;st.lib=st.lib.filter(q=>q.id!==x.id);await dbDel('lib',x.id);tomb(x.id);if(st.open==='library')panel('library');rTop();toast('Deleted.')}
    break}
  }
 }
@@ -1568,7 +1686,7 @@ layout();render();boot();
 (async()=>{await idb();if(!db)return;
  const libs=await dbAll('lib')||[];st.lib=libs.sort((a,b)=>b.added-a.added).map(x=>({...x,url:x.blob?URL.createObjectURL(x.blob):x.remote}));
  const songs=await dbAll('songs')||[];st.songs=songs.sort((a,b)=>a.added-b.added).map(x=>({...x,url:URL.createObjectURL(x.blob)}));
- rTop();
+ st.dbReady=true;rTop();syncSoon(2500);
 })();
 }
 </script>
