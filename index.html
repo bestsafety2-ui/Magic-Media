@@ -292,6 +292,19 @@ textarea.hl::placeholder{color:#8d7c70;-webkit-text-fill-color:#8d7c70}
 .money .thumbs i{width:44px;height:44px;border-radius:10px;background:#e8d2a8 center/cover;box-shadow:inset 0 0 0 1px rgba(122,80,30,.4)}
 .money .day{font:700 13px Cinzel,serif;letter-spacing:.06em;color:#8d6a45;margin-top:8px}
 .money small{color:var(--soft);font:italic 500 15px 'Cormorant Garamond',serif}
+.mshow{position:absolute;z-index:1;pointer-events:none;touch-action:none}
+.mshow.on{pointer-events:auto;cursor:crosshair}
+.etools button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.etools button.tx,#f-mcreate .etools button.tx{font:700 .62em Cinzel,serif;letter-spacing:.02em;width:auto;min-width:2.7em;padding:0 .55em}
+#f-mcreate .etools{gap:.25em;flex-wrap:nowrap;max-width:98%}
+.topts{position:absolute;right:.5em;top:.5em;z-index:2;display:flex;gap:.3em;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.topts .pill{background:rgba(255,251,245,.96)}
+#f-mcreate .topts{top:auto;bottom:3.4em;right:50%;transform:translateX(50%);max-width:96%;justify-content:center}
+.cmpw{position:relative;width:100%;aspect-ratio:var(--ar,1);max-height:70vh;margin:10px auto;border-radius:14px;overflow:hidden;background:#000}
+.cmpw img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cmpw .top{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.cmpw .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:#fff;box-shadow:0 0 6px #000}
+.cmpw .lab{position:absolute;top:8px;font:700 12px Cinzel,serif;color:#fff;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:99px}
 #toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;z-index:50;max-width:min(560px,92vw);padding:11px 20px;border-radius:99px;background:linear-gradient(#93202c,#5d0912);color:#fff;font:600 16px/1.3 'Cormorant Garamond',serif;text-align:center;border:1px solid var(--gold2);box-shadow:0 10px 30px rgba(0,0,0,.45);transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 body.drag #app::after{content:'Drop to add';position:fixed;inset:12px;border:3px dashed var(--gold2);border-radius:24px;display:grid;place-items:center;font:700 26px Cinzel,serif;color:#fff;background:rgba(77,7,15,.55);z-index:30}
@@ -614,12 +627,17 @@ function quote(){
  const t=TOOLS[st.tool]||{},id=st.tool,sec=st.sec,v=st.val[sec]||{},m=curModel()||{};
  if(sec==='audio'||sec==='library'||!t)return null;
  const n=id==='image/make-4'?4:Math.min(4,+(v.count||1));
+ if(sec==='video'&&VSPX[id]){const sp=VSPX[id],d=Math.max(1,(st.media&&st.media.dur)||10);let key,secs;
+  if(id==='video/extend'){key=v.quality==='480p'?'480p':'720p';secs=(parseInt(v.length)||5)>=8?8:5}else if(id==='video/upscale-video'){key=st.opt.vup||'1080p';secs=Math.max(5,Math.ceil(d))}else{key='x';secs=Math.ceil(d)}
+  const R=rateFor('video',sp.model,key,sp.rate[key]);return{kind:'video',model:sp.model,label:sp.label,res:key==='x'?'':key,secs,n:1,rate:R.r,measured:R.measured,each:R.r*secs,total:R.r*secs}}
+ if(sec==='video'&&LOCAL[id])return null;
  if(sec==='video'){
   const model=id==='video/text-to-video'?m.t2v:id==='video/reference-video'?m.r2v:m.i2v;if(!model)return null;
   let res=String(v.quality||'480p').toLowerCase();if(m.sch==='w27s'&&res==='480p')res='720p';const res0=res,secs=parseInt(v.length)||5,tb=VRATE[m.v]||{};
   const R=rateFor('video',model,res,tb[res]??tb['1080p']??.3);
   return{kind:'video',model,label:m.label||'Video',res,secs,n,rate:R.r,measured:R.measured,each:R.r*secs,total:R.r*secs*n};
  }
+ if(sec==='edit'){const sp=specFor(id);if(sp){const R=rateFor('image',sp.model,'',sp.price);return{kind:'image',model:sp.model,label:sp.label,res:'',secs:0,n:1,rate:R.r,measured:R.measured,each:R.r,total:R.r}}}
  const im=sec==='image'||sec==='edit'?m:IMODELS[0];if(!im.edit)return null;
  const plan=refPlan(),hasImgs=plan.mediaFirst||plan.order.length>0;
  const model=hasImgs?im.edit:(im.t2i||IMODELS[0].t2i);const q=sec==='design'?'2K':(v.quality==='4K'?'4K':'2K');
@@ -628,7 +646,7 @@ function quote(){
 }
 function price(){const q=quote();return q?q.total:null}
 function photoInfo(){
- if(st.sec!=='video')return null;const id=st.tool,first=vFirst();
+ if(st.sec!=='video')return null;const id=st.tool,first=vFirst();if(VSPX[id]||LOCAL[id])return null;
  const all=[...(st.media?[st.media]:[]),...st.refs.filter(r=>!st.media||r.id!==st.media.id)].filter(x=>x.type!=='video');
  if(id==='video/text-to-video')return{t2v:true,sent:[],ignored:all};
  if(id==='video/reference-video'){const p=refPlan(),sent=[...(p.mediaFirst?[st.media]:[]),...p.order.map(i=>st.refs[i])];return{r2v:true,t2v:false,sent,ignored:p.dropped.map(i=>st.refs[i]),lim:p.lim,model:p.model}}
@@ -671,7 +689,7 @@ function rScreen(){
  if(st.media){
   const m=st.media;
   body=(m.type==='video'?`<video class="media" src="${m.url}" controls playsinline referrerpolicy="no-referrer" data-ctx="media" onerror="mediaErr(this)"></video>`:`<img class="media" src="${m.url}" alt="" referrerpolicy="no-referrer" data-ctx="media" draggable="false" onerror="mediaErr(this)">`)
-   +(st.sec==='edit'?`<div class="etools">${[['wand','Magic Select'],['person','Select Person'],['bg','Select Background'],['type','Type to Select'],['lasso','Lasso'],['brush','Brush'],['shield','Protect Paint']].map(([ic,n])=>`<button data-a="soonp|${n}|4" title="${n}" aria-label="${n}">${I(ic,'')}</button>`).join('')}</div>`:'')
+   +(st.sec!=='edit'&&m.type==='video'?toolOpts():'')+(st.sec==='edit'&&m.type!=='video'?`<canvas class="mshow${mk.on?' on':''}"></canvas><div class="etools">${[['person','Select Person','mkperson'],['bg','Select Background','mkbg'],['lasso','Lasso','mkmode|lasso'],['brush','Brush','mkmode|paint'],['shield','Protect Paint','mkprot']].map(([ic,n,a])=>`<button data-a="${a}" class="${(a==='mkmode|lasso'&&mk.on&&mk.mode==='lasso')||(a==='mkmode|paint'&&mk.on&&mk.mode==='paint')||(a==='mkprot'&&mk.protect)?'on':''}" title="${n}" aria-label="${n}">${I(ic,'')}</button>`).join('')}<button class="tx${mk.on&&mk.mode==='erase'?' on':''}" data-a="mkmode|erase" title="Erase">ERASE</button><button class="tx" data-a="mksize" title="Brush size">${mk.size}</button><button class="tx" data-a="mkclear" title="Clear selection">CLEAR</button></div>${toolOpts()}`:'')
    +(st.editRef!=null?`<div class="editbar"><button class="pill sm red" data-a="replref">Replace @${st.editRef+1}</button><button class="pill sm" data-a="addasnew">Add as new</button></div>`:'');
  }else{
   const needs=t.needs;
@@ -684,6 +702,8 @@ function rScreen(){
  const rs=st.results.length>1?`<span class="rstrip">${st.results.map((r,i)=>`<button class="pill sm${st.media&&st.media.url===r.url?' on':''}" data-a="res|${i}">${i+1}</button>`).join('')}</span>`:'';
  const h=`<div class="shead"><span class="stag">${esc(sec.name.toUpperCase())} · <b>${esc(t.name||'')}</b></span>${rs}${st.media?`<button class="pill sm fullbtn" data-a="full">${I('full')}Full View</button><button class="pill sm" data-a="clearmedia">Clear</button>`:''}</div><div class="sbody">${body}</div>`;
  $$('.u-screen').forEach(e=>{e.innerHTML=h;e.classList.toggle('gen',!!(st.batch&&st.batch.left>0))});
+ if(st.sec==='edit'&&st.media&&st.media.type!=='video')setTimeout(fitMask,0);
+ mediaDur();
 }
 function chip(s,sec){
  const v=st.val[sec][s.k];
@@ -725,6 +745,8 @@ function setTool(id){
  if(t.sec==='library'){openLib(t.name);return}
  if(id==='audio/dj-booth'){panel('dj');return}
  st.sec=t.sec;st.tool=id;if(t.sec!=='edit')st.editRef=null;closePanel();
+ if(PAINT.has(id)){mk.on=true;mk.mode=id==='edit/lasso'?'lasso':'paint';mk.protect=id==='edit/protect-paint'}else if(t.sec==='edit')mk.on=false;
+ if(id==='edit/compare'){if(st.media&&st.media.src)setTimeout(()=>panel('compare'),0);else setTimeout(()=>toast('Make an edit first, then compare it with the original.'),1600)}
  if(st.screen!=='create')go('create');else render();
  if(WIRED.has(id)){if(!st.live)toast(`${t.name} generates on your live site.`);else if(NOTE[id])toast(NOTE[id])}else if(t.phase>1)toast(`${t.name} is set up. It goes live in Phase ${t.phase}.`);
 }
@@ -841,6 +863,8 @@ const PANELS={
   ${list.length?`<div class="songs">${list.map(s=>`<div class="song${st.songs[st.cur]&&st.songs[st.cur].id===s.id?' on':''}"><button data-a="play|${s.id}" aria-label="Play">${I(st.songs[st.cur]&&st.songs[st.cur].id===s.id&&!aud.paused?'pause':'play')}</button><span class="nm">${esc(s.name.replace(/\.[^.]+$/,''))}</span>${st.playlists.length?`<select data-song="${s.id}" aria-label="Add to playlist"><option value="">Add to…</option>${st.playlists.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`:''}<button data-a="${st.pl==='all'?'delsong':'unpl'}|${s.id}">${st.pl==='all'?'Delete':'Remove'}</button></div>`).join('')}</div>`:'<div class="note">No songs here yet. Tap Import songs and pick them from Files.</div>'}
   `},
  profile:()=>`<h2>Marc</h2><p class="sub">Private. Only you get in.</p>${st.live?`<div class="prow2" style="margin-bottom:12px"><span class="note" style="flex:1;font-style:normal">Engine: <b>${st.engine?'Atlas connected':'add ATLASCLOUD_API_KEY in Netlify'}</b> · Atlas balance: <b>${st.bal!=null?money(st.bal):'—'}</b></span><button class="btn lt" data-a="panel|spend">Spending</button><button class="btn" data-a="lock">Lock now</button></div>`:'<div class="note" style="margin-bottom:12px">This is the preview. The lock and the engine run on your live site.</div>'}<div class="tiles">${[['Engine','Atlas Cloud + other services',2],['Spend Meter','Every service in one number',7],['Passkey Lock','Face ID / fingerprint only',8],['Model Scorecard','Your ratings per model',7],['Block Log','Which model refused what',7],['Defaults','Your go-to models and sizes',2]].map(([n,s,p])=>`<button class="tile" data-a="soonp|${n}|${p}">${n}<small>${s}</small><i class="ph">P${p}</i></button>`).join('')}</div>`,
+ compare:()=>{const m=st.media;if(!m||!m.src)return '<h2>Compare</h2><div class="note">Make an edit first.</div>';
+  return `<h2>Compare</h2><p class="sub">Slide to see the edit against the photo it came from.</p><div class="cmpw" id="cmpw" style="--x:50%"><img src="${m.src.url}" referrerpolicy="no-referrer" alt=""><img class="top" src="${m.url}" referrerpolicy="no-referrer" alt=""><div class="bar"></div><span class="lab" style="left:8px">EDIT</span><span class="lab" style="right:8px">BEFORE</span></div><input type="range" min="0" max="100" value="50" id="cmpr" style="width:100%" oninput="document.getElementById('cmpw').style.setProperty('--x',this.value+'%')">`},
  confirm:()=>{const P=st.pend||{},Q=P.Q,PI=P.PI,v=st.val[st.sec]||{};let h='';
   const thumbs=a=>`<div class="thumbs">${a.map(x=>`<i style="${x.type==='image'?`background-image:url(${x.url})`:''}"></i>`).join('')}</div>`;
   const title=P.blocked||P.overBal||P.overCap?'Stopped before charging':PI&&PI.t2v&&PI.ignored.length?"Your photos won't be used":P.overCap?'Over your daily limit':P.overBal?'Not enough balance':'Check before you pay';
@@ -848,7 +872,7 @@ const PANELS={
   if(!P.blocked&&P.overBal&&Q)h+=`<div class="warnbox">This costs about ${money(Q.total)}, more than the ${money(st.bal)} left in Atlas. Nothing was sent.</div>`;
   if(!P.blocked&&P.overCap&&Q)h+=`<div class="warnbox">This would pass your ${money(st.cap)} daily limit (${money(P.cs||0)} used today). Nothing was sent.</div>`;
   if(PI&&PI.t2v&&PI.ignored.length)h+=`<div class="warnbox">Text to Video sends only your words. ${PI.ignored.length>1?`None of your ${PI.ignored.length} photos go to the model, so the people won't match.`:"Your photo doesn't go to the model, so the person won't match."}</div>${thumbs(PI.ignored.slice(0,8))}`;
-  else if(PI&&!PI.t2v){h+=PI.sent.length?`<div class="okbox">${PI.r2v?`These ${PI.sent.length} photo${PI.sent.length>1?'s go':' goes'} to the model, in this order (Image 1 first):`:`This model gets ${PI.sent.length>1?'these 2 photos (first and last frame)':'one photo, the first frame'}:`}</div>${thumbs(PI.sent)}`:PI.r2v?'<div class="warnbox">Add your photos with + first. Reference Video needs at least one.</div>':'';
+  else if(PI&&!PI.t2v){h+=PI.sent.length?`<div class="okbox">${PI.r2v?(PI.sent.length>1?`These ${PI.sent.length} photos go to the model, in this order (Image 1 first):`:'This photo goes to the model:'):`This model gets ${PI.sent.length>1?'these 2 photos (first and last frame)':'one photo, the first frame'}:`}</div>${thumbs(PI.sent)}`:PI.r2v?'<div class="warnbox">Add your photos with + first. Reference Video needs at least one.</div>':'';
    if(PI.ignored.length)h+=`<div class="warnbox">${PI.ignored.length} photo${PI.ignored.length>1?'s':''} left out: ${PI.r2v?`${esc(PI.model)} takes up to ${PI.lim}. Tag the ones that matter so they go first.`:'Video models here only take the first frame.'}</div>`}
   if(Q)h+=`<div class="row2"><span>${esc(Q.label)} · ${esc(Q.res)}${Q.kind==='video'?' · '+Q.secs+'s':''}${Q.n>1?' · ×'+Q.n:''}</span><b>${Q.measured?'':'about '}${money(Q.total)}</b></div><small>${Q.measured?'Based on your last real Atlas charge for this exact setup.':'Estimate. After it finishes, the app reads your Atlas balance and shows the real charge.'}</small>`;
   else h+=`<div class="warnbox">The app doesn't know this model's price yet.</div>`;
@@ -965,8 +989,8 @@ function mic(){
 
 /* ---------- generate (shell) ---------- */
 /* ---------- engine (Phase 2) ---------- */
-const WIRED=new Set(['video/reference-video','image/character-shot','image/product-set','video/text-to-video','video/image-to-video','video/frames','image/text-to-image','image/make-4','image/20-ref-shot','image/product-shot','image/style-change','edit/quick-edit','edit/replace-object','edit/remove-object','edit/outfit-swap','edit/body-fix','edit/hair-makeup','edit/tattoo','edit/change-text','edit/color-adjust','edit/3d-render','design/flyer','design/thumbnail','design/logo','design/social-post','design/text-in-image','design/website-hero','design/ad','design/logo-on-item','design/apparel-mockups']);
-const NOTE={'video/reference-video':'Add your photos with +, tap them to tag who is who. This is Reference-to-Video, the setup from your best videos.','edit/replace-object':'Describe what to swap. Tap-to-select arrives in Phase 4.','edit/remove-object':'Say what to remove. Tap-to-select arrives in Phase 4.','edit/outfit-swap':'Body Lock and Protect are sent as instructions until Protect Paint arrives.','edit/body-fix':'Use How much 10–25% for small changes.','design/logo-on-item':'Load the item photo, add your logo with +, then Generate.','video/frames':'First and last frame work now. The middle frame comes later.'};
+const WIRED=new Set(['video/extend','video/continue','video/upscale-video','video/lip-sync','video/frame-grabber','video/rip-audio','audio/rip-audio','edit/face-swap','edit/sharpen-restore','edit/remove-background','edit/cut-out','edit/generative-fill','edit/brush','edit/lasso','edit/select-person','edit/select-background','edit/protect-paint','edit/expand','edit/compare','video/reference-video','image/character-shot','image/product-set','video/text-to-video','video/image-to-video','video/frames','image/text-to-image','image/make-4','image/20-ref-shot','image/product-shot','image/style-change','edit/quick-edit','edit/replace-object','edit/remove-object','edit/outfit-swap','edit/body-fix','edit/hair-makeup','edit/tattoo','edit/change-text','edit/color-adjust','edit/3d-render','design/flyer','design/thumbnail','design/logo','design/social-post','design/text-in-image','design/website-hero','design/ad','design/logo-on-item','design/apparel-mockups']);
+const NOTE={'video/extend':'Adds 5 or 8 more seconds to the loaded video (Wan 2.2 Spicy). Say what happens next.','video/continue':'Free: grabs the last frame of the loaded video and sets it up as the first frame for Image to Video.','video/upscale-video':'Sharper, bigger video. Pick 1080p or 2K on the video. About 2¢ a second.','video/lip-sync':'Pick the voice or song on the video, then Generate. About 13¢ a second.','video/frame-grabber':'Free: pause the video where you want, then Generate to save that frame.','video/rip-audio':'Free: pulls the sound out of the loaded video into DJ Booth and downloads it.','audio/rip-audio':'Free: pulls the sound out of the loaded video into DJ Booth and downloads it.','edit/face-swap':'Load the photo to change, then add the face with + (name it, role Face). Pick which face below if there are several.','edit/sharpen-restore':'Sharper and bigger. Pick 2x or 4x below. About 1¢.','edit/remove-background':'Gives a see-through PNG of the subject. About 2¢.','edit/cut-out':'Gives a see-through PNG of the subject, saved to Library. About 2¢.','edit/generative-fill':'Paint the area with the tools on the photo, then say what goes there.','edit/brush':'Paint over what should change, then say what goes there. Erase fixes mistakes.','edit/lasso':'Draw around what should change, then say what goes there.','edit/select-person':'Tap the person button on the photo (about 2¢) to select everyone, then say what to change.','edit/select-background':'Tap the background button on the photo (about 2¢) to select everything behind the person, then say what goes there.','edit/protect-paint':'Paint what must NOT change. Everything else gets your edit.','edit/expand':'Pick the new shape below. Say what should fill the new space, or leave it to the app.','edit/compare':'Slide to compare the edit with the photo it came from.','video/reference-video':'Add your photos with +, tap them to tag who is who. This is Reference-to-Video, the setup from your best videos.','edit/replace-object':'Describe what to swap. Tap-to-select arrives in Phase 4.','edit/remove-object':'Say what to remove. Tap-to-select arrives in Phase 4.','edit/outfit-swap':'Body Lock and Protect are sent as instructions until Protect Paint arrives.','edit/body-fix':'Use How much 10–25% for small changes.','design/logo-on-item':'Load the item photo, add your logo with +, then Generate.','video/frames':'First and last frame work now. The middle frame comes later.'};
 const PREFIX={'edit/replace-object':'Replace only the object described; keep everything else identical: ','edit/remove-object':'Remove the following and fill the area naturally; keep everything else identical: ','edit/outfit-swap':'Change only the clothing. Keep the face, hair, skin, body shape, chest size, waist, hips, legs, pose, lighting and background exactly the same. New outfit: ','edit/body-fix':'Keep the person and photo identical except this body change: ','edit/hair-makeup':'Change only the hair and makeup as described; keep the face identity identical: ','edit/tattoo':'Tattoo change only: ','edit/change-text':'Change only the text in the image as described; keep the font style and everything else: ','edit/color-adjust':'Color and light adjustment only; keep all content identical: ','edit/3d-render':'Turn this image into a 3D render: ','image/style-change':'Restyle this image: ','image/product-shot':'Professional product photo of the item from image 1: ','image/product-set':'A set of professional product photos of the item from image 1, different angle and setting each time: ','image/character-shot':'Keep the exact face, body and proportions of the person in the reference images. ','design/logo-on-item':'Put the logo from the last image onto the item in the first image so it looks physically printed, stitched or engraved on it, matching the surface, curve, lighting and perspective. Keep the item otherwise identical. ','design/apparel-mockups':'Realistic apparel product mockup showing this logo on the garment: '};
 const SIZES={'2K':{'1:1':'2048*2048','4:3':'2304*1728','3:4':'1728*2304','16:9':'2848*1600','9:16':'1600*2848','3:2':'2496*1664','2:3':'1664*2496','21:9':'3136*1344','4:5':'1840*2300','17:22':'1856*2400'},'4K':{'1:1':'3072*3072','4:3':'3456*2592','3:4':'2592*3456','16:9':'4096*2304','9:16':'2304*4096','3:2':'3744*2496','2:3':'2496*3744','21:9':'4704*2016','4:5':'2752*3440','17:22':'2720*3520'}};
 const DSIZE={'Post 1:1':'1:1','Portrait 4:5':'4:5','Story 9:16':'9:16','Flyer 8.5×11':'17:22','Banner 16:9':'16:9','Thumbnail 16:9':'16:9','Logo square':'1:1'};
@@ -993,15 +1017,16 @@ function vibe(sec,v,hasImg){const a=[];
  return a.filter(Boolean).join(' ')}
 async function send(force){
  const t=TOOLS[st.tool],id=st.tool,sec=st.sec,v=st.val[sec];
+ if(LOCAL[id]){LOCAL[id]();return}
  if(!WIRED.has(id)){const live=secTools(sec).filter(x=>WIRED.has(x.id)).map(x=>x.name).slice(0,4);toast(`${t.name} isn't hooked up yet (Phase ${t.phase}).${live.length?' Working now: '+live.join(', ')+'.':''}`);return}
  if(!st.live){toast('Generate works on your live site: magicmarcmedia.netlify.app');return}
  if(!st.engine){toast('Add ATLASCLOUD_API_KEY in Netlify first (then redeploy).');return}
  if(t.needs&&!st.media&&!(sec==='video'&&st.refs.length)){toast(`Load the ${t.needs} first.`);return}
  if(id==='design/logo-on-item'&&!st.refs.length){toast('Add your logo with + first.');return}
  if((id==='image/20-ref-shot'||id==='image/character-shot')&&!st.refs.length){toast('Add references with + first.');return}
- if(!st.prompt.trim()&&!['edit/color-adjust','edit/3d-render','design/apparel-mockups'].includes(id)){toast('Describe it first.');$('.frame.on .pin')?.focus();return}
+ if(!st.prompt.trim()&&!['edit/color-adjust','edit/3d-render','design/apparel-mockups'].includes(id)&&!(SPX[id]&&SPX[id].noPrompt)&&!(VSPX[id]&&VSPX[id].noPrompt)&&!(sec==='edit'&&maskOn())){toast('Describe it first.');$('.frame.on .pin')?.focus();return}
  if(st.batch&&st.batch.left>0){toast('Still rendering the last one. Check the bell for progress.');return}
- const m=curModel()||{};const n=id==='image/make-4'?4:Math.min(4,+(v.count||1));let model,kind,input={},label=m.label||'Auto';
+ const m=curModel()||{};let n=id==='image/make-4'?4:Math.min(4,+(v.count||1));let model,kind,input={},label=m.label||'Auto';
  const mediaFirst=!!(st.media&&(t.needs||sec==='edit'||id==='design/logo-on-item'))&&sec!=='video';
  const plan=refPlan();if(plan.unknown.length){toast(`${plan.unknown.join(', ')} doesn't match a photo. Fix the tag or name the photo.`);return}
  let core=compileTags(st.prompt.trim(),plan);if(core&&!/[.!?]$/.test(core))core+='.';core=(core+' '+roleText(plan)).trim();
@@ -1017,9 +1042,10 @@ async function send(force){
  try{
   st.batch={total:n,left:n,model:'Uploading references…',t0:Date.now()};st.results=[];rScreen();
   if(sec==='video'){
-   if(!m.t2v&&!m.i2v&&!(m.r2v&&id==='video/reference-video')){st.batch=null;rScreen();toast(m.label+' is not hooked up yet. Pick Wan 3.0 Prime.');return}
+   if(!VSPX[id]&&!m.t2v&&!m.i2v&&!(m.r2v&&id==='video/reference-video')){st.batch=null;rScreen();toast(m.label+' is not hooked up yet. Pick Wan 3.0 Prime.');return}
    kind='video';
-   if(id==='video/reference-video'){
+   if(VSPX[id]){const sp=VSPX[id];if(!st.media||st.media.type!=='video')throw new Error('Load the video first.');model=sp.model;label=sp.label;n=1;Object.assign(input,await sp.input(sp.noPrompt?st.prompt.trim():prompt,v));}
+   else if(id==='video/reference-video'){
     if(!m.r2v)throw new Error(m.label+" can't do Reference Video. Pick Wan 3.0 Prime or Wan 2.7 Spicy.");
     const use=[];if(plan.mediaFirst)use.push(st.media);for(const ri of plan.order)use.push(st.refs[ri]);
     if(!use.length)throw new Error('Add your photos with + first.');
@@ -1036,6 +1062,9 @@ async function send(force){
    input.prompt=prompt;input.resolution=(v.quality||'1080p').toLowerCase();input.duration=parseInt(v.length)||5;input.seed=-1;if(m.sch==='wan3')input.audio=v.audio!=='Off';
    if(id==='video/frames'&&st.frames.mid)toast('Middle frame is skipped for now; first and last are used.');
    }
+  }else if(sec==='edit'&&specFor(id)){
+   const sp=specFor(id);if(!st.media||st.media.type!=='image')throw new Error('Load the photo first.');
+   kind='image';label=sp.label;model=sp.model;n=1;Object.assign(input,await sp.input(sp.noPrompt?st.prompt.trim():prompt));
   }else{
    const im=sec==='image'||sec==='edit'?m:IMODELS[0];
    if(!im.edit){st.batch=null;rScreen();toast((im.label||'That model')+' is not hooked up yet.');return}
@@ -1051,9 +1080,9 @@ async function send(force){
   if(M.q.base==null&&Q){const tb=VRATE[(curModel()||{}).v]||{};M.q.base=Q.kind==='video'?(tb[Q.res]??Q.rate):Q.rate}
   for(let i=0;i<n;i++){
    let r;try{r=await api('generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input,est:each,cap:st.cap,recent:recentSpend()})})}
-   catch(e){if(e.data&&e.data.stop){if(e.data.balance!=null){st.bal=e.data.balance;rBal()}if(!M.jobs.length){st.batch=null;rScreen();st.pend={Q,PI,blocked:e.message};panel('confirm');return}toast(e.message);break}throw e}
+   catch(e){if(!M.alt&&ALT[model]&&!(e.data&&e.data.stop)&&/model|not found|exist|support|invalid/i.test(e.message||'')){M.alt=1;model=ALT[model];M.q.model=model;i--;continue}if(e.data&&e.data.stop){if(e.data.balance!=null){st.bal=e.data.balance;rBal()}if(!M.jobs.length){st.batch=null;rScreen();st.pend={Q,PI,blocked:e.message};panel('confirm');return}toast(e.message);break}throw e}
    if(i===0){M.b0=r.b0??null;for(const o of meas.splice(0)){if(o.b1==null&&M.b0!=null&&M.b0<o.b0-.0005)o.b1=M.b0;else if(o.b1==null)o.dirty=1}}
-   const job={n:++jobN,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now(),est:each,M};st.jobs.push(job);M.jobs.push(job);
+   const job={n:++jobN,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now(),est:each,M,src:sec==='edit'&&st.media?{url:st.media.url,type:st.media.type}:null};st.jobs.push(job);M.jobs.push(job);
    const l=LS.get('spend',[]);l.push({t:Date.now(),a:each,m:label,k:M.k});LS.set('spend',l.slice(-2000));
    poll(job);
   }
@@ -1083,7 +1112,7 @@ async function landed(job){
   const it={id:uid(),name:job.tool+' '+new Date().toLocaleString(),type,folder:'Creations',added:Date.now(),url:u,remote:u,blob:null};
   try{const r=await fetch(u,{referrerPolicy:'no-referrer'});if(r.ok){const b=await r.blob();const mt=await sniff(b);
    if(mt){it.blob=new Blob([b],{type:mt});it.type=type=mt.startsWith('video')?'video':'image';it.url=URL.createObjectURL(it.blob)}}}catch(e){}
-  await saveLib(it);const mi={url:it.url,type,name:it.name,id:it.id,remote:u};st.results.push(mi);(job.items=job.items||[]).push(mi);
+  await saveLib(it);const mi={url:it.url,type,name:it.name,id:it.id,remote:u,src:job.src||null};st.results.push(mi);(job.items=job.items||[]).push(mi);
   if(st.results.length===1){st.media={...mi};st.editRef=null}
  }
  finish(job,true);
@@ -1108,6 +1137,115 @@ async function boot(){
  try{const r=await fetch('/.netlify/functions/api?op=auth',{cache:'no-store',credentials:'same-origin'});const j=await r.json();if(j.app!=='magic-media')throw 0;
   st.live=true;st.engine=!!j.engine;if(!j.configured)showLock('setup');else if(!j.ok)showLock('')}catch(e){st.live=false}
  render();if(!$('#lock').classList.contains('on'))setTimeout(()=>oracleSpeak(false),400);if(st.live&&st.engine)refreshBilling(1)}
+
+/* ---------- video extras ---------- */
+const VSPX={
+ 'video/extend':{label:'Extend',model:'alibaba/wan-2.2-spicy/video-extend',rate:{'480p':.04,'720p':.08},input:async(prompt,v)=>({video:await hostMedia(st.media),prompt:prompt||'Continue the action naturally.',resolution:v.quality==='480p'?'480p':'720p',duration:(parseInt(v.length)||5)>=8?8:5,seed:-1})},
+ 'video/upscale-video':{label:'Upscale Video',model:'atlascloud/video-upscaler',rate:{'1080p':.018,'2k':.024},noPrompt:1,input:async()=>({video:await hostMedia(st.media),target_resolution:st.opt.vup||'1080p'})},
+ 'video/lip-sync':{label:'Lip Sync',model:'bytedance/lipsync/audio-to-video',rate:{x:.1275},noPrompt:1,input:async()=>{if(!st.lip)throw new Error('Pick the voice or song first (buttons on the video).');return{video:await hostMedia(st.media),audio:await hostMedia(st.lip)}}},
+};
+const LOCAL={'video/continue':()=>continueFromEnd(),'video/frame-grabber':()=>grabFrame(),'video/rip-audio':()=>ripAudio(),'audio/rip-audio':()=>ripAudio()};
+function mediaDur(){const m=st.media;if(!m||m.type!=='video'||m.dur||m._durp)return;m._durp=1;const v=document.createElement('video');v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>{m.dur=v.duration;rDeck()};v.src=m.url}
+async function hostMedia(item){if(!item)return null;const r=item.remote||item.url;if(/^https:/.test(r||''))return r;
+ const key='m:'+(item.id||item.url),c=st.upCache[key];if(c&&Date.now()-c.t<45*60e3)return c.url;
+ const b=item.blob||await (await fetch(item.url)).blob();if(b.size>4.3e6)throw new Error(`That ${item.type==='audio'?'audio file':item.type||'file'} is ${(b.size/1e6).toFixed(1)} MB. Uploads over 4 MB don't work yet. Use one made in the app, or a shorter clip.`);
+ const h=new Uint8Array(await b.slice(0,12).arrayBuffer()),hs=String.fromCharCode(...h);let ct=await sniff(b);if(!ct)ct=hs.slice(0,4)==='RIFF'&&hs.slice(8,12)==='WAVE'?'audio/wav':hs.slice(0,3)==='ID3'||(h[0]===0xff&&(h[1]&0xe0)===0xe0)?'audio/mpeg':(b.type&&!/octet/.test(b.type)?b.type:(item.type==='video'?'video/mp4':'audio/mpeg'));if(ct==='video/mp4'&&item.type==='audio')ct='audio/mp4';
+ const j=await api('upload',{method:'POST',headers:{'content-type':ct},body:b});st.upCache[key]={url:j.url,t:Date.now()};return j.url}
+async function frameAt(item,atEnd,tm){const b=await (await fetch(item.url,{referrerPolicy:'no-referrer'})).blob();const u=URL.createObjectURL(b);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+ await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('Could not read that video.'))});
+ v.currentTime=atEnd?Math.max(0,v.duration-0.08):Math.min(tm||0,Math.max(0,v.duration-0.05));await new Promise(r=>{v.onseeked=r;setTimeout(r,3000)});
+ const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',.93)}
+async function frameToLib(d,name){const blob=await (await fetch(d)).blob();const it={id:uid(),name,type:'image',folder:'Screenshots',added:Date.now(),url:URL.createObjectURL(blob),blob};await saveLib(it);return it}
+async function continueFromEnd(){if(!st.media||st.media.type!=='video'){toast('Load the video first.');return}toast('Grabbing the last frame…');
+ try{const it=await frameToLib(await frameAt(st.media,true),'Last frame '+new Date().toLocaleString());st.media={url:it.url,type:'image',id:it.id,name:it.name};st.results=[];st.tool='video/image-to-video';render();toast('Last frame loaded. Say what happens next, then Generate.')}catch(e){toast(e.message||'Could not grab the frame.')}}
+async function grabFrame(){if(!st.media||st.media.type!=='video'){toast('Load the video first.');return}const ve=$('.frame.on video.media')||$('video.media');
+ try{const it=await frameToLib(await frameAt(st.media,false,ve?ve.currentTime:0),'Frame '+new Date().toLocaleString());toast('Frame saved to Library › Screenshots.')}catch(e){toast(e.message||'Could not grab the frame.')}}
+function toWav(b){const ch=Math.min(2,b.numberOfChannels),sr=b.sampleRate,n=b.length,dv=new DataView(new ArrayBuffer(44+n*ch*2));const W=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+ W(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);W(8,'WAVE');W(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);W(36,'data');dv.setUint32(40,n*ch*2,true);
+ const cs=[...Array(ch)].map((_,i)=>b.getChannelData(i));let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const v=Math.max(-1,Math.min(1,cs[c][i]));dv.setInt16(o,v<0?v*0x8000:v*0x7fff,true);o+=2}return dv.buffer}
+async function ripAudio(){const m=st.media;if(!m||m.type!=='video'){toast('Load the video first.');return}toast('Pulling the audio…');
+ try{const ab=await (await fetch(m.url,{referrerPolicy:'no-referrer'})).arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();const buf=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));ctx.close&&ctx.close();
+  const name=(m.name||'video').replace(/\.[a-z0-9]+$/i,'').slice(0,60)+' audio.wav',f=new File([toWav(buf)],name,{type:'audio/wav'});
+  const s={id:uid(),name,added:Date.now(),blob:f,url:URL.createObjectURL(f)};st.songs.push(s);await dbPut('songs',{id:s.id,name:s.name,added:s.added,blob:f});
+  const a=document.createElement('a');a.href=s.url;a.download=name;document.body.appendChild(a);a.click();a.remove();if(st.open==='dj')panel('dj');toast('Audio saved to DJ Booth and downloaded.')}
+ catch(e){toast("This video has no sound track the app can read.")}}
+
+/* ---------- edit extras: one-click models + paint a selection ---------- */
+const FILL=['black-forest-labs/flux-fill-dev','wavespeed-ai/flux-fill-dev'];
+const ALT={'alibaba/wan-2.2-spicy/video-extend':'alibaba/wan-2.2-spicy/video-extend-lora','black-forest-labs/flux-fill-dev':'wavespeed-ai/flux-fill-dev','atlascloud/image-face-swap':'atlascloud/face-swap-image'};
+const PAINT=new Set(['edit/generative-fill','edit/brush','edit/lasso','edit/select-person','edit/select-background','edit/protect-paint']);
+const mk={cv:null,ctx:null,src:null,on:false,mode:'paint',protect:false,size:'M',has:false};
+st.opt={face:0,up:2,exp:'9:16',vup:'1080p'};
+function faceRef(){const f=st.refs.find(r=>refMeta(r).role==='Face'&&r.type!=='video');if(f)return f;const p=refPlan();const i=p.used.find(i=>st.refs[i].type!=='video');return i!=null?st.refs[i]:st.refs.find(r=>r.type!=='video')||null}
+const maskOn=()=>!!(mk.has&&st.media&&mk.src===st.media.url&&st.sec==='edit');
+function fillSpec(){return{label:'Fill',model:FILL[0],price:.04,input:fillInput}}
+const SPX={
+ 'edit/face-swap':{label:'Face Swap',model:'atlascloud/image-face-swap',price:.04,noPrompt:1,input:async()=>{const f=faceRef();if(!f)throw new Error('Add the face photo with + first (name it, role Face).');return{image:await hostUrl(st.media),face_image:await hostUrl(f),target_index:st.opt.face||0,output_format:'jpeg'}}},
+ 'edit/sharpen-restore':{label:'Sharpen & Restore',model:'atlascloud/image-upscaler',price:.01,noPrompt:1,input:async()=>({image:await hostUrl(st.media),outscale:st.opt.up||2,output_format:'jpeg'})},
+ 'edit/remove-background':{label:'Remove Background',model:'atlascloud/image-background-remover',price:.02,noPrompt:1,input:async()=>({image:await hostUrl(st.media)})},
+ 'edit/expand':{label:'Expand',model:FILL[0],price:.05,noPrompt:1,input:p=>expandInput(p)},
+};
+SPX['edit/cut-out']={...SPX['edit/remove-background'],label:'Cut Out'};
+function specFor(id){if(id==='edit/compare')return null;if(SPX[id]&&!(maskOn()&&!['edit/face-swap','edit/sharpen-restore','edit/remove-background','edit/cut-out','edit/expand'].includes(id)))return SPX[id];if(maskOn()||PAINT.has(id))return fillSpec();return null}
+async function loadBitmap(u){const r=await fetch(u,{referrerPolicy:'no-referrer'});const b=await r.blob();return await createImageBitmap(b)}
+function ensureMask(img){img=img||$('.frame.on .sbody img.media')||$('.sbody img.media');if(!img||!st.media)return false;const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return false;
+ if(!mk.cv||mk.src!==st.media.url||mk.cv.width!==w||mk.cv.height!==h){mk.cv=document.createElement('canvas');mk.cv.width=w;mk.cv.height=h;mk.ctx=mk.cv.getContext('2d');mk.src=st.media.url;mk.has=false}return true}
+function fitMask(){$$('.u-screen').forEach(scr=>{const img=scr.querySelector('img.media'),c=scr.querySelector('canvas.mshow');if(!img||!c)return;
+ if(!img.complete||!img.naturalWidth){img.addEventListener('load',fitMask,{once:true});return}
+ ensureMask(img);const body=img.parentElement.getBoundingClientRect(),r=img.getBoundingClientRect(),k=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
+ Object.assign(c.style,{left:(r.left-body.left+(r.width-w)/2)+'px',top:(r.top-body.top+(r.height-h)/2)+'px',width:w+'px',height:h+'px'});
+ const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));drawMask(c);if(!c._wired)wirePaint(c)})}
+function drawMask(c){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!mk.cv||mk.src!==(st.media&&st.media.url))return;x.globalAlpha=1;x.drawImage(mk.cv,0,0,c.width,c.height);x.globalCompositeOperation='source-in';x.fillStyle=mk.protect?'rgba(40,120,220,.5)':'rgba(200,30,50,.5)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over'}
+function wirePaint(c){c._wired=1;let pts=null;const P=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*mk.cv.width,(e.clientY-r.top)/r.height*mk.cv.height,mk.cv.width/r.width]};
+ const rad={S:10,M:24,L:48};
+ c.addEventListener('pointerdown',e=>{if(!mk.on||!ensureMask())return;e.preventDefault();c.setPointerCapture(e.pointerId);const [x,y,s]=P(e);pts=[[x,y]];
+  if(mk.mode!=='lasso'){const g=mk.ctx;g.globalCompositeOperation=mk.mode==='erase'?'destination-out':'source-over';g.fillStyle='#fff';g.beginPath();g.arc(x,y,rad[mk.size]*s,0,7);g.fill();if(mk.mode!=='erase')mk.has=true;$$('canvas.mshow').forEach(drawMask)}});
+ c.addEventListener('pointermove',e=>{if(!pts)return;const [x,y,s]=P(e),[px,py]=pts[pts.length-1];pts.push([x,y]);
+  if(mk.mode==='lasso'){drawMask(c);const g=c.getContext('2d'),k=c.width/mk.cv.width;g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a*k,b*k):g.moveTo(a*k,b*k));g.stroke();g.setLineDash([]);return}
+  const g=mk.ctx;g.globalCompositeOperation=mk.mode==='erase'?'destination-out':'source-over';g.strokeStyle='#fff';g.lineCap=g.lineJoin='round';g.lineWidth=rad[mk.size]*2*s;g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke();$$('canvas.mshow').forEach(drawMask)});
+ const end=()=>{if(!pts)return;if(mk.mode==='lasso'&&pts.length>2){const g=mk.ctx;g.globalCompositeOperation='source-over';g.fillStyle='#fff';g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fill();mk.has=true}
+  if(mk.mode==='erase'){const d=mk.ctx.getImageData(0,0,mk.cv.width,mk.cv.height).data;let any=false;for(let i=3;i<d.length;i+=64)if(d[i]){any=true;break}mk.has=any}
+  pts=null;$$('canvas.mshow').forEach(drawMask);rPlan&&rPlan()};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
+function maskData(){const W=mk.cv.width,H=mk.cv.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ if(mk.protect){x.fillStyle='#fff';x.fillRect(0,0,W,H);x.globalCompositeOperation='destination-out';x.drawImage(mk.cv,0,0);x.globalCompositeOperation='destination-over';x.fillStyle='#000';x.fillRect(0,0,W,H)}
+ else{x.fillStyle='#000';x.fillRect(0,0,W,H);x.drawImage(mk.cv,0,0)}return c.toDataURL('image/png')}
+async function fillInput(prompt){if(!maskOn())throw new Error('Paint or select the area first, using the buttons on the photo.');
+ return{image:await hostUrl(st.media),mask_image:await hostUrl({type:'image',url:maskData(),id:'mask'+uid()}),prompt:prompt||'Fill naturally, matching the rest of the photo.',enable_safety_checker:false,num_inference_steps:28,seed:Math.floor(Math.random()*1e9)}}
+async function expandInput(prompt){const b=await loadBitmap(st.media.url),w=b.width,h=b.height,o=st.opt.exp;let W=w,H=h;
+ const R={'9:16':9/16,'16:9':16/9,'1:1':1,'4:5':.8}[o];if(o==='out'){W=Math.round(w*1.5);H=Math.round(h*1.5)}else if(R){if(w/h>R)H=Math.round(w/R);else W=Math.round(h*R)}
+ if(W===w&&H===h){W=Math.round(w*1.25);H=Math.round(h*1.25)}
+ const s=Math.min(1,2048/Math.max(W,H)),cw=Math.round(W*s),ch=Math.round(H*s),iw=Math.round(w*s),ih=Math.round(h*s),ox=Math.round((cw-iw)/2),oy=Math.round((ch-ih)/2);
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,cw,ch);x.drawImage(b,ox,oy,iw,ih);
+ const m=document.createElement('canvas');m.width=cw;m.height=ch;const y=m.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,cw,ch);y.fillStyle='#000';const e=Math.round(6*s+2);y.fillRect(ox+e,oy+e,iw-2*e,ih-2*e);
+ return{image:await hostUrl({type:'image',url:c.toDataURL('image/jpeg',.93),id:'exp'+uid()}),mask_image:await hostUrl({type:'image',url:m.toDataURL('image/png'),id:'expm'+uid()}),prompt:prompt||'Extend the scene naturally past the edges. Same lighting, style and perspective.',size:cw+'*'+ch,enable_safety_checker:false,num_inference_steps:28,seed:Math.floor(Math.random()*1e9)}}
+async function atlasRun(model,input,est,label){
+ const r=await api('generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input,est,cap:st.cap,recent:recentSpend()})});
+ const l=LS.get('spend',[]);l.push({t:Date.now(),a:est,m:label});LS.set('spend',l.slice(-2000));
+ for(let i=0;i<150;i++){await wait(i<4?1500:3000);let s;try{s=await api('status&id='+encodeURIComponent(r.id))}catch(e){continue}
+  if(s.status==='completed'||s.status==='succeeded'){refreshBilling(1);const o=(s.outputs||[])[0];return typeof o==='string'?o:o&&(o.url||o.image_url)}
+  if(s.status==='failed'||s.status==='timeout')throw new Error(s.error||'Atlas could not do it.')}
+ throw new Error('Atlas took too long.')}
+async function autoSelect(bg){
+ if(!st.media||st.media.type!=='image'){toast('Load a photo first.');return}
+ if(!st.live||!st.engine){toast('Selecting runs on your live site.');return}
+ if(st.bal!=null&&st.bal<.03){toast('Not enough Atlas balance.');return}
+ toast(bg?'Finding the background… about 2¢':'Finding the person… about 2¢');
+ try{const u=await atlasRun(SPX['edit/remove-background'].model,{image:await hostUrl(st.media)},.02,'Select');if(!u)throw new Error('Atlas sent nothing back.');
+  const bmp=await loadBitmap(u);if(!ensureMask()){toast('Open the photo first.');return}
+  const W=mk.cv.width,H=mk.cv.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(bmp,0,0,W,H);const d=x.getImageData(0,0,W,H),out=mk.ctx.createImageData(W,H);let n=0;
+  for(let i=0;i<W*H;i++){const a=d.data[i*4+3],on=bg?a<128:a>=128;out.data[i*4]=out.data[i*4+1]=out.data[i*4+2]=255;out.data[i*4+3]=on?255:0;if(on)n++}
+  mk.ctx.putImageData(out,0,0);mk.has=n>0;mk.on=true;mk.mode='paint';mk.protect=false;if(!PAINT.has(st.tool))st.tool=bg?'edit/select-background':'edit/select-person';render();toast(bg?'Background selected. Say what goes there.':'Person selected. Say what to change.')}
+ catch(e){toast(e.message||'Could not select.')}}
+function toolOpts(){const id=st.tool;let o='';
+ if(id==='edit/face-swap')o=[0,1,2,3].map(i=>`<button class="pill sm${(st.opt.face||0)===i?' on':''}" data-a="opt|face|${i}">${i?'Face '+(i+1):'Biggest face'}</button>`).join('');
+ if(id==='edit/sharpen-restore')o=[2,4].map(i=>`<button class="pill sm${st.opt.up===i?' on':''}" data-a="opt|up|${i}">${i}x</button>`).join('');
+ if(id==='edit/expand')o=[['9:16','9:16'],['16:9','16:9'],['1:1','Square'],['4:5','4:5'],['out','Zoom out']].map(([v,l])=>`<button class="pill sm${st.opt.exp===v?' on':''}" data-a="opt|exp|${v}">${l}</button>`).join('');
+ if(id==='edit/compare')o=`<button class="pill sm" data-a="panel|compare">Open compare</button>`;
+ if(id==='video/upscale-video')o=[['1080p','1080p'],['2k','2K']].map(([v,l])=>`<button class="pill sm${st.opt.vup===v?' on':''}" data-a="opt|vup|${v}">${l}</button>`).join('');
+ if(id==='video/lip-sync')o=`<button class="pill sm${st.lip&&st.lip.picked?' on':''}" data-a="lipfile">${st.lip&&st.lip.picked?esc(st.lip.name.slice(0,22)):'Pick audio file'}</button>`+st.songs.slice(-5).reverse().map(s=>`<button class="pill sm${st.lip&&st.lip.id===s.id?' on':''}" data-a="lipsong|${s.id}">${esc(s.name.replace(/\.[a-z0-9]+$/i,'').slice(0,18))}</button>`).join('');
+ return o?`<div class="topts">${o}</div>`:''}
+window.addEventListener('resize',()=>setTimeout(fitMask,50));
 
 /* ---------- reference tags ---------- */
 const RMETA=LS.get('refmeta',{});
@@ -1197,6 +1335,15 @@ async function act(a,el,ev){
   case 'secsheet':panel('sheet:'+v);break;
   case 'panel':panel(v);break;
   case 'close':closePanel();break;
+  case 'mkmode':mk.on=!(mk.on&&mk.mode===v);mk.mode=v;if(!PAINT.has(st.tool)&&mk.on)st.tool=v==='lasso'?'edit/lasso':'edit/brush';rScreen();rDeck&&rDeck();break;
+  case 'mkprot':mk.protect=!mk.protect;mk.on=true;if(mk.mode==='lasso'||mk.mode==='erase')mk.mode='paint';rScreen();toast(mk.protect?'Protect on: paint what must NOT change.':'Protect off: paint what SHOULD change.');break;
+  case 'mksize':mk.size={S:'M',M:'L',L:'S'}[mk.size];rScreen();break;
+  case 'mkclear':if(mk.ctx){mk.ctx.clearRect(0,0,mk.cv.width,mk.cv.height)}mk.has=false;rScreen();break;
+  case 'mkperson':autoSelect(false);break;
+  case 'mkbg':autoSelect(true);break;
+  case 'opt':{const [k2,v2]=v.split('|');st.opt[k2]=k2==='exp'||k2==='vup'?v2:+v2;rScreen();rDeck();break}
+  case 'lipsong':{const s=st.songs.find(x=>x.id===v);if(s){st.lip={id:s.id,name:s.name,type:'audio',url:s.url,blob:s.blob}}rScreen();break}
+  case 'lipfile':{let f=$('#lipf');if(!f){f=document.createElement('input');f.type='file';f.id='lipf';f.accept='audio/*';f.hidden=true;document.body.appendChild(f);f.onchange=()=>{const x=f.files[0];if(x){st.lip={id:'lip'+uid(),name:x.name,type:'audio',url:URL.createObjectURL(x),blob:x,picked:1};rScreen()}f.value=''}}f.click();break}
   case 'cgo':closePanel();st.pend=null;send(true);break;
   case 'cq480':st.val.video.quality='480p';closePanel();render();send();break;
   case 'cs5':st.val.video.length='5s';closePanel();render();send();break;
