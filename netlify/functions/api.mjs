@@ -51,6 +51,10 @@ const MODELS = {
   "alibaba/wan-3.0-prime/reference-to-video": "video",
   "alibaba/wan-3.0/reference-to-video": "video",
   "atlascloud/wan-2.7-spicy/reference-to-video": "video",
+  "alibaba/wan-2.2-spicy/video-extend": "video",
+  "alibaba/wan-2.2-spicy/video-extend-lora": "video",
+  "atlascloud/video-upscaler": "video",
+  "bytedance/lipsync/audio-to-video": "video",
   "atlascloud/wan-2.6-spicy/image-to-video": "video",
   "alibaba/wan-2.2-spicy/image-to-video-lora": "video",
   "bytedance/seedance-v1.5-pro/image-to-video-spicy": "video",
@@ -60,8 +64,14 @@ const MODELS = {
   "qwen/qwen-image-2.0/edit": "image",
   "atlascloud/qwen-image/edit-plus": "image",
   "alibaba/wan-2.7/image-edit": "image",
+  "atlascloud/image-face-swap": "image",
+  "atlascloud/face-swap-image": "image",
+  "atlascloud/image-upscaler": "image",
+  "atlascloud/image-background-remover": "image",
+  "black-forest-labs/flux-fill-dev": "image",
+  "wavespeed-ai/flux-fill-dev": "image",
 };
-const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_images", "resolution", "duration", "ratio", "aspect_ratio", "audio", "seed", "size", "output_format"];
+const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_images", "resolution", "duration", "ratio", "aspect_ratio", "audio", "seed", "size", "output_format", "face_image", "target_index", "outscale", "mask_image", "enable_safety_checker", "num_inference_steps", "video", "audio", "target_resolution"];
 const isUrl = (u) => typeof u === "string" && /^https:\/\//.test(u) && u.length < 2048;
 const atlasError = (j, status) => j?.message || j?.msg || j?.error || j?.data?.error || `Atlas error ${status}`;
 
@@ -130,12 +140,14 @@ export default async (req) => {
   const auth = { authorization: `Bearer ${key}` };
 
   if (op === "upload" && req.method === "POST") {
-    const type = req.headers.get("content-type") || "image/jpeg";
-    if (!/^image\/(jpeg|png|webp)$/.test(type)) return json({ error: "jpeg, png or webp only" }, 415);
+    const type = (req.headers.get("content-type") || "image/jpeg").split(";")[0].trim();
+    const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm",
+      "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/wave": "wav", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac" };
+    if (!EXT[type]) return json({ error: "That file type can't be uploaded" }, 415);
     const buf = await req.arrayBuffer();
-    if (!buf.byteLength || buf.byteLength > 4_400_000) return json({ error: "Image must be under 4.4 MB" }, 413);
+    if (!buf.byteLength || buf.byteLength > 4_400_000) return json({ error: "Files must be under 4.4 MB" }, 413);
     const fd = new FormData();
-    fd.append("file", new Blob([buf], { type }), "ref." + type.split("/")[1].replace("jpeg", "jpg"));
+    fd.append("file", new Blob([buf], { type }), "upload." + EXT[type]);
     const r = await fetch(`${ATLAS}/uploadMedia`, { method: "POST", headers: auth, body: fd });
     let j = {}; try { j = await r.json(); } catch {}
     const u = j?.url || j?.data?.url || j?.data?.download_url || j?.download_url;
@@ -152,6 +164,7 @@ export default async (req) => {
     if (input.images && (!Array.isArray(input.images) || input.images.length > 14)) return json({ error: "images must be 1–14 URLs" }, 400);
     if (input.refers && (!Array.isArray(input.refers) || !input.refers.length || input.refers.length > 10 || !input.refers.every((x) => x && isUrl(x.url) && ["image", "video", "audio"].includes(x.type || "image"))))
       return json({ error: "Reference Video takes 1–10 photos" }, 400);
+    for (const f of ["image", "face_image", "mask_image", "last_image", "video", "audio"]) if (typeof input[f] === "string" && !isUrl(input[f])) return json({ error: f + " must be an https link" }, 400);
     if (input.reference_images && (!Array.isArray(input.reference_images) || !input.reference_images.length || input.reference_images.length > 4 || !input.reference_images.every(isUrl)))
       return json({ error: "Wan 2.7 Spicy takes 1–4 photos" }, 400);
     // Money guard: checked here on the server so a bad estimate on the phone can't overspend.
