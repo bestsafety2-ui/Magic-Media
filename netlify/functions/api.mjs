@@ -1,6 +1,7 @@
 // Magic Media server: passcode lock + Atlas Cloud proxy. One function, four jobs:
 //   GET/POST/DELETE ?op=auth   status / unlock / lock
-//   POST ?op=upload            send one image to Atlas, get a temporary URL
+//   POST ?op=upload            send one file (under 4.4 MB) to Atlas, get a temporary URL
+//   POST ?op=bigup             join a big file's vault pieces and send it to Atlas (up to 100 MB)
 //   POST ?op=generate          start a generation (whitelisted image, video and audio models only)
 //   GET  ?op=status&id=...     poll a generation
 //   GET  ?op=balance           live Atlas balance
@@ -90,12 +91,39 @@ const MODELS = {
   "ltx/ltx-2.3-pro/audio-to-video": "video",
   // tap or type to select (returns black-and-white masks)
   "meta/sam-3/image-segmentation": "image",
+  // change a clip, swap a person, copy a move, restyle, long video
+  "alibaba/wan-2.7/video-edit": "video",
+  "kwaivgi/kling-video-o3-std/video-edit": "video",
+  "xai/grok-imagine-video/edit-video": "video",
+  "black-forest-labs/flux-3/edit-video": "video",
+  "alibaba/wan-2.2/animate-mix": "video",
+  "alibaba/wan-2.2/animate-move": "video",
+  "kwaivgi/kling-v3.0-std/motion-control": "video",
+  "atlascloud/wan-2.2-turbo/infinite-image-to-video": "video",
+  // layers and 3D models (generateImage)
+  "bytedance/seedream-v5.5/layer-decomposition": "image",
+  "tencent/hunyuan3d-rapid/image-to-3d": "image",
+  "meshy-v7.1/image-to-3d": "image",
 };
+const LONG = "atlascloud/wan-2.2-turbo/infinite-image-to-video";
 const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_images", "resolution", "duration", "ratio", "aspect_ratio", "audio", "seed", "size", "output_format", "face_image", "target_index", "outscale", "mask_image", "enable_safety_checker", "num_inference_steps", "video", "audio", "target_resolution",
   "text", "voice", "stability", "language_code", "lyrics", "is_instrumental", "custom", "style", "title", "vocal_gender", "instrumental", "variety",
   "negative_tags", "loop", "prompt_influence", "reference_audios", "language", "enable_video_output", "enable_subtitles", "format", "emotion", "speed",
   "num_samples", "keep_speech_vocal", "camera_motion", "fps", "lyrics_optimizer",
-  "point_prompts", "box_prompts", "apply_mask", "max_masks"];
+  "point_prompts", "box_prompts", "apply_mask", "max_masks",
+  "video_url", "mode", "character_orientation", "keep_original_audio", "keep_original_sound", "prompt_extend", "safety_tolerance", "negative_prompt",
+  "num_images", "enable_pbr", "should_texture", "geometry_resolution"];
+const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm",
+  "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/wave": "wav", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac" };
+async function toAtlas(auth, parts, type) {
+  const fd = new FormData();
+  fd.append("file", new Blob(parts, { type }), "upload." + EXT[type]);
+  const r = await fetch(`${ATLAS}/uploadMedia`, { method: "POST", headers: auth, body: fd });
+  let j = {}; try { j = await r.json(); } catch {}
+  const u = j?.url || j?.data?.url || j?.data?.download_url || j?.download_url;
+  if (!r.ok || !u) return json({ error: "Upload failed: " + atlasError(j, r.status) }, 502);
+  return json({ url: u });
+}
 const ENDPOINT = { video: "generateVideo", image: "generateImage", audio: "generateAudio" };
 const isUrl = (u) => typeof u === "string" && /^https:\/\//.test(u) && u.length < 2048;
 const atlasError = (j, status) => j?.message || j?.msg || j?.error || j?.data?.error || `Atlas error ${status}`;
@@ -199,18 +227,30 @@ export default async (req) => {
 
   if (op === "upload" && req.method === "POST") {
     const type = (req.headers.get("content-type") || "image/jpeg").split(";")[0].trim();
-    const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm",
-      "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/wave": "wav", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac" };
     if (!EXT[type]) return json({ error: "That file type can't be uploaded" }, 415);
     const buf = await req.arrayBuffer();
     if (!buf.byteLength || buf.byteLength > 4_400_000) return json({ error: "Files must be under 4.4 MB" }, 413);
-    const fd = new FormData();
-    fd.append("file", new Blob([buf], { type }), "upload." + EXT[type]);
-    const r = await fetch(`${ATLAS}/uploadMedia`, { method: "POST", headers: auth, body: fd });
-    let j = {}; try { j = await r.json(); } catch {}
-    const u = j?.url || j?.data?.url || j?.data?.download_url || j?.download_url;
-    if (!r.ok || !u) return json({ error: "Upload failed: " + atlasError(j, r.status) }, 502);
-    return json({ url: u });
+    return toAtlas(auth, [buf], type);
+  }
+
+  // Big files: the phone sends 4 MB pieces into the vault first, then this joins them and hands the file to Atlas.
+  if (op === "bigup" && req.method === "POST") {
+    let body; try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+    const id = String(body.id || ""), n = Number(body.n), type = String(body.ct || "").split(";")[0].trim(), tmp = id.startsWith("up_");
+    if (!VID.test(id) || !Number.isInteger(n) || n < 1 || n > 25) return json({ error: "bad upload" }, 400);
+    if (!EXT[type]) return json({ error: "That file type can't be uploaded" }, 415);
+    const s = vault(), parts = []; let size = 0;
+    try {
+      for (let k = 0; k < n; k++) {
+        const b = await s.get(`f/${id}/${k}`, { type: "arrayBuffer" });
+        if (!b) return json({ error: "A piece of the file is missing. Try again." }, 409);
+        parts.push(b); size += b.byteLength;
+        if (size > 100_000_000) return json({ error: "Files must be under 100 MB" }, 413);
+      }
+      return await toAtlas(auth, parts, type);
+    } finally {
+      if (tmp) for (let k = 0; k < n; k++) { try { await s.delete(`f/${id}/${k}`); } catch {} }
+    }
   }
 
   if (op === "generate" && req.method === "POST") {
@@ -220,9 +260,17 @@ export default async (req) => {
     const input = {};
     for (const f of FIELDS) { const v = body.input?.[f]; if (v !== undefined && v !== null && v !== "") input[f] = v; }
     if (input.images && (!Array.isArray(input.images) || input.images.length > 14)) return json({ error: "images must be 1–14 URLs" }, 400);
-    if (input.refers && (!Array.isArray(input.refers) || !input.refers.length || input.refers.length > 10 || !input.refers.every((x) => x && isUrl(x.url) && ["image", "video", "audio"].includes(x.type || "image"))))
-      return json({ error: "Reference Video takes 1–10 photos" }, 400);
-    for (const f of ["image", "face_image", "mask_image", "last_image", "video", "audio"]) if (typeof input[f] === "string" && !isUrl(input[f])) return json({ error: f + " must be an https link" }, 400);
+    if (input.refers) {
+      const R = input.refers, cnt = (t) => (Array.isArray(R) ? R.filter((x) => (x && x.type || "image") === t).length : 0);
+      if (!Array.isArray(R) || !R.length || R.length > 20 || !R.every((x) => x && isUrl(x.url) && ["image", "video", "audio"].includes(x.type || "image")) || cnt("image") > 10 || cnt("video") > 5 || cnt("audio") > 5)
+        return json({ error: "Reference Video takes up to 10 photos and 5 clips" }, 400);
+    }
+    for (const f of ["image", "face_image", "mask_image", "last_image", "video", "audio", "video_url"]) if (typeof input[f] === "string" && !isUrl(input[f])) return json({ error: f + " must be an https link" }, 400);
+    if (Array.isArray(input.prompt) && (body.model !== LONG || !input.prompt.length || input.prompt.length > 6 || !input.prompt.every((x) => typeof x === "string" && x.length <= 2000)))
+      return json({ error: "Long Video takes 1–6 parts" }, 400);
+    if (input.prompt !== undefined && !Array.isArray(input.prompt) && (typeof input.prompt !== "string" || input.prompt.length > 20000)) return json({ error: "prompt is too long" }, 400);
+    if (input.mode !== undefined && !["wan-std", "wan-pro"].includes(input.mode)) return json({ error: "mode must be wan-std or wan-pro" }, 400);
+    if (input.num_images !== undefined && !(Number.isInteger(input.num_images) && input.num_images >= 2 && input.num_images <= 30)) return json({ error: "num_images must be 2-30" }, 400);
     if (input.reference_audios && (!Array.isArray(input.reference_audios) || !input.reference_audios.length || input.reference_audios.length > 6 || !input.reference_audios.every(isUrl)))
       return json({ error: "Voice samples must be 1–6 https links" }, 400);
     for (const f of ["text", "lyrics"]) if (input[f] !== undefined && (typeof input[f] !== "string" || input[f].length > 10000)) return json({ error: f + " is too long" }, 400);
