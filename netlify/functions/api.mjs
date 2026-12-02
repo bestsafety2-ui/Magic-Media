@@ -5,8 +5,10 @@
 //   GET  ?op=status&id=...     poll a generation
 //   GET  ?op=balance           live Atlas balance
 //   GET  ?op=billing&days=7    balance + real Atlas costs per model per day
+//   vindex / vmeta / vput / vget  your private file vault, so phone and computers share the Library
 // Secrets live only in Netlify env vars: MM_PASSCODE and ATLASCLOUD_API_KEY.
 import crypto from "node:crypto";
+import { getStore } from "@netlify/blobs";
 
 const env = (k) => (globalThis.Netlify ? Netlify.env.get(k) : process.env[k]) || "";
 const ATLAS = "https://api.atlascloud.ai/api/v1/model";
@@ -94,6 +96,26 @@ const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_
 const ENDPOINT = { video: "generateVideo", image: "generateImage", audio: "generateAudio" };
 const isUrl = (u) => typeof u === "string" && /^https:\/\//.test(u) && u.length < 2048;
 const atlasError = (j, status) => j?.message || j?.msg || j?.error || j?.data?.error || `Atlas error ${status}`;
+
+// ---- vault: your files, characters and notes, shared by your phone and computers (Netlify Blobs) ----
+const vault = () => getStore({ name: "mm-vault", consistency: "strong" });
+const VID = /^[A-Za-z0-9_-]{4,64}$/;
+const pick = (o, ks) => Object.fromEntries(ks.filter((k) => o[k] !== undefined && o[k] !== null).map((k) => [k, o[k]]));
+async function vaultIndex(s) {
+  const r = await s.getWithMetadata("index", { type: "json" });
+  const idx = (r && r.data) || {};
+  return { idx: { items: idx.items || {}, chars: idx.chars || {}, notes: idx.notes || {}, prefs: idx.prefs || null }, etag: r && r.etag };
+}
+function mergeDocs(map, arr, maxLen) {
+  for (const d of (Array.isArray(arr) ? arr : []).slice(0, 500)) {
+    if (!d || !VID.test(d.id || "")) continue;
+    const old = map[d.id];
+    if (old && (old.t || 0) > (d.t || 0)) continue;
+    if (d.del) { map[d.id] = { id: d.id, del: 1, t: Number(d.t) || Date.now() }; continue; }
+    if (JSON.stringify(d).length > maxLen) continue;
+    map[d.id] = d;
+  }
+}
 
 // ---- real money, straight from Atlas billing ----
 const num = (x) => { const v = x && typeof x === "object" ? x.value : x; const n = Number(v); return v !== undefined && v !== null && v !== "" && Number.isFinite(n) ? n : null; };
@@ -220,6 +242,52 @@ export default async (req) => {
     const d = j?.data || j;
     const files = Array.isArray(d?.files) ? d.files.slice(0, 20).map((f) => ({ type: f?.type || "", url: f?.url || f?.download_url || "", name: f?.file_name || f?.name || "", content_type: f?.content_type || "" })) : [];
     return json({ status: d?.status || "processing", outputs: d?.outputs || [], files, error: d?.error || null });
+  }
+
+  if (op === "vindex") return json((await vaultIndex(vault())).idx);
+
+  if (op === "vput" && req.method === "POST") {
+    const id = url.searchParams.get("id") || "", n = Number(url.searchParams.get("n"));
+    if (!VID.test(id) || !Number.isInteger(n) || n < 0 || n > 999) return json({ error: "bad chunk" }, 400);
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength || buf.byteLength > 4_400_000) return json({ error: "Each piece must be under 4.4 MB" }, 413);
+    await vault().set(`f/${id}/${n}`, buf);
+    return json({ ok: true });
+  }
+
+  if (op === "vget") {
+    const id = url.searchParams.get("id") || "", n = Number(url.searchParams.get("n"));
+    if (!VID.test(id) || !Number.isInteger(n) || n < 0 || n > 999) return json({ error: "bad chunk" }, 400);
+    const b = await vault().get(`f/${id}/${n}`, { type: "arrayBuffer" });
+    if (!b) return json({ error: "not found" }, 404);
+    return new Response(b, { headers: { "content-type": "application/octet-stream", "cache-control": "private, max-age=604800" } });
+  }
+
+  if (op === "vmeta" && req.method === "POST") {
+    let body; try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+    const s = vault(); let idx = null, drop = [], saved = false;
+    for (let k = 0; k < 4 && !saved; k++) {
+      const cur = await vaultIndex(s); idx = cur.idx; drop = [];
+      for (const x of (Array.isArray(body.items) ? body.items : []).slice(0, 500)) {
+        if (!x || !VID.test(x.id || "")) continue;
+        const old = idx.items[x.id];
+        if (old && (old.t || 0) > (x.t || 0)) continue;
+        if (x.del) { if (old && old.chunks) drop.push([x.id, old.chunks]); idx.items[x.id] = { id: x.id, del: 1, t: Number(x.t) || Date.now() }; continue; }
+        const m = pick(x, ["id", "kind", "type", "folder", "added", "t", "size", "ct", "chunks"]);
+        m.name = String(x.name || "").slice(0, 200);
+        if (isUrl(x.remote)) m.remote = x.remote;
+        if (m.chunks !== undefined && !(Number.isInteger(m.chunks) && m.chunks >= 1 && m.chunks <= 1000)) continue;
+        idx.items[x.id] = m;
+      }
+      mergeDocs(idx.chars, body.chars, 60000);
+      mergeDocs(idx.notes, body.notes, 200000);
+      if (body.prefs && typeof body.prefs === "object" && (!idx.prefs || (idx.prefs.t || 0) <= (Number(body.prefs.t) || 0)) && JSON.stringify(body.prefs).length < 300000) idx.prefs = body.prefs;
+      const w = await s.setJSON("index", idx, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
+      saved = !w || w.modified !== false;
+    }
+    if (!saved) return json({ error: "Another device was saving at the same moment. Try again." }, 409);
+    for (const [id, c] of drop) for (let n = 0; n < c; n++) { try { await s.delete(`f/${id}/${n}`); } catch {} }
+    return json(idx);
   }
 
   if (op === "balance") return json(await getBalance(auth));
