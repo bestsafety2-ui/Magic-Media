@@ -2100,7 +2100,7 @@ async function act(a,el,ev){
   case 'libopen':{const it=st.lib.find(x=>x.id===v);if(!it)break;
    if(st.libPick==='refs'){const i=st.refs.findIndex(r=>r.id===v);if(i>=0){st.refs.splice(i,1)}else if(it.type==='model')toast('3D models can\u2019t be references. Use a photo.');else if(st.refs.length<20)st.refs.push({id:it.id,url:it.url,type:it.type,name:it.name});else toast('20 references max.');render();panel('library');break}
    if(st.libPick==='media'){st.libPick=null;st.media={url:it.url,type:it.type,name:it.name,id:it.id,remote:it.remote};st.results=[];st.editRef=null;closePanel();render();break}
-   if(st.libPick==='dc'){if(it.type!=='video'){toast('Pick videos for Director\u2019s Cut.');break}dcAdd(it);toast(`Added clip ${st.dc.clips.length}.`);break}
+   if(st.libPick==='dc'){if(it.type!=='video'){toast('Pick videos for Director\u2019s Cut.');break}dcAdd(it).then(()=>toast(`Added clip ${st.dc.clips.length}.`));break}
    if(st.libPick&&st.libPick.startsWith('sb:')){if(it.type!=='image'){toast('Pick a photo for the shot.');break}const s=st.sb.shots[+st.libPick.slice(3)];if(s)s.img=it.id;st.libPick=null;panel('scenes');break}
    if(st.libPick&&st.libPick.startsWith('frame:')){st.frames[st.libPick.slice(6)]={url:it.url,type:it.type,name:it.name,id:it.id};st.libPick=null;closePanel();render();break}
    openFull(it);break}
