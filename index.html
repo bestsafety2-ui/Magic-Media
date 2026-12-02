@@ -598,9 +598,9 @@ function rSecs(){
 }
 function curModel(){const s=SET[st.sec].find(x=>x.k==='model');if(!s)return null;return s.opts.find(x=>x.v===st.val[st.sec].model)||s.opts[0]}
 /* ---------- money ---------- */
-// Per-second video rates by quality. Atlas's pages list one "from" price, so these are the
-// higher, tiered rates until the app measures your real charge from your Atlas balance.
-const VRATE={wan30p:{'480p':.068,'720p':.14,'1080p':.28},auto:{'480p':.068,'720p':.14,'1080p':.28},wan30:{'480p':.05,'720p':.10,'1080p':.20},
+// Per-second video rates by quality. Wan 3.0 Prime rates come from Marc's real Atlas bills
+// (480p $0.0612/s, 720p $0.126/s, 1080p $0.252/s); the rest are cautious guesses until measured.
+const VRATE={wan30p:{'480p':.0612,'720p':.126,'1080p':.252},auto:{'480p':.0612,'720p':.126,'1080p':.252},wan30:{'480p':.05,'720p':.10,'1080p':.20},
  wan26s:{'480p':.10,'720p':.10,'1080p':.15},wan22l:{'480p':.05,'720p':.08,'1080p':.12},seed15:{'480p':.05,'720p':.07,'1080p':.10}};
 const money=x=>'$'+(x<10?x.toFixed(2):x.toFixed(2));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
