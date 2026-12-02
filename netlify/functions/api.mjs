@@ -117,6 +117,19 @@ function mergeDocs(map, arr, maxLen) {
   }
 }
 
+// Settings from two devices are combined, never replaced, so a new phone can't wipe folders or playlists.
+function mergePrefs(a, b) {
+  const uniq = (x, y) => [...new Set([...(Array.isArray(x) ? x : []), ...(Array.isArray(y) ? y : [])])];
+  const pl = new Map();
+  for (const p of [...((a && a.playlists) || []), ...(b.playlists || [])]) {
+    if (!p || !p.id) continue;
+    const o = pl.get(p.id);
+    pl.set(p.id, o ? { ...o, name: p.name || o.name, songs: uniq(o.songs, p.songs) } : { id: p.id, name: p.name || "Playlist", songs: Array.isArray(p.songs) ? p.songs : [] });
+  }
+  return { folders: uniq(a && a.folders, b.folders), playlists: [...pl.values()], refmeta: { ...((a && a.refmeta) || {}), ...(b.refmeta || {}) },
+    voices: uniq(b.voices, a && a.voices).slice(0, 12), t: Math.max(Number(a && a.t) || 0, Number(b.t) || 0) + 1 };
+}
+
 // ---- real money, straight from Atlas billing ----
 const num = (x) => { const v = x && typeof x === "object" ? x.value : x; const n = Number(v); return v !== undefined && v !== null && v !== "" && Number.isFinite(n) ? n : null; };
 const ymd = (d) => d.toISOString().slice(0, 10);
@@ -281,7 +294,7 @@ export default async (req) => {
       }
       mergeDocs(idx.chars, body.chars, 60000);
       mergeDocs(idx.notes, body.notes, 200000);
-      if (body.prefs && typeof body.prefs === "object" && (!idx.prefs || (idx.prefs.t || 0) <= (Number(body.prefs.t) || 0)) && JSON.stringify(body.prefs).length < 300000) idx.prefs = body.prefs;
+      if (body.prefs && typeof body.prefs === "object" && JSON.stringify(body.prefs).length < 300000) idx.prefs = mergePrefs(idx.prefs, body.prefs);
       const w = await s.setJSON("index", idx, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
       saved = !w || w.modified !== false;
     }
