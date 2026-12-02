@@ -88,11 +88,14 @@ const MODELS = {
   "sonilo/v1.1/video-to-video-music": "video",
   "sonilo/v1.1/video-to-video-sound-effects": "video",
   "ltx/ltx-2.3-pro/audio-to-video": "video",
+  // tap or type to select (returns black-and-white masks)
+  "meta/sam-3/image-segmentation": "image",
 };
 const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_images", "resolution", "duration", "ratio", "aspect_ratio", "audio", "seed", "size", "output_format", "face_image", "target_index", "outscale", "mask_image", "enable_safety_checker", "num_inference_steps", "video", "audio", "target_resolution",
   "text", "voice", "stability", "language_code", "lyrics", "is_instrumental", "custom", "style", "title", "vocal_gender", "instrumental", "variety",
   "negative_tags", "loop", "prompt_influence", "reference_audios", "language", "enable_video_output", "enable_subtitles", "format", "emotion", "speed",
-  "num_samples", "keep_speech_vocal", "camera_motion", "fps", "lyrics_optimizer"];
+  "num_samples", "keep_speech_vocal", "camera_motion", "fps", "lyrics_optimizer",
+  "point_prompts", "box_prompts", "apply_mask", "max_masks"];
 const ENDPOINT = { video: "generateVideo", image: "generateImage", audio: "generateAudio" };
 const isUrl = (u) => typeof u === "string" && /^https:\/\//.test(u) && u.length < 2048;
 const atlasError = (j, status) => j?.message || j?.msg || j?.error || j?.data?.error || `Atlas error ${status}`;
@@ -104,7 +107,7 @@ const pick = (o, ks) => Object.fromEntries(ks.filter((k) => o[k] !== undefined &
 async function vaultIndex(s) {
   const r = await s.getWithMetadata("index", { type: "json" });
   const idx = (r && r.data) || {};
-  return { idx: { items: idx.items || {}, chars: idx.chars || {}, notes: idx.notes || {}, prefs: idx.prefs || null }, etag: r && r.etag };
+  return { idx: { items: idx.items || {}, chars: idx.chars || {}, notes: idx.notes || {}, sp: idx.sp || {}, hist: idx.hist || {}, prefs: idx.prefs || null }, etag: r && r.etag };
 }
 function mergeDocs(map, arr, maxLen) {
   for (const d of (Array.isArray(arr) ? arr : []).slice(0, 500)) {
@@ -223,6 +226,9 @@ export default async (req) => {
     if (input.reference_audios && (!Array.isArray(input.reference_audios) || !input.reference_audios.length || input.reference_audios.length > 6 || !input.reference_audios.every(isUrl)))
       return json({ error: "Voice samples must be 1–6 https links" }, 400);
     for (const f of ["text", "lyrics"]) if (input[f] !== undefined && (typeof input[f] !== "string" || input[f].length > 10000)) return json({ error: f + " is too long" }, 400);
+    if (input.point_prompts !== undefined && !(Array.isArray(input.point_prompts) && input.point_prompts.length <= 10 && input.point_prompts.every((q) => q && Number.isInteger(q.x) && Number.isInteger(q.y) && (q.label === 0 || q.label === 1))))
+      return json({ error: "Bad tap points" }, 400);
+    if (input.max_masks !== undefined && !(Number.isInteger(input.max_masks) && input.max_masks >= 1 && input.max_masks <= 8)) return json({ error: "max_masks must be 1-8" }, 400);
     if (input.num_samples !== undefined && !(Number(input.num_samples) >= 1 && Number(input.num_samples) <= 2)) return json({ error: "num_samples must be 1 or 2" }, 400);
     if (input.reference_images && (!Array.isArray(input.reference_images) || !input.reference_images.length || input.reference_images.length > 4 || !input.reference_images.every(isUrl)))
       return json({ error: "Wan 2.7 Spicy takes 1–4 photos" }, 400);
@@ -294,6 +300,10 @@ export default async (req) => {
       }
       mergeDocs(idx.chars, body.chars, 60000);
       mergeDocs(idx.notes, body.notes, 200000);
+      mergeDocs(idx.sp, body.sp, 20000);
+      mergeDocs(idx.hist, body.hist, 20000);
+      const hk = Object.values(idx.hist).sort((a, b) => (b.t || 0) - (a.t || 0));
+      for (const h of hk.slice(200)) delete idx.hist[h.id];
       if (body.prefs && typeof body.prefs === "object" && JSON.stringify(body.prefs).length < 300000) idx.prefs = mergePrefs(idx.prefs, body.prefs);
       const w = await s.setJSON("index", idx, cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
       saved = !w || w.modified !== false;
