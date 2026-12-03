@@ -315,6 +315,7 @@ textarea.hl::placeholder{color:#8d7c70;-webkit-text-fill-color:#8d7c70}
 .mgbtns{display:flex;flex-direction:column;gap:6px;margin:10px 0}.mgbtns .btn{text-align:left}
 .mgv{width:100%;max-height:300px;border-radius:10px;background:#000}#mgp{width:100%;min-height:84px;box-sizing:border-box;resize:vertical}.mgref{display:flex;flex-direction:column;gap:6px;margin-top:6px}.mgref .thumbs{display:flex!important;flex-direction:row;flex-wrap:wrap;gap:6px}.mgref>.pill{align-self:flex-start}.mgref .thumbs i{display:block;width:52px;height:52px;border-radius:8px;background:#e8d2a8 center/cover;flex:none}
 .thumbs i.kp{box-shadow:0 0 0 2px #d4af37}
+.pegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:10px 0 4px}.pei{position:relative;aspect-ratio:1;border-radius:10px;background:#e8d2a8 center/cover}.pei button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:12px;line-height:1}
 .dcrow{display:flex;gap:10px;align-items:flex-start}.dcth{width:112px;height:72px;object-fit:cover;border-radius:8px;background:#222;flex:none}
 .dctrim{display:flex;gap:8px;margin-top:4px}.dctrim label{display:flex;align-items:center;gap:4px;font-size:.85em}.dctrim input{width:5.2em;padding:.25em .4em}
 .sbimg{width:84px;height:84px;flex:none;border-radius:10px;border:1px dashed var(--line);background:#f3efe9 center/cover;font:inherit;font-size:.8em;color:var(--soft);cursor:pointer}
@@ -453,7 +454,8 @@ const VMODELS=[
  {v:'seed15',label:'Seedance 1.5 Spicy',sub:'Needs a first frame, 720p',group:'ByteDance',price:.049,spicy:1,tag:'Beta',i2v:'bytedance/seedance-v1.5-pro/image-to-video-spicy',sch:'gen'},
  {v:'wan27s',label:'Wan 2.7 Spicy',sub:'Reference Video only · up to 4 photos, 15s, 720p+',group:'Alibaba',price:.12,spicy:1,tag:'Spicy',r2v:'atlascloud/wan-2.7-spicy/reference-to-video',sch:'w27s'},
  {v:'wan22i',label:'Wan 2.2 Turbo Spicy Infinite',sub:'Long video · Phase 5',group:'Coming',price:.026,spicy:1,tag:'Soon'},
- {v:'grok15',label:'Grok Imagine 1.5 Lite',sub:'Not hooked up yet',group:'Coming',price:.02,tag:'Soon'}];
+ {v:'grok15l',label:'Grok Imagine 1.5 Lite',sub:'Cheapest \u00b7 text or image \u00b7 1\u201315s \u00b7 sound',group:'xAI',price:.02,tag:'Cheap',t2v:'xai/grok-imagine-video-v1.5-lite/text-to-video',i2v:'xai/grok-imagine-video-v1.5-lite/image-to-video',sch:'grok'},
+ {v:'grok15',label:'Grok Imagine 1.5',sub:'Text, image or up to 7 refs \u00b7 1\u201315s',group:'xAI',price:.08,t2v:'xai/grok-imagine-video-v1.5/text-to-video',i2v:'xai/grok-imagine-video-v1.5/image-to-video',r2v:'xai/grok-imagine-video-v1.5/reference-to-video',sch:'grok'}];
 const IMODELS=[
  {v:'auto',label:'Auto',sub:'Seedream: Lite with refs, Pro from text',group:'',price:.034,lim:14,edit:'bytedance/seedream-v5.0-lite/edit',t2i:'bytedance/seedream-v5.0-pro/text-to-image',sch:'sd'},
  {v:'sd5l',label:'Seedream 5.0 Lite',sub:'Up to 14 refs',group:'ByteDance',price:.032,lim:14,spicy:1,tag:'14 refs',edit:'bytedance/seedream-v5.0-lite/edit',t2i:'bytedance/seedream-v5.0-pro/text-to-image',sch:'sd'},
@@ -664,11 +666,12 @@ function curModel(){const s=SET[st.sec].find(x=>x.k==='model');if(!s)return null
 /* ---------- money ---------- */
 // Per-second video rates by quality. Wan 3.0 Prime rates come from Marc's real Atlas bills
 // (480p $0.0612/s, 720p $0.126/s, 1080p $0.252/s); the rest are cautious guesses until measured.
-const VRATE={wan30p:{'480p':.0612,'720p':.126,'1080p':.252},auto:{'480p':.0612,'720p':.126,'1080p':.252},wan30:{'480p':.05,'720p':.10,'1080p':.20},
+const VRATE={grok15l:{'480p':.02,'720p':.02,'1080p':.02},grok15:{'480p':.08,'720p':.08,'1080p':.08},wan30p:{'480p':.0612,'720p':.126,'1080p':.252},auto:{'480p':.0612,'720p':.126,'1080p':.252},wan30:{'480p':.05,'720p':.10,'1080p':.20},
  wan26s:{'480p':.10,'720p':.10,'1080p':.15},wan27s:{'480p':.12,'720p':.12,'1080p':.18},wan22l:{'480p':.05,'720p':.08,'1080p':.12},seed15:{'480p':.05,'720p':.07,'1080p':.10}};
 const money=x=>x>0&&x<.005?'<$0.01':'$'+x.toFixed(2);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function rateFor(kind,model,res,base){const L=(LS.get('rates',{})||{})[model+'|'+res];if(L&&L.r>0)return{r:L.r,measured:true,at:L.at};return{r:base,measured:false}}
+const seedOf=v=>{const s=v&&v.seed;if(/^\d+$/.test(s||''))return Math.min(2147483647,+s);if(s==='Lock last'){const l=LS.get('lastSeed',null);return l!=null?+l:-1}return -1};
 const isR2V=id=>id==='video/reference-video'||id==='video/character-video';
 function vFirst(){const id=st.tool,img=x=>x&&x.type!=='video'?x:null,m=img(st.media)||st.refs.find(r=>r.type!=='video')||null;return id==='video/frames'?(img(st.frames.first)||m):id==='video/image-to-video'||id==='video/long-video'?m:null}
 function quote(){
@@ -684,7 +687,7 @@ function quote(){
   if(id==='video/extend'){key=v.quality==='480p'?'480p':'720p';secs=(parseInt(v.length)||5)>=8?8:5}else if(id==='video/upscale-video'){key=st.opt.vup||'1080p';secs=Math.max(5,Math.ceil(d))}else{key='x';secs=Math.ceil(d)}
   const R=rateFor('video',sp.model,key,sp.rate[key]);return{kind:'video',model:sp.model,label:sp.label,res:key==='x'?'':key,secs,n:1,rate:R.r,measured:R.measured,each:R.r*secs,total:R.r*secs}}
  if(LOCAL[id])return null;
- if(sec==='video'&&id==='video/extend-wan-3-0'){const em=m.sch==='wan3'?m:VMODELS.find(x=>x.v==='wan30p'),model=st.opt.xmode==='faces'?em.r2v:em.i2v,res=String(v.quality||'480p').toLowerCase(),secs=Math.min(30,Math.max(2,parseInt(v.length)||5)),tb=VRATE[em.v]||{};
+ if(sec==='video'&&id==='video/extend-wan-3-0'){const em=VMODELS.find(x=>x.v==='wan30p'),model=st.opt.xmode==='faces'?em.r2v:em.i2v,res=String(v.quality||'480p').toLowerCase(),secs=Math.min(30,Math.max(2,parseInt(v.length)||5)),tb=VRATE[em.v]||{};
   const R=rateFor('video',model,res,tb[res]??.252);return{kind:'video',model,label:em.label+' extend',res,secs,n:1,rate:R.r,measured:R.measured,each:R.r*secs,total:R.r*secs}}
  if(sec==='video'){
   const model=id==='video/text-to-video'?m.t2v:isR2V(id)?m.r2v:m.i2v;if(!model)return null;
@@ -745,7 +748,7 @@ function applyShot(){const v=st.val[st.sec]||{};st.refs=st.refs.filter(r=>!r.fro
   if(!RMETA[it.id]||!RMETA[it.id].label)RMETA[it.id]={label:it.name.replace(/\.[a-z0-9]+$/i,'').replace(/[^\w ]+/g,' ').trim().slice(0,30)||SHOTF[k],role:SHOTR[k],note:''};
   if(!st.refs.some(r=>r.id===it.id))add.push({id:it.id,url:it.url,type:it.type,name:it.name,fromShot:k})}
  LS.set('refmeta',RMETA);st.refs=[...st.refs,...add].slice(0,20);render()}
-function optLabel(s,v){if(SHOTF[s.k]&&v&&v!=='none'){const it=st.lib.find(x=>x.id===v);return it?it.name.replace(/\.[a-z0-9]+$/i,'').slice(0,22):s.opts[0].label}if(s.k==='character'){const c=charById(v);return c?c.name:'None'}if(s.k==='era'){const c=charById((st.val[st.sec]||{}).character),e=c&&(c.eras||[]).find(x=>x.id===v);return e?e.name:'Any'}const x=s.opts.find(q=>q.v===v);return x?x.label:v}
+function optLabel(s,v){if(s.k==='seed'&&/^\d+$/.test(v||''))return v;if(SHOTF[s.k]&&v&&v!=='none'){const it=st.lib.find(x=>x.id===v);return it?it.name.replace(/\.[a-z0-9]+$/i,'').slice(0,22):s.opts[0].label}if(s.k==='character'){const c=charById(v);return c?c.name:'None'}if(s.k==='era'){const c=charById((st.val[st.sec]||{}).character),e=c&&(c.eras||[]).find(x=>x.id===v);return e?e.name:'Any'}const x=s.opts.find(q=>q.v===v);return x?x.label:v}
 function rScreen(){
  const t=TOOLS[st.tool]||{};const sec=SEC[st.sec];
  let body;const aScr=st.sec==='audio'&&ASPX[st.tool]&&!t.needs;
@@ -833,10 +836,11 @@ function ddDefs(k){
  if(SHOTF[k]&&(SHOTS[st.sec]||[]).some(x=>x.k===k)){const F=SHOTF[k],items=shotItems(k),s0=SHOTS[st.sec].find(x=>x.k===k);
   return{opts:[s0.opts[0],...items.map(x=>({v:x.id,label:x.name.replace(/\.[a-z0-9]+$/i,'').slice(0,40)})),{v:'_new',label:`+ Add to ${F}`,sub:items.length?'Opens the '+F+' folder':`Nothing in ${F} yet`}],val:st.val[st.sec][k],set:v=>{if(v==='_new'){st.folder=F;panel('library');return}st.val[st.sec][k]=v;applyShot()}}}
  const s=[...SET[st.sec],...SHOTS[st.sec]].find(x=>x.k===k);if(!s)return null;
- let opts=s.opts;if(k==='model'&&st.spicy===false)opts=opts;else if(k==='model'&&st.spicy)opts=opts.filter(x=>x.v==='auto'||x.spicy);
+ let opts=s.opts;if(k==='seed'&&/^\d+$/.test(st.val[st.sec].seed||''))opts=[...opts,{v:st.val[st.sec].seed,label:'Seed '+st.val[st.sec].seed}];if(k==='model'&&st.spicy===false)opts=opts;else if(k==='model'&&st.spicy)opts=opts.filter(x=>x.v==='auto'||x.spicy);
  return{opts,val:st.val[st.sec][k],set:v=>{
   if(v==='_new'){const sub=(s.opts.find(x=>x.v==='_new')||{}).sub||'';toast(sub.includes('Phase')?sub.replace(/.*·\s*/,'')+': '+s.label.toLowerCase()+' saving arrives then.':'Coming soon.');return}
-  if(v==='Type one'){toast('Typing a seed arrives with the engine in Phase 2.');return}
+  if(v==='Type one'){panel('seed');return}
+  if(v==='Lock last'&&LS.get('lastSeed',null)==null){toast('No seed saved yet. The model has to report one first, or tap Type one.');return}
   st.val[st.sec][k]=v;render()}};
 }
 function openDD(k,el){
@@ -871,6 +875,7 @@ let pickTarget=null;
 function pick(target){pickTarget=target;$('#file').click()}
 $('#file').addEventListener('change',async e=>{
  const fs=[...e.target.files];e.target.value='';
+ if(pickTarget==='pack'){pickTarget=null;const ok=fs.filter(f=>/^image\//.test(f.type));for(const f of ok){const it=blobItem(f,'Packs');await saveLib(it);st.pe.photos.push(it.id)}panel('packedit');toast(`Added ${ok.length} photo${ok.length===1?'':'s'} to the pack.`);return}
  if(pickTarget&&pickTarget.startsWith('lib:')){const F=pickTarget.slice(4);pickTarget=null;const ok=fs.filter(f=>/^(image|video)\//.test(f.type));for(const f of ok)await saveLib(blobItem(f,F));if(st.open==='library')panel('library');toast(`Saved ${ok.length} to ${F}.`);return}
  if(pickTarget&&pickTarget!=='refs'&&fs[0]){
   const it=blobItem(fs[0],'Uploads');await saveLib(it);
@@ -927,7 +932,7 @@ const PANELS={
   const head=`<h2>Prompts</h2><div class="row" style="gap:6px;margin:4px 0 10px"><button class="pill sm${tab==='history'?' on':''}" data-a="ptab|history">History \u00b7 ${hs.length}</button><button class="pill sm${tab==='saved'?' on':''}" data-a="ptab|saved">Saved \u00b7 ${sp.length}</button></div>`;
   if(tab==='saved')return head+`<div class="prow2" style="margin-bottom:8px"><button class="btn" data-a="sprompt">Save the current prompt</button></div>`+(sp.length?`<div class="plist">${sp.map(x=>`<div class="pli"><div class="ptx">${esc(x.text)}</div><div class="apick"><button class="pill sm" data-a="puse|${x.id}">Use</button><button class="pill sm" data-a="pcopy|s:${x.id}">Copy</button><button class="pill sm" data-a="pdel|${x.id}">Delete</button></div></div>`).join('')}</div>`:'<div class="note">Tap the star next to the prompt box to save one.</div>');
   return head+(hs.length?`<div class="plist">${hs.map(h=>{const th=(h.out||[]).concat((h.refs||[]).map(r=>r.id),[h.media]).map(id=>st.lib.find(x=>x.id===id)).find(x=>x&&x.type==='image'&&x.url);const when=new Date(h.t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-   return `<div class="pli hi"><div class="hth" style="${th?`background-image:url(${th.url})`:''}"></div><div class="hb"><small>${esc((TOOLS[h.tool]||{}).name||h.tool)} \u00b7 ${esc(h.model||'')} \u00b7 ${when}${h.est?` \u00b7 ~${money(h.est)}`:''}${(h.refs||[]).length?` \u00b7 ${h.refs.length} photo${h.refs.length>1?'s':''}`:''}</small><div class="ptx">${esc(h.prompt||'(no prompt)')}</div><div class="apick"><button class="pill sm" data-a="hload|${h.id}">Bring it back</button><button class="pill sm" data-a="hredo|${h.id}">Redo</button><button class="pill sm" data-a="pcopy|h:${h.id}">Copy</button><button class="pill sm" data-a="hsave|${h.id}">Save prompt</button><button class="pill sm" data-a="hrec|${h.id}">Save as recipe</button></div></div></div>`}).join('')}</div>`:'<div class="note">Every generation shows up here, with its photos and settings.</div>')},
+   return `<div class="pli hi"><div class="hth" style="${th?`background-image:url(${th.url})`:''}"></div><div class="hb"><small>${esc((TOOLS[h.tool]||{}).name||h.tool)} \u00b7 ${esc(h.model||'')} \u00b7 ${when}${h.est?` \u00b7 ~${money(h.est)}`:''}${(h.refs||[]).length?` \u00b7 ${h.refs.length} photo${h.refs.length>1?'s':''}`:''}${h.seed!=null?` \u00b7 seed ${h.seed}`:/^\d+$/.test((h.val||{}).seed||'')?` \u00b7 seed ${h.val.seed}`:''}</small><div class="ptx">${esc(h.prompt||'(no prompt)')}</div><div class="apick"><button class="pill sm" data-a="hload|${h.id}">Bring it back</button><button class="pill sm" data-a="hredo|${h.id}">Redo</button><button class="pill sm" data-a="pcopy|h:${h.id}">Copy</button><button class="pill sm" data-a="hsave|${h.id}">Save prompt</button><button class="pill sm" data-a="hrec|${h.id}">Save as recipe</button>${h.seed!=null?`<button class="pill sm" data-a="hseed|${h.id}">Use this seed</button>`:''}</div></div></div>`}).join('')}</div>`:'<div class="note">Every generation shows up here, with its photos and settings.</div>')},
  qedit:()=>{const q=st.qe;if(!q)return '';const r=q.res&&q.show!=='before'?q.res:q.src;const ims=IMODELS.filter(m=>m.edit);const im=ims.find(m=>m.v===q.model)||ims[0];
   return `<h2>Edit @${q.i+1}${q.label?' \u00b7 '+esc(q.label):''}</h2><p class="sub">Your screen stays as it is underneath. Generate here, then put the new photo in Refs.</p>
   <div class="qeimg"><img src="${r.url}" alt="" referrerpolicy="no-referrer">${q.res?`<div class="qeab"><button class="pill sm${q.show==='before'?' on':''}" data-a="qeview|before">Before</button><button class="pill sm${q.show!=='before'?' on':''}" data-a="qeview|after">After</button></div>`:''}</div>
@@ -938,12 +943,12 @@ const PANELS={
   <div class="tiles"><button class="tile" data-a="plusup">${I('upload','')}<span>Upload from Files</span></button><button class="tile" data-a="libpick|refs">${I('library','')}<span>From Library</span></button></div>
   ${rec.length?`<h3>RECENT · TAP TO ADD</h3><div class="grid">${rec.map(x=>`<button class="gi" data-a="quickref|${x.id}" style="${x.type==='image'?`background-image:url(${x.url})`:''}" title="${esc(x.name)}">${x.type==='video'?'<span class="vt">VIDEO</span>':''}</button>`).join('')}</div>`:''}`},
  library:()=>{
-  const fl=['All','Uploads','References','Screenshots','Creations',...ROSTER,...st.folders.filter(f=>!ROSTER.includes(f))];
+  const fl=['All','Uploads','References','Screenshots','Creations','Packs',...ROSTER,...st.folders.filter(f=>!ROSTER.includes(f))];
   const items=st.lib.filter(x=>st.folder==='All'||x.folder===st.folder||(st.folder==='References'&&st.refs.some(r=>r.id===x.id)));
   const pk=st.libPick;
-  if(pk)return `<h2>${pk==='refs'?'Pick references':'Pick from Library'}</h2><p class="sub">${pk==='refs'?`Tap to add to Refs (${st.refs.length}/20). Tap again to take it out.`:'Tap the one to load.'}</p><div class="prow2" style="margin-bottom:8px"><button class="btn" data-a="libdone">Done</button></div>
+  if(pk)return `<h2>${pk==='refs'?'Pick references':pk==='pe'?'Pick photos for the pack':'Pick from Library'}</h2><p class="sub">${pk==='pe'?`Tap to add to the pack (${st.pe.photos.length} in it). Tap again to take it out.`:pk==='refs'?`Tap to add to Refs (${st.refs.length}/20). Tap again to take it out.`:'Tap the one to load.'}</p><div class="prow2" style="margin-bottom:8px"><button class="btn" data-a="libdone">Done</button></div>
   <div class="row scroll" style="gap:6px;padding-bottom:4px">${fl.map(f=>`<button class="pill sm${f===st.folder?' on':''}" data-a="folder|${esc(f)}">${esc(f)}</button>`).join('')}</div>
-  ${items.length?`<div class="grid">${items.map(x=>{const on=pk==='refs'&&st.refs.findIndex(r=>r.id===x.id);return `<button class="gi${on>=0&&pk==='refs'?' picked':''}" data-a="libopen|${x.id}" style="${x.type==='image'?`background-image:url(${x.url})`:''}" title="${esc(x.name)}">${x.type==='video'?'<span class="vt">VIDEO</span>':x.type==='model'?'<span class="vt">3D</span>':''}${pk==='refs'&&on>=0?`<span class="pk">@${on+1}</span>`:''}</button>`}).join('')}</div>`:`<div class="note">Nothing in ${esc(st.folder)} yet.</div>`}`;
+  ${items.length?`<div class="grid">${items.map(x=>{const on=pk==='refs'?st.refs.findIndex(r=>r.id===x.id):pk==='pe'?st.pe.photos.indexOf(x.id):-1;return `<button class="gi${on>=0?' picked':''}" data-a="libopen|${x.id}" style="${x.type==='image'?`background-image:url(${x.url})`:''}" title="${esc(x.name)}">${x.type==='video'?'<span class="vt">VIDEO</span>':x.type==='model'?'<span class="vt">3D</span>':''}${on>=0?`<span class="pk">${pk==='pe'?'':'@'}${on+1}</span>`:''}</button>`}).join('')}</div>`:`<div class="note">Nothing in ${esc(st.folder)} yet.</div>`}`;
   return `<h2>Library</h2><p class="sub">${db?'Saved on this device and synced to your phone and computers.':'Saved for this session only here.'} Long-press any item for more.</p>${db&&st.live?`<div class="prow2" style="margin-bottom:6px"><span class="note" id="syl" style="flex:1;font-style:normal">${syncLine()}</span><button class="pill sm" data-a="syncnow">Sync now</button></div>`:''}
   <div class="row scroll" style="gap:6px;padding-bottom:4px">${fl.map(f=>`<button class="pill sm${f===st.folder?' on':''}" data-a="folder|${esc(f)}">${esc(f)}</button>`).join('')}<button class="pill sm" data-a="newfolder">+ Album</button></div>${RHINT[st.folder]?`<div class="note" style="font-style:normal;margin-top:6px">${RHINT[st.folder]}</div>`:''}
   <div class="prow2" style="margin:10px 0"><button class="btn" data-a="libup">${I('upload')}Upload here</button><span style="color:var(--soft);font-style:italic">or paste a screenshot, or drag files in</span></div>
@@ -1019,7 +1024,7 @@ const PANELS={
   <h3>SHAPE</h3><div class="row" style="flex-wrap:wrap;gap:6px">${[['keep','Same as clip 1'],['9:16','9:16'],['16:9','16:9'],['1:1','1:1'],['4:5','4:5']].map(([v,l])=>P('dsh',v,l)).join('')}</div>
   <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${[['blur','Blurred sides'],['pad','Black bars'],['crop','Crop to fill']].map(([v,l])=>P('xfit',v,l)).join('')}${[1080,720].map(n=>P('xres',n,n+'p')).join('')}</div>
   <div class="prow2" style="margin-top:12px"><button class="btn" data-a="dcgo"${c.length&&!st.dcBusy?'':' disabled'}>${st.dcBusy?'Rendering\u2026':`Render ${c.length} clip${c.length===1?'':'s'} \u00b7 ${tot.toFixed(1)}s`}</button><span class="note u-dcp" style="font-style:normal">${st.dcBusy?esc(st.dcMsg||''):'The first render loads the video engine (about 30 MB).'}</span></div>`},
- scenes:()=>{LS.set('sb',st.sb);const S=st.sb,m=VMODELS.find(x=>x.v===(st.val.video||{}).model)||VMODELS[1],em=m.sch==='wan3'?m:VMODELS.find(x=>x.v==='wan30p'),res=String((st.val.video||{}).quality||'480p').toLowerCase(),rate=rateFor('video',em.i2v,res,(VRATE[em.v]||{})[res]??.0612).r,secs=S.shots.reduce((a,s)=>a+(+s.len||5),0);
+ scenes:()=>{LS.set('sb',st.sb);const S=st.sb,m=VMODELS.find(x=>x.v===(st.val.video||{}).model)||VMODELS[1],em=VMODELS.find(x=>x.v==='wan30p'),res=String((st.val.video||{}).quality||'480p').toLowerCase(),rate=rateFor('video',em.i2v,res,(VRATE[em.v]||{})[res]??.0612).r,secs=S.shots.reduce((a,s)=>a+(+s.len||5),0);
   return `<h2>Scene Builder</h2><p class="sub">Write each shot in order. The app makes them one by one with ${esc(em.label)} at ${res}, then joins them into one video.</p>
   <div class="plist">${S.shots.map((s,i)=>{const it=s.img&&st.lib.find(x=>x.id===s.img);return `<div class="pli"><small>Shot ${i+1}</small><div class="dcrow"><button class="sbimg" data-a="sbpic|${i}" style="${it?`background-image:url(${it.url})`:''}" title="Photo for this shot">${it?'':'+ Photo'}</button><textarea class="field sbp" data-sb="${i}|prompt" rows="3" placeholder="What happens in shot ${i+1}\u2026">${esc(s.prompt||'')}</textarea></div>
    <div class="apick"><label class="sblen">Seconds <select class="field" data-sb="${i}|len">${[2,3,4,5,6,8,10,12,15].map(n=>`<option${+s.len===n?' selected':''}>${n}</option>`).join('')}</select></label>${it?`<button class="pill sm" data-a="sbnoimg|${i}">No photo</button>`:''}<button class="pill sm" data-a="sbrm|${i}">Remove</button></div></div>`}).join('')}</div>
@@ -1027,8 +1032,17 @@ const PANELS={
   <h3>HOW SHOTS CONNECT</h3><div class="row" style="flex-wrap:wrap;gap:6px">${[['chain','Continuous: each starts where the last ended'],['refs','Keep my people: uses your Refs every shot'],['sep','Separate shots']].map(([v,l])=>`<button class="pill sm${S.mode===v?' on':''}" data-a="sbmode|${v}">${l}</button>`).join('')}</div>
   <div class="prow2" style="margin-top:12px"><button class="btn" data-a="sbgo"${st.sbBusy?' disabled':''}>${st.sbBusy?'Making shots\u2026':`Make ${S.shots.length} shot${S.shots.length===1?'':'s'} \u00b7 ${secs}s \u00b7 ~${money(rate*secs)}`}</button><span class="note u-sbp" style="font-style:normal">${st.sbBusy?esc(st.sbMsg||''):'Shot 1 uses its photo, or your first Ref, or just the words.'}</span></div>`},
  albums:()=>`<h2>Albums</h2><p class="sub">Each album keeps its videos and photos in their own sections. Save anything to one with "Save to album".</p><div class="tiles">${st.folders.filter(f=>!ROSTER.includes(f)).map(f=>`<button class="tile" data-a="folder|${esc(f)}"><b>${esc(f)}</b><small>${albumCnt(f)}</small></button>`).join('')}<button class="tile" data-a="newfolder">+ New album</button></div><h3>ROSTER</h3><div class="tiles">${ROSTER.map(f=>`<button class="tile" data-a="folder|${esc(f)}"><b>${esc(f)}</b><small>${albumCnt(f)}</small></button>`).join('')}</div>`,
- packs:()=>{const ps=st.packs.filter(x=>!x.del);return `<h2>Reference Packs</h2><p class="sub">Save the photos in Refs, with their names and roles, as one pack. Load them all with one tap.</p><form class="prow2" id="pkform" style="margin-bottom:10px"><input class="field" id="pkq" placeholder="Name this pack (${st.refs.length} in Refs now)" autocomplete="off"><button class="btn">Save Refs</button></form>
-  ${ps.length?`<div class="plist">${ps.map(pk=>{const th=(pk.refs||[]).map(r=>st.lib.find(x=>x.id===r.id)).filter(x=>x&&x.type==='image'&&x.url).slice(0,5);return `<div class="pli"><div class="hb"><small>${(pk.refs||[]).length} photo${(pk.refs||[]).length===1?'':'s'}${(pk.refs||[]).filter(r=>r.label).length?' \u00b7 '+esc(pk.refs.filter(r=>r.label).map(r=>r.label).slice(0,4).join(', ')):''}</small><div class="ptx"><b>${esc(pk.name)}</b></div><div class="thumbs">${th.map(x=>`<i class="pth" style="background-image:url(${x.url})"></i>`).join('')}</div><div class="apick"><button class="pill sm" data-a="pkload|${pk.id}">Load</button><button class="pill sm" data-a="pkadd|${pk.id}">Add to Refs</button><button class="pill sm" data-a="pkdel|${pk.id}">Delete</button></div></div></div>`}).join('')}</div>`:'<div class="note">No packs yet. Add photos with +, name them, then save them here.</div>'}`},
+ seed:()=>{const cur=(st.val[st.sec]||{}).seed,last=LS.get('lastSeed',null);return `<h2>Type a seed</h2><p class="sub">Same seed + same model, prompt and photos = nearly the same result. Any whole number works.</p><form class="prow2" id="sdform"><input class="field" id="sdq" inputmode="numeric" autocomplete="off" placeholder="e.g. 4815162" value="${/^\d+$/.test(cur||'')?cur:''}"><button class="btn">Use it</button></form>${last!=null?`<p class="note" style="font-style:normal">Last seed a model reported: ${last}</p>`:''}`},
+ packedit:()=>{const P=st.pe,its=P.photos.map(id=>st.lib.find(x=>x.id===id)).filter(Boolean);
+  return `<h2>${P.id?'Edit pack':'New pack'}</h2><p class="sub">Every photo gets this pack\u2019s name and role, so the model reads them as one ${PEK[P.kind||'place'][1]}.</p>
+  <input class="field" id="peq" placeholder="Name it: FSU Campus Party, Mesa Stadium, Maria\u2026" value="${esc(P.name||'')}" autocomplete="off" style="width:100%;box-sizing:border-box">
+  <div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap">${Object.entries(PEK).map(([k,x])=>`<button class="pill sm${(P.kind||'place')===k?' on':''}" data-a="pekind|${k}">${x[0]}</button>`).join('')}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-a="peup">Upload from phone/computer</button><button class="pill sm" data-a="pelib">From Library</button></div>
+  <div class="pegrid">${its.map((x,i)=>`<div class="pei" style="background-image:url(${x.url})"><button data-a="perm|${i}" aria-label="Remove photo">\u2715</button></div>`).join('')}</div>
+  <small>${its.length} photo${its.length===1?'':'s'}${its.length>10?' \u00b7 Wan 3.0 Prime uses the first 10 in Refs':''}</small>
+  <div class="prow2" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn" data-a="pesave">Save pack</button><button class="pill sm" data-a="panel|packs">Back to packs</button>${P.id?`<button class="pill sm" data-a="pkdel|${P.id}">Delete pack</button>`:''}</div>`},
+ packs:()=>{const ps=st.packs.filter(x=>!x.del);return `<h2>Reference Packs</h2><p class="sub">Make a pack of a place or a person from your phone or computer, or save what\u2019s in Refs now. Load it with one tap; you can still add more after.</p><div class="prow2" style="margin-bottom:8px"><button class="btn" data-a="pknew">+ New pack</button></div><form class="prow2" id="pkform" style="margin-bottom:10px"><input class="field" id="pkq" placeholder="Name this pack (${st.refs.length} in Refs now)" autocomplete="off"><button class="btn">Save Refs</button></form>
+  ${ps.length?`<div class="plist">${ps.map(pk=>{const th=(pk.refs||[]).map(r=>st.lib.find(x=>x.id===r.id)).filter(x=>x&&x.type==='image'&&x.url).slice(0,5);return `<div class="pli"><div class="hb"><small>${(pk.refs||[]).length} photo${(pk.refs||[]).length===1?'':'s'}${(pk.refs||[]).filter(r=>r.label).length?' \u00b7 '+esc(pk.refs.filter(r=>r.label).map(r=>r.label).slice(0,4).join(', ')):''}</small><div class="ptx"><b>${esc(pk.name)}</b></div><div class="thumbs">${th.map(x=>`<i class="pth" style="background-image:url(${x.url})"></i>`).join('')}</div><div class="apick"><button class="pill sm" data-a="pkload|${pk.id}">Load</button><button class="pill sm" data-a="pkadd|${pk.id}">Add to Refs</button><button class="pill sm" data-a="pkedit|${pk.id}">Edit</button><button class="pill sm" data-a="pkdel|${pk.id}">Delete</button></div></div></div>`}).join('')}</div>`:'<div class="note">No packs yet. Add photos with +, name them, then save them here.</div>'}`},
  recipes:()=>{const rs=st.recipes.filter(x=>!x.del);return `<h2>Recipes</h2><p class="sub">A recipe saves the whole setup: tool, model, settings, photos and prompt. Use it to start the same kind of shot again.</p><form class="prow2" id="rcform" style="margin-bottom:10px"><input class="field" id="rcq" placeholder="Name the current setup (${esc((TOOLS[st.tool]||{}).name||'')})" autocomplete="off"><button class="btn">Save setup</button></form>
   ${rs.length?`<div class="plist">${rs.map(r=>`<div class="pli"><div class="hb"><small>${esc((TOOLS[r.tool]||{}).name||r.tool)}${(r.refs||[]).length?` \u00b7 ${r.refs.length} photo${r.refs.length>1?'s':''}`:''}</small><div class="ptx"><b>${esc(r.name)}</b>${r.prompt?' \u2014 '+esc(r.prompt.slice(0,120)):''}</div><div class="apick"><button class="pill sm" data-a="rcuse|${r.id}">Use</button><button class="pill sm" data-a="rcdel|${r.id}">Delete</button></div></div></div>`).join('')}</div>`:'<div class="note">No recipes yet. Set up a shot the way you like it, then save it here, or tap "Save as recipe" in History.</div>'}`},
  newfolder:()=>`<h2>New album</h2><p class="sub">Name it like a gallery: "Bahamas shoot", "Skunk refs".</p><form class="prow2" id="nfform"><input class="field" id="nfq" placeholder="Album name" autocomplete="off"><button class="btn">Create</button></form>`,
@@ -1054,6 +1068,8 @@ if(name==='scroll'&&!st.notes.length){const n={id:uid(),title:'',body:'',updated
  if(name==='magic'){const pp=$('#mgp');if(pp)pp.oninput=()=>{st.mg.prompt=pp.value}}
  if(name==='dcut')$$('#panels [data-dc]').forEach(inp=>inp.onchange=()=>{const [i,k]=inp.dataset.dc.split('|'),c=st.dc.clips[+i];if(!c)return;let v=Math.max(0,+inp.value||0);if(c.dur)v=Math.min(v,c.dur);if(k==='ss'&&v>=(c.to||c.dur)-.2)v=Math.max(0,(c.to||c.dur)-.5);if(k==='to'&&v<=(c.ss||0)+.2)v=Math.min(c.dur||v+.5,(c.ss||0)+.5);c[k]=+v.toFixed(2);clearTimeout(st.pT);st.pT=setTimeout(()=>{if(st.open==='dcut')panel('dcut')},0)});
  if(name==='scenes')$$('#panels [data-sb]').forEach(inp=>{const f=()=>{const [i,k]=inp.dataset.sb.split('|'),s=st.sb.shots[+i];if(!s)return;s[k]=k==='len'?+inp.value:inp.value;LS.set('sb',st.sb);if(k==='len'){clearTimeout(st.pT);st.pT=setTimeout(()=>{if(st.open==='scenes')panel('scenes')},0)}};inp.oninput=inp.dataset.sb.endsWith('prompt')?f:null;inp.onchange=f});
+ if(name==='seed'&&$('#sdform'))$('#sdform').onsubmit=e=>{e.preventDefault();const s=$('#sdq').value.replace(/\D/g,'');if(!s){toast('Type a whole number.');return}const n=Math.min(2147483647,+s);(st.val[st.sec]=st.val[st.sec]||{}).seed=String(n);closePanel();render();toast(`Seed locked: ${n}. Pick Random in Seed to go back.`)};
+ if(name==='packedit'){const q=$('#peq');if(q)q.oninput=()=>{st.pe.name=q.value}}
  if(name==='packs'&&$('#pkform'))$('#pkform').onsubmit=e=>{e.preventDefault();const v=$('#pkq').value.trim();if(!v){toast('Name the pack first.');return}if(!st.refs.length){toast('Add photos to Refs first.');return}
   const refs=st.refs.filter(r=>st.lib.some(x=>x.id===r.id)).map(r=>{const m=RMETA[r.id]||{};return{id:r.id,label:m.label||'',role:m.role||'',note:m.note||''}});if(!refs.length){toast('Those photos are not in your Library.');return}
   st.packs.unshift({id:uid(),name:v.slice(0,80),refs,t:Date.now()});savePacks();toast(`Saved "${v}" with ${refs.length} photo${refs.length>1?'s':''}.`);panel('packs')};
@@ -1064,6 +1080,7 @@ if(name==='scroll'&&!st.notes.length){const n={id:uid(),title:'',body:'',updated
 }
 function closePanel(){st.libPick=null;$('#panels').innerHTML='';$('#scrim').classList.remove('on');st.open=null;rNav()}
 const ROSTER=['Wardrobe','Looks','Sets','Moves'];
+const PEK={place:['Place / scene','place','Background'],person:['Person','person','Any'],outfit:['Outfit','outfit','Outfit'],thing:['Logo / thing','logo or thing','Logo']};
 const RHINT={Wardrobe:'Outfits. Pick one in Shot \u203a Outfit and it goes in as a reference.',Looks:'Tattoos, makeup, face paint. Pick one in Shot \u203a Look.',Sets:'Places and backgrounds. Pick one in Shot \u203a Set.',Moves:'Short clips of moves, 15 seconds or less. Pick one in Shot \u203a Move, or load it in Motion Transfer.'};
 const albumCnt=f=>{const it=st.lib.filter(x=>x.folder===f),v=it.filter(x=>x.type==='video').length;return `${v} video${v===1?'':'s'} \u00b7 ${it.length-v} photo${it.length-v===1?'':'s'}`};
 function openLib(name){
@@ -1220,22 +1237,22 @@ async function send(force){
    if(!VSPX[id]&&id!=='video/long-video'&&!m.t2v&&!m.i2v&&!(m.r2v&&isR2V(id))){st.batch=null;rScreen();toast(m.label+' is not hooked up yet. Pick Wan 3.0 Prime.');return}
    kind='video';
    if(id==='video/extend-wan-3-0'){if(!st.media||st.media.type!=='video')throw new Error('Load the video to extend first.');
-    const em=m.sch==='wan3'?m:VMODELS.find(x=>x.v==='wan30p'),faces=st.opt.xmode==='faces';n=1;label=em.label+' extend';
+    const em=VMODELS.find(x=>x.v==='wan30p'),faces=st.opt.xmode==='faces';n=1;label=em.label+' extend';
     const ve=$('.frame.on video.media'),at=st.opt.xfrom==='here'&&ve?ve.currentTime:null,fd=await frameAt(st.media,at==null,at||0);
     const fit=await frameToLib(fd,`Hand-off frame ${new Date().toLocaleTimeString()}`),fUrl=await hostUrl(fit);
     const secs=Math.min(30,Math.max(2,parseInt(v.length)||5)),res=(v.quality||'480p').toLowerCase();
-    if(!faces){model=em.i2v;Object.assign(input,{image:fUrl,prompt:prompt||'Continue the action naturally.',resolution:res,duration:secs,audio:v.audio!=='Off',seed:-1})}
+    if(!faces){model=em.i2v;Object.assign(input,{image:fUrl,prompt:prompt||'Continue the action naturally.',resolution:res,duration:secs,audio:v.audio!=='Off',seed:seedOf(v)})}
     else{model=em.r2v;const refers=[{url:fUrl,type:'image'}];const d=st.media.dur||0;
      if(d&&d<=15){try{refers.push({url:await hostMedia(st.media),type:'video'})}catch(e){toast('Left the old clip out of the references: '+(e.message||'too big'))}}
      const who=[];for(const r of st.refs){if(r.type==='video'||refers.filter(x=>x.type==='image').length>=10)continue;refers.push({url:await hostUrl(r),type:'image'});const mm=refMeta(r),k=refers.filter(x=>x.type==='image').length;if(mm.label)who.push(`Image ${k} is ${mm.label}${mm.role&&mm.role!=='Any'?' ('+mm.role.toLowerCase()+' reference)':''}`)}
      const sh=prompt.replace(/\bImage (\d+)/g,(m0,k)=>'Image '+(+k+1))+(who.length?' '+who.join('. ')+'.':'');
-     Object.assign(input,{prompt:`Image 1 is the last frame of the previous clip${refers.some(x=>x.type==='video')?' (also given as the reference video)':''}. Continue the scene from Image 1 with the same people, outfits, place and lighting. ${sh}`.slice(0,20000),refers,resolution:res,duration:secs,ratio:'adaptive',audio:v.audio!=='Off',seed:-1})}
+     Object.assign(input,{prompt:`Image 1 is the last frame of the previous clip${refers.some(x=>x.type==='video')?' (also given as the reference video)':''}. Continue the scene from Image 1 with the same people, outfits, place and lighting. ${sh}`.slice(0,20000),refers,resolution:res,duration:secs,ratio:'adaptive',audio:v.audio!=='Off',seed:seedOf(v)})}
    }else if(VSPX[id]){const sp=VSPX[id];if(!st.media||st.media.type!=='video')throw new Error('Load the video first.');if(sp.cfg){const c=sp.cfg(v);model=c.model;label=c.label}else{model=sp.model;label=sp.label}n=1;Object.assign(input,await sp.input(sp.noPrompt?st.prompt.trim():prompt,v));}
    else if(id==='video/long-video'){
     const first=vFirst();if(!first)throw new Error('Long Video needs a first frame. Add a photo with +.');
     const segs=longSegs(st.prompt);if(!segs.length)throw new Error('Write what happens, one line per 5 seconds.');if(segs.length>6)throw new Error('Long Video takes up to 6 parts (30 seconds). You wrote '+segs.length+'.');
     const vb=vibe(sec,v,true);model=LONGM;label='Wan 2.2 Infinite';n=1;
-    Object.assign(input,{image:await hostUrl(first),prompt:segs.map(s=>{const c=compileTags(s,plan).trim();return (c+(/[.!?]$/.test(c)?'':'.')+' '+vb).trim().slice(0,2000)}),duration:5,resolution:(v.quality||'480p').toLowerCase(),seed:-1});
+    Object.assign(input,{image:await hostUrl(first),prompt:segs.map(s=>{const c=compileTags(s,plan).trim();return (c+(/[.!?]$/.test(c)?'':'.')+' '+vb).trim().slice(0,2000)}),duration:5,resolution:(v.quality||'480p').toLowerCase(),seed:seedOf(v)});
    }
    else if(isR2V(id)){
     if(id==='video/character-video'&&!charById(v.character))throw new Error('Pick a Character first (the Character button).');
@@ -1244,16 +1261,19 @@ async function send(force){
     if(!use.length)throw new Error('Add your photos with + first.');
     model=m.r2v;const urls=[];for(const x of use)urls.push(await hostUrl(x));
     const len=parseInt(v.length)||5,rat=['16:9','4:3','1:1','3:4','9:16'].includes(v.ratio)?v.ratio:null;
-    if(m.sch==='w27s')Object.assign(input,{prompt,reference_images:urls,resolution:v.quality==='1080p'?'1080P':'720P',duration:Math.min(15,Math.max(2,len)),aspect_ratio:rat||'auto'});
+    if(m.sch==='grok'){if(len>15)throw new Error(m.label+' makes clips up to 15 seconds. Pick 15s or less.');Object.assign(input,{prompt:prompt.replace(/\bImages (\d+(?:, \d+)*)/g,(x,l)=>l.split(', ').map(n=>`<IMAGE_${n}>`).join(', ')).replace(/\bImage (\d+)/g,'<IMAGE_$1>'),image_urls:urls.slice(0,7),resolution:v.quality==='480p'?'480p':'720p',duration:Math.max(1,len),aspect_ratio:rat||'16:9'})}
+    else if(m.sch==='w27s')Object.assign(input,{prompt,reference_images:urls,resolution:v.quality==='1080p'?'1080P':'720P',duration:Math.min(15,Math.max(2,len)),aspect_ratio:rat||'auto'});
     else{const vr=[],vt=[];if(m.sch==='wan3'){let tot=0;for(const [k,r] of st.refs.filter(x=>x.type==='video').slice(0,5).entries()){tot+=await vidDur(r);if(tot>15.2)throw new Error('Reference clips must add up to 15 seconds or less. Use a shorter move.');vr.push({url:await hostMedia(r),type:'video'});const lab=refMeta(r).label;vt.push(r.fromShot==='move'?`Copy the exact movement and choreography from Video ${k+1}.`:`Video ${k+1}${lab?' is '+lab:''}.`)}}
-     Object.assign(input,{prompt:(prompt+' '+vt.join(' ')).trim(),refers:[...urls.map(u=>({url:u,type:'image'})),...vr],resolution:(v.quality||'480p').toLowerCase(),duration:Math.min(30,Math.max(2,len)),ratio:rat||'adaptive',audio:v.audio!=='Off',seed:-1})}
+     Object.assign(input,{prompt:(prompt+' '+vt.join(' ')).trim(),refers:[...urls.map(u=>({url:u,type:'image'})),...vr],resolution:(v.quality||'480p').toLowerCase(),duration:Math.min(30,Math.max(2,len)),ratio:rat||'adaptive',audio:v.audio!=='Off',seed:seedOf(v)})}
     if(plan.dropped.length)toast(`${m.label} takes up to ${plan.lim} photos; left out: ${plan.dropped.map(i=>tokFor(i)).join(', ')}.`);
    }else{
    const first=vFirst();
    if(id!=='video/text-to-video'&&!first)throw new Error('Load a first frame or image.');
    if(first){if(!m.i2v)throw new Error(m.label+' needs a different setup.');model=m.i2v;input.image=await hostUrl(first);if(id==='video/frames'&&st.frames.last&&m.sch==='wan3')input.last_image=await hostUrl(st.frames.last)}
    else{if(!m.t2v)throw new Error(m.label+' needs a first frame. Use Image to Video, or pick Wan 3.0 Prime.');model=m.t2v;if(m.sch==='wan3')input.ratio=['16:9','4:3','1:1','3:4','9:16'].includes(v.ratio)?v.ratio:'adaptive'}
-   input.prompt=prompt;input.resolution=(v.quality||'1080p').toLowerCase();input.duration=parseInt(v.length)||5;input.seed=-1;if(m.sch==='wan3')input.audio=v.audio!=='Off';
+   input.prompt=prompt;input.resolution=(v.quality||'1080p').toLowerCase();input.duration=parseInt(v.length)||5;input.seed=seedOf(v);if(m.sch==='wan3')input.audio=v.audio!=='Off';
+   if(m.sch==='grok'){delete input.seed;if(input.duration>15)throw new Error(m.label+' makes clips up to 15 seconds. Pick 15s or less.');const ar=['16:9','9:16','1:1','4:3','3:4'].includes(v.ratio)?v.ratio:null;
+    if(input.image){if(m.v==='grok15'){input.image_url=input.image;delete input.image}if(ar)input.aspect_ratio=ar;else if(m.v==='grok15l')input.aspect_ratio='auto'}else input.aspect_ratio=ar||'16:9';if(m.v==='grok15l')input.generate_audio=v.audio!=='Off'}
    if(id==='video/frames'&&st.frames.mid)toast('Middle frame is skipped for now; first and last are used.');
    }
   }else if(sec==='audio'&&ASPX[id]){
@@ -1292,7 +1312,7 @@ async function poll(job){
   await new Promise(r=>setTimeout(r,wait));
   let s;try{s=await api('status&id='+encodeURIComponent(job.pid))}catch(e){continue}
   job.status=s.status;
-  if(s.status==='completed'||s.status==='succeeded'){job.outputs=s.outputs||[];job.files=s.files||[];await landed(job);return}
+  if(s.status==='completed'||s.status==='succeeded'){job.outputs=s.outputs||[];job.files=s.files||[];noteSeed(s,job);await landed(job);return}
   if(s.status==='failed'||s.status==='timeout'){job.error=String(s.error||'Failed');finish(job,false);return}
   if(st.open==='bell')panel('bell');
  }
@@ -1351,7 +1371,7 @@ async function boot(){
 
 /* ---------- video extras ---------- */
 const VSPX={
- 'video/extend':{label:'Extend',model:'alibaba/wan-2.2-spicy/video-extend',rate:{'480p':.04,'720p':.08},input:async(prompt,v)=>({video:await hostMedia(st.media),prompt:prompt||'Continue the action naturally.',resolution:v.quality==='480p'?'480p':'720p',duration:(parseInt(v.length)||5)>=8?8:5,seed:-1})},
+ 'video/extend':{label:'Extend',model:'alibaba/wan-2.2-spicy/video-extend',rate:{'480p':.04,'720p':.08},input:async(prompt,v)=>({video:await hostMedia(st.media),prompt:prompt||'Continue the action naturally.',resolution:v.quality==='480p'?'480p':'720p',duration:(parseInt(v.length)||5)>=8?8:5,seed:seedOf(v)})},
  'video/upscale-video':{label:'Upscale Video',model:'atlascloud/video-upscaler',rate:{'1080p':.018,'2k':.024},noPrompt:1,input:async()=>({video:await hostMedia(st.media),target_resolution:st.opt.vup||'1080p'})},
  'video/lip-sync':{label:'Lip Sync',model:'bytedance/lipsync/audio-to-video',rate:{x:.1275},noPrompt:1,input:async()=>{if(!st.lip)throw new Error('Pick the voice or song first (buttons on the video).');return{video:await hostMedia(st.media),audio:await hostMedia(st.lip)}}},
 };
@@ -1367,7 +1387,7 @@ function clipLen(lo,hi,name){const d=st.media&&st.media.dur;if(d&&(d<lo-.05||d>h
 async function editInput(k,prompt,v,extra,ims){const e=VED[k];clipLen(e.min,e.max,e.l);const vu=await hostMedia(st.media);ims=ims||(e.imgs?vimgs(e.imgs):[]);const urls=[];for(const r of ims)urls.push(await hostUrl(r));
  const who=ims.map((r,i)=>{const lab=refMeta(r).label;return k==='kling'?`<<<image_${i+1}>>> is ${lab||'reference '+(i+1)}.`:`Image ${i+1}${lab?' is '+lab:' is a reference'}.`}).join(' ');
  const p=[extra||'',prompt||'',who].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();if(!p)throw new Error('Say what to change first.');
- if(k==='wan27'){const o={video:vu,prompt:p.slice(0,5000),resolution:v.quality==='1080p'?'1080P':'720P',prompt_extend:false,seed:-1};const d=st.media.dur;if(d)o.duration=Math.max(2,Math.min(10,Math.round(d)));if(urls.length)o.images=urls;return o}
+ if(k==='wan27'){const o={video:vu,prompt:p.slice(0,5000),resolution:v.quality==='1080p'?'1080P':'720P',prompt_extend:false,seed:seedOf(v)};const d=st.media.dur;if(d)o.duration=Math.max(2,Math.min(10,Math.round(d)));if(urls.length)o.images=urls;return o}
  if(k==='kling'){const o={video:vu,prompt:p.slice(0,2500),keep_original_sound:true};if(urls.length)o.images=urls;return o}
  if(k==='grok')return{video_url:vu,prompt:p};
  return{video_url:vu,prompt:p,safety_tolerance:4}}
@@ -1471,11 +1491,12 @@ async function expandInput(prompt){const b=await loadBitmap(st.media.url),w=b.wi
  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,cw,ch);x.drawImage(b,ox,oy,iw,ih);
  const m=document.createElement('canvas');m.width=cw;m.height=ch;const y=m.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,cw,ch);y.fillStyle='#000';const e=Math.round(6*s+2);y.fillRect(ox+e,oy+e,iw-2*e,ih-2*e);
  return{image:await hostUrl({type:'image',url:c.toDataURL('image/jpeg',.93),id:'exp'+uid()}),mask_image:await hostUrl({type:'image',url:m.toDataURL('image/png'),id:'expm'+uid()}),prompt:prompt||'Extend the scene naturally past the edges. Same lighting, style and perspective.',size:cw+'*'+ch,enable_safety_checker:false,num_inference_steps:28,seed:Math.floor(Math.random()*1e9)}}
+function noteSeed(s,job){const n=s&&s.seed!=null?+s.seed:NaN;if(!Number.isFinite(n)||n<0)return;LS.set('lastSeed',n);if(job){job.seed=n;const h=job.hid&&st.hist.find(x=>x.id===job.hid);if(h){h.seed=n;LS.set('hist',st.hist)}}}
 async function atlasRun(model,input,est,label,all){
  const r=await api('generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input,est,cap:st.cap,recent:recentSpend()})});
  const l=LS.get('spend',[]);l.push({t:Date.now(),a:est,m:label});LS.set('spend',l.slice(-2000));
  for(let i=0;i<400;i++){await wait(i<4?1500:3000);let s;try{s=await api('status&id='+encodeURIComponent(r.id))}catch(e){continue}
-  if(s.status==='completed'||s.status==='succeeded'){refreshBilling(1);const os=(s.outputs||[]).map(o=>typeof o==='string'?o:o&&(o.url||o.image_url)).filter(Boolean);return all?os:os[0]}
+  if(s.status==='completed'||s.status==='succeeded'){refreshBilling(1);noteSeed(s);const os=(s.outputs||[]).map(o=>typeof o==='string'?o:o&&(o.url||o.image_url)).filter(Boolean);return all?os:os[0]}
   if(s.status==='failed'||s.status==='timeout')throw new Error(s.error||'Atlas could not do it.')}
  throw new Error('Atlas took too long.')}
 function hostScale(item,W,H){if(/^https?:/.test(item.url||''))return 1;const k=Math.min(1,2048/Math.max(W,H)),up=Math.max(1,300/Math.min(W,H));return Math.max(k,Math.min(up,2048/Math.max(W,H)))}
@@ -1608,10 +1629,10 @@ async function makeSticker(blob){const bm=await createImageBitmap(blob),k=Math.m
 /* ---------- Oracle's Magic: options first, pick what's right, then takes built from your picks ---------- */
 st.mg={prompt:'',opts:[],optKind:'',keep:[],take:null,final:false,busy:false,msg:'',round:0};
 function mgMsg(m){st.mg.msg=m;const e=$('.u-mgp');if(e){e.textContent=m;e.style.display=m?'':'none'}}
-function mgModel(){const v=st.val.video||{},m=VMODELS.find(x=>x.v===v.model)||VMODELS[1];return m.sch==='wan3'?m:VMODELS.find(x=>x.v==='wan30p')}
+function mgModel(){const v=st.val.video||{},m=VMODELS.find(x=>x.v===v.model)||VMODELS[1];return VMODELS.find(x=>x.v==='wan30p')}
 function mgRefs(){const keep=st.mg.keep.map(id=>st.lib.find(x=>x.id===id)).filter(x=>x&&x.url),refs=st.refs.filter(r=>r.type==='image'&&!keep.some(k=>k.id===r.id));return{keep,refs,all:[...keep,...refs].slice(0,10)}}
-function mgWho(skip,refs){const g={};refs.forEach((r,i)=>{if(skip+i>=10)return;const lab=(refMeta(r).label||'').trim();if(lab)(g[lab]=g[lab]||[]).push(skip+i+1)});
- return Object.entries(g).map(([lab,ns])=>ns.length>1?`Images ${ns.join(', ')} are all the same person, ${lab}. ${lab} appears only once in the scene.`:`Image ${ns[0]} is ${lab}.`).join(' ')}
+function mgWho(skip,refs){const g={};refs.forEach((r,i)=>{if(skip+i>=10)return;const m=refMeta(r),lab=(m.label||'').trim();if(lab){(g[lab]=g[lab]||{ns:[],place:false}).ns.push(skip+i+1);if(m.role==='Background')g[lab].place=true}});
+ return Object.entries(g).map(([lab,x])=>x.ns.length>1?(x.place?`Images ${x.ns.join(', ')} all show the same place, ${lab}.`:`Images ${x.ns.join(', ')} are all the same person, ${lab}. ${lab} appears only once in the scene.`):`Image ${x.ns[0]} is ${lab}.`).join(' ')}
 function mgCost(kind){const v=st.val.video||{},em=mgModel();if(kind==='opts')return (IMODELS[0].price||.034)*4;const res=kind==='draft'?'480p':String(v.quality||'480p').toLowerCase(),secs=kind==='draft'?5:Math.min(30,Math.max(2,parseInt(v.length)||5)),R=mgRefs();
  return rateFor('video',R.all.length?em.r2v:em.t2v,res,(VRATE[em.v]||{})[res]??.0612).r*secs}
 function mgText(R,still){const v=st.val.video||{},intro=R.keep.length?`Image${R.keep.length>1?'s 1\u2013'+R.keep.length+' are':' 1 is an'} approved frame${R.keep.length>1?'s':''} of this exact scene: match the people, faces, outfits, place, lighting and camera look. `:'';
@@ -1634,7 +1655,7 @@ async function mgOptions(){const S=st.mg;if(!mgReady())return;await mgCommit();c
 async function mgTake(kind){const S=st.mg;if(!mgReady())return;await mgCommit();const v=st.val.video||{},em=mgModel(),R=mgRefs(),final=kind==='final',res=final?String(v.quality||'480p').toLowerCase():'480p',secs=final?Math.min(30,Math.max(2,parseInt(v.length)||5)):5,est=mgCost(kind);
  if(st.bal!=null&&est>st.bal+.005){toast(`Not enough Atlas balance: ${money(st.bal)} left, this costs about ${money(est)}.`);return}
  S.busy=true;S.round=(S.round||0)+1;mgMsg(`Making ${final?'the final':'a draft'} take\u2026 usually a few minutes. You can close this; I\u2019ll tell you when it\u2019s ready.`);panel('magic');
- try{const rat=['16:9','4:3','1:1','3:4','9:16'].includes(v.ratio)?v.ratio:'adaptive',input={prompt:mgText(R,false).slice(0,20000),resolution:res,duration:secs,audio:v.audio!=='Off',seed:-1,ratio:rat};let model;
+ try{const rat=['16:9','4:3','1:1','3:4','9:16'].includes(v.ratio)?v.ratio:'adaptive',input={prompt:mgText(R,false).slice(0,20000),resolution:res,duration:secs,audio:v.audio!=='Off',seed:seedOf(v),ratio:rat};let model;
   if(R.all.length){model=em.r2v;input.refers=[];for(const x of R.all)input.refers.push({url:await hostUrl(x),type:'image'})}else model=em.t2v;
   const u=await atlasRun(model,input,est,`Magic ${kind} take`);if(!u)throw new Error('The take came back empty.');
   mgMsg('Saving the take\u2026');let it;try{const b=await fetchProg(u,()=>{});it=blobItem(new File([b],`Magic take ${S.round} ${new Date().toLocaleString()}.mp4`,{type:'video/mp4'}),'Creations');it.remote=u}catch(e){it={id:uid(),name:`Magic take ${S.round}`,type:'video',folder:'Creations',added:Date.now(),url:u,remote:u,blob:null}}
@@ -1704,10 +1725,10 @@ async function exportPreset(){const m=st.media;if(!m||m.type!=='video'){toast('L
  catch(e){st.batch=null;rScreen();toast('Export failed: '+(e.message||e))}}
 function sbMsg(m){st.sbMsg=m;const e=$('.u-sbp');if(e)e.textContent=m}
 async function sbRun(){const S=st.sb,shots=S.shots.filter(s=>(s.prompt||'').trim());if(st.sbBusy)return;if(!shots.length){toast('Write at least one shot.');return}if(!st.live||!st.engine){toast('Scene Builder makes videos on your live site.');return}
- const v=st.val.video||{},m=VMODELS.find(x=>x.v===v.model)||VMODELS[1],em=m.sch==='wan3'?m:VMODELS.find(x=>x.v==='wan30p'),res=String(v.quality||'480p').toLowerCase(),rate=rateFor('video',em.i2v,res,(VRATE[em.v]||{})[res]??.0612).r;
+ const v=st.val.video||{},m=VMODELS.find(x=>x.v===v.model)||VMODELS[1],em=VMODELS.find(x=>x.v==='wan30p'),res=String(v.quality||'480p').toLowerCase(),rate=rateFor('video',em.i2v,res,(VRATE[em.v]||{})[res]??.0612).r;
  const total=shots.reduce((a,s)=>a+rate*(+s.len||5),0);if(st.bal!=null&&total>st.bal+.005){toast(`Not enough Atlas balance: ${money(st.bal)} left, this costs about ${money(total)}.`);return}
  st.sbBusy=true;panel('scenes');const made=[];const vb=vibe('video',v,true);const refImgs=st.refs.filter(r=>r.type==='image').slice(0,9);
- try{for(const [k,s] of shots.entries()){const len=Math.min(15,Math.max(2,+s.len||5));let model,input={resolution:res,duration:len,audio:v.audio!=='Off',seed:-1};const ptxt=(compileTags(s.prompt.trim(),{video:true})+' '+vb).trim();
+ try{for(const [k,s] of shots.entries()){const len=Math.min(15,Math.max(2,+s.len||5));let model,input={resolution:res,duration:len,audio:v.audio!=='Off',seed:seedOf(v)};const ptxt=(compileTags(s.prompt.trim(),{video:true})+' '+vb).trim();
    const prevFrame=async()=>{sbMsg(`Shot ${k+1}: grabbing the last frame of shot ${k}\u2026`);const fit=await frameToLib(await frameAt(made[k-1],true),`Shot ${k} last frame`);return await hostUrl(fit)};
    if(S.mode==='refs'&&refImgs.length){model=em.r2v;const refers=[];let intro='';if(k>0){refers.push({url:await prevFrame(),type:'image'});intro='Image 1 is the last frame of the previous shot. Continue from it. '}for(const r of refImgs)refers.push({url:await hostUrl(r),type:'image'});
     const who=refImgs.map((r,i)=>{const lab=refMeta(r).label;return lab?`Image ${i+1+(k>0?1:0)} is ${lab}.`:''}).filter(Boolean).join(' ');Object.assign(input,{prompt:(intro+ptxt+' '+who).slice(0,20000),refers,ratio:'adaptive'})}
@@ -1968,7 +1989,7 @@ function refPlan(){
  const r2v=sec==='video'&&isR2V(st.tool),vm=r2v?(curModel()||{}):null;
  if(sec==='video'&&!r2v)return{video:true,used,unknown,order:[],map:{},mediaFirst:false,dropped:[]};
  const mediaFirst=r2v?!!(st.media&&st.media.type!=='video'&&!st.refs.some(r=>r.id&&r.id===st.media.id)):!!(st.media&&(t.needs||sec==='edit'||st.tool==='design/logo-on-item'));
- const im=r2v?{lim:vm.sch==='w27s'?4:10,label:vm.label||'Reference Video'}:(sec==='image'||sec==='edit')?(curModel()||IMODELS[0]):IMODELS[0];
+ const im=r2v?{lim:vm.sch==='w27s'?4:vm.sch==='grok'?7:10,label:vm.label||'Reference Video'}:(sec==='image'||sec==='edit')?(curModel()||IMODELS[0]):IMODELS[0];
  const map={};const same=mediaFirst?st.refs.findIndex(r=>r.id&&st.media&&r.id===st.media.id):-1;if(same>=0)map[same]=1;
  const lim=Math.max(0,(im.lim||14)-(mediaFirst?1:0));
  const all=[...used,...st.refs.map((_,i)=>i).filter(i=>!used.includes(i))].filter(i=>i!==same&&!(r2v&&st.refs[i].type==='video'));
@@ -1976,7 +1997,9 @@ function refPlan(){
  return{used,unknown,order,map,mediaFirst,dropped,model:im.label,lim:im.lim||14,r2v,w27:r2v&&vm.sch==='w27s'}
 }
 function compileTags(text,p){return text.replace(new RegExp(TOKSRC,'g'),(x,name)=>{const i=resolveTok(name);if(i<0)return x;const lab=refMeta(st.refs[i]).label||'';if(p.video)return lab||'the reference';const n=p.map[i];if(!n)return lab||'that photo';if(p.w27)return `${lab||'the person'}@image${n}`;return `${p.r2v?'Image':'image'} ${n}`+(lab?` (${lab})`:'')})}
-function roleText(p){if(p.video)return '';if(p.r2v){const s=roleText({...p,r2v:false});return p.w27?s:s.replace(/\b[iI]mage (\d+)/g,'Image $1')}const a=[];for(const [i,n] of Object.entries(p.map)){const m=refMeta(st.refs[+i]);if(m.role&&ROLE_TXT[m.role])a.push(ROLE_TXT[m.role](n));if(m.note)a.push(`Image ${n}: ${m.note.replace(/[.!]+$/,'')}.`)}return a.join(' ')}
+function groupText(map){const g={};for(const [i,n] of Object.entries(map||{})){const m=refMeta(st.refs[+i]),lab=(m.label||'').trim();if(!lab)continue;(g[lab]=g[lab]||{ns:[],roles:new Set()}).ns.push(n);g[lab].roles.add(m.role||'')}
+ return Object.entries(g).filter(([,x])=>x.ns.length>1).map(([lab,x])=>{const ns=x.ns.sort((a,b)=>a-b).join(', ');return x.roles.has('Background')?`Images ${ns} all show the same place, ${lab}.`:x.roles.has('Outfit')?`Images ${ns} all show the same outfit, ${lab}. Dress the people in it exactly.`:x.roles.has('Logo')?`Images ${ns} all show the same logo, ${lab}.`:x.roles.has('Product')?`Images ${ns} all show the same product, ${lab}.`:`Images ${ns} are all the same person, ${lab}. ${lab} appears only once in the scene.`}).join(' ')}
+function roleText(p){if(p.video)return '';if(p.r2v){const s=roleText({...p,r2v:false});return p.w27?s:s.replace(/\b[iI]mage (\d+)/g,'Image $1')}const a=[groupText(p.map)].filter(Boolean);for(const [i,n] of Object.entries(p.map)){const m=refMeta(st.refs[+i]);if(m.role&&ROLE_TXT[m.role])a.push(ROLE_TXT[m.role](n));if(m.note)a.push(`Image ${n}: ${m.note.replace(/[.!]+$/,'')}.`)}return a.join(' ')}
 const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20};
 function voiceTags(t){
  t=t.replace(/\b(?:photo|picture|pic|image|reference|ref)\s+(?:number\s+)?(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/gi,(x,n)=>{const k=/\d/.test(n)?+n:NUMW[n.toLowerCase()];return st.refs[k-1]?tokFor(k-1):x});
@@ -2118,9 +2141,20 @@ async function act(a,el,ev){
   case 'pdel':{const x=st.sp.find(q=>q.id===v);if(x){x.del=1;x.text='';x.t=Date.now();saveSP();panel('prompts')}break}
   case 'pcopy':{const [k,id]=v.split(':');const x=k==='s'?st.sp.find(q=>q.id===id):st.hist.find(q=>q.id===id);if(x)copyText(k==='s'?x.text:x.prompt);break}
   case 'hload':histLoad(st.hist.find(x=>x.id===v));break;
+  case 'hseed':{const h=st.hist.find(x=>x.id===v);if(h&&h.seed!=null){(st.val[h.sec]=st.val[h.sec]||{}).seed=String(h.seed);toast(`Seed ${h.seed} locked for ${h.sec}. Pick Random in Seed to go back.`);render()}break}
   case 'hrec':{const h=st.hist.find(x=>x.id===v);if(!h)break;const nm=`${(TOOLS[h.tool]||{}).name||'Setup'}: ${cleanPrompt(h.prompt).slice(0,40)||'no prompt'}`;saveRecipe(nm,h);break}
   case 'rcuse':{const r=st.recipes.find(x=>x.id===v);if(r)histLoad(r);break}
   case 'rcdel':{const r=st.recipes.find(x=>x.id===v);if(r){Object.keys(r).forEach(k=>{if(!['id'].includes(k))delete r[k]});r.del=1;r.t=Date.now();saveRecipes();panel('recipes')}break}
+  case 'pknew':st.pe={id:null,name:'',kind:'place',photos:[]};panel('packedit');break;
+  case 'pkedit':{const pk=st.packs.find(x=>x.id===v);if(!pk)break;const labs=new Set((pk.refs||[]).map(r=>r.label||''));st.pe={id:pk.id,name:pk.name,kind:pk.kind||(Object.entries(PEK).find(([,x])=>(pk.refs||[]).some(r=>r.role===x[2]))||['person'])[0],photos:(pk.refs||[]).map(r=>r.id),mixed:labs.size>1,old:pk.refs||[]};panel('packedit');break}
+  case 'pekind':st.pe.kind=v;panel('packedit');break;
+  case 'perm':st.pe.photos.splice(+v,1);panel('packedit');break;
+  case 'peup':pick('pack');break;
+  case 'pelib':st.libPick='pe';st.folder='All';panel('library');break;
+  case 'pesave':{const P=st.pe,nm=(P.name||'').trim();if(!nm){toast('Name the pack first.');break}const ids=P.photos.filter(id=>st.lib.some(x=>x.id===id));if(!ids.length){toast('Add at least one photo.');break}
+   const role=(PEK[P.kind]||PEK.place)[2],refs=ids.map(id=>{const o=P.mixed&&(P.old||[]).find(r=>r.id===id);return o?{...o}:{id,label:nm.slice(0,30),role,note:''}});
+   const ex=P.id&&st.packs.find(x=>x.id===P.id);if(ex){ex.name=nm.slice(0,80);ex.kind=P.kind;ex.refs=refs;ex.t=Date.now()}else st.packs.unshift({id:uid(),name:nm.slice(0,80),kind:P.kind,refs,t:Date.now()});
+   savePacks();toast(`Saved "${nm}" with ${refs.length} photo${refs.length===1?'':'s'}.`);panel('packs');break}
   case 'pkload':{const pk=st.packs.find(x=>x.id===v);if(pk)loadPack(pk,false);break}
   case 'pkadd':{const pk=st.packs.find(x=>x.id===v);if(pk)loadPack(pk,true);break}
   case 'pkdel':{const pk=st.packs.find(x=>x.id===v);if(pk){Object.keys(pk).forEach(k=>{if(k!=='id')delete pk[k]});pk.del=1;pk.t=Date.now();savePacks();panel('packs')}break}
@@ -2157,7 +2191,7 @@ async function act(a,el,ev){
   case 'plusup':closePanel();pick('refs');break;
   case 'libpick':st.libPick=v;st.folder=st.lastSnap||v==='refs'?'All':st.folder;panel('library');break;
   case 'quickref':{const it=st.lib.find(x=>x.id===v);if(!it)break;if(it.type==='model'){toast('3D models can\u2019t be references. Use a photo.');break}if(st.refs.some(r=>r.id===v)){toast('Already in Refs.');break}if(st.refs.length>=20){toast('20 references max.');break}st.refs.push({id:it.id,url:it.url,type:it.type,name:it.name});render();if(st.open)panel(st.open);toast(`Added as @${st.refs.length}.`);break}
-  case 'libdone':{const back=st.libPick==='dc'?'dcut':st.libPick&&st.libPick.startsWith('sb:')?'scenes':null;st.libPick=null;if(back)panel(back);else{closePanel();render()}break}
+  case 'libdone':{const back=st.libPick==='pe'?'packedit':st.libPick==='dc'?'dcut':st.libPick&&st.libPick.startsWith('sb:')?'scenes':null;st.libPick=null;if(back)panel(back);else{closePanel();render()}break}
   case 'fvclose':$('#fv').classList.remove('on');$('#fv .stagef').innerHTML='';fvEl=null;break;
   case 'fz':if(v==='+')zoom(1.25);else if(v==='-')zoom(.8);else if(v==='fit'){fz={s:1,x:0,y:0};applyZ()}else if(v==='1'&&fvEl){const nat=fvEl.naturalWidth||fvEl.videoWidth;if(nat){fz={s:nat/fvEl.getBoundingClientRect().width*fz.s,x:0,y:0};applyZ()}}break;
   case 'frame':pick('frame:'+v);break;
@@ -2184,6 +2218,7 @@ async function act(a,el,ev){
   case 'libopen':{const it=st.lib.find(x=>x.id===v);if(!it)break;
    if(st.libPick==='refs'){const i=st.refs.findIndex(r=>r.id===v);if(i>=0){st.refs.splice(i,1)}else if(it.type==='model')toast('3D models can\u2019t be references. Use a photo.');else if(st.refs.length<20)st.refs.push({id:it.id,url:it.url,type:it.type,name:it.name});else toast('20 references max.');render();panel('library');break}
    if(st.libPick==='media'){st.libPick=null;st.media={url:it.url,type:it.type,name:it.name,id:it.id,remote:it.remote};st.results=[];st.editRef=null;closePanel();render();break}
+   if(st.libPick==='pe'){if(it.type!=='image'){toast('Packs take photos.');break}const i=st.pe.photos.indexOf(it.id);if(i>=0)st.pe.photos.splice(i,1);else st.pe.photos.push(it.id);panel('library');break}
    if(st.libPick==='dc'){if(it.type!=='video'){toast('Pick videos for Director\u2019s Cut.');break}dcAdd(it).then(()=>toast(`Added clip ${st.dc.clips.length}.`));break}
    if(st.libPick&&st.libPick.startsWith('sb:')){if(it.type!=='image'){toast('Pick a photo for the shot.');break}const s=st.sb.shots[+st.libPick.slice(3)];if(s)s.img=it.id;st.libPick=null;panel('scenes');break}
    if(st.libPick&&st.libPick.startsWith('frame:')){st.frames[st.libPick.slice(6)]={url:it.url,type:it.type,name:it.name,id:it.id};st.libPick=null;closePanel();render();break}
