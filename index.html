@@ -306,7 +306,16 @@ textarea.hl::placeholder{color:#8d7c70;-webkit-text-fill-color:#8d7c70}
 #pickfolder .tile small,.tile small{display:block;font:400 .78em Georgia,serif;opacity:.75;margin-top:2px}
 .qeimg{position:relative;border-radius:14px;overflow:hidden;background:#000;margin:6px 0 10px;max-height:46vh;display:grid;place-items:center}.qeimg img{max-width:100%;max-height:46vh;object-fit:contain;display:block}.qeab{position:absolute;left:8px;top:8px;display:flex;gap:4px}.qeab .pill{background:rgba(255,251,245,.94)}
 #qem{flex:1;min-width:0}#qep{width:100%;box-sizing:border-box;min-height:4.5em}.qeab .pill.on{background:var(--wine);color:#fff;border-color:var(--wine)}
-.plist{display:flex;flex-direction:column;gap:8px}.dcrow{display:flex;gap:10px;align-items:flex-start}.dcth{width:112px;height:72px;object-fit:cover;border-radius:8px;background:#222;flex:none}
+.plist{display:flex;flex-direction:column;gap:8px}.magicb{background:linear-gradient(135deg,#e6c25a,#f8edc0)!important;color:#3a2a08!important;font-weight:700;border-color:#b8902a!important}
+.mggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0}
+.mgo{position:relative;aspect-ratio:16/9;border-radius:10px;border:2px solid transparent;background:#222 center/cover;cursor:pointer;padding:0}
+.mgo.on{border-color:#d4af37;box-shadow:0 0 0 2px #d4af37}
+.mgo b{position:absolute;top:6px;right:6px;background:#d4af37;color:#2a1d05;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.mgo span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:.75em;padding:1px 6px;border-radius:8px}
+.mgbtns{display:flex;flex-direction:column;gap:6px;margin:10px 0}.mgbtns .btn{text-align:left}
+.mgv{width:100%;max-height:300px;border-radius:10px;background:#000}#mgp{width:100%;min-height:84px;box-sizing:border-box;resize:vertical}.mgref{display:flex;flex-direction:column;gap:6px;margin-top:6px}.mgref .thumbs{display:flex!important;flex-direction:row;flex-wrap:wrap;gap:6px}.mgref>.pill{align-self:flex-start}.mgref .thumbs i{display:block;width:52px;height:52px;border-radius:8px;background:#e8d2a8 center/cover;flex:none}
+.thumbs i.kp{box-shadow:0 0 0 2px #d4af37}
+.dcrow{display:flex;gap:10px;align-items:flex-start}.dcth{width:112px;height:72px;object-fit:cover;border-radius:8px;background:#222;flex:none}
 .dctrim{display:flex;gap:8px;margin-top:4px}.dctrim label{display:flex;align-items:center;gap:4px;font-size:.85em}.dctrim input{width:5.2em;padding:.25em .4em}
 .sbimg{width:84px;height:84px;flex:none;border-radius:10px;border:1px dashed var(--line);background:#f3efe9 center/cover;font:inherit;font-size:.8em;color:var(--soft);cursor:pointer}
 .sbp{flex:1;min-height:84px;resize:vertical}.sblen{display:flex;align-items:center;gap:6px;font-size:.85em}.sblen select{padding:.2em .4em;width:auto}
@@ -775,7 +784,8 @@ function rDeck(){
  const sets=SET[sec].filter(s=>!s.tools||s.tools.includes(st.tool)).map(s=>chip(s,sec)).join('');
  const spicy=(sec==='video'||sec==='image'||sec==='edit')?`<button class="pill sm tog${st.spicy?'':' off'}" data-a="spicy"><b>Spicy</b>${st.spicy?'On':'Off'}</button>`:'';
  const shots=SHOTS[sec].map(s=>chip(s,sec)).join('');
- const setRow=spicy||sets||(mob&&shots)?`<div class="row ${wr}"><span class="sep">SETTINGS</span>${spicy}${sets}${mob&&shots?`<span class="sep">SHOT</span>${shots}`:''}</div>`:'';
+ const magic=sec==='video'?`<button class="pill sm magicb" data-a="panel|magic">\u2726 Magic</button>`:'';
+ const setRow=spicy||sets||(mob&&shots)?`<div class="row ${wr}"><span class="sep">SETTINGS</span>${magic}${spicy}${sets}${mob&&shots?`<span class="sep">SHOT</span>${shots}`:''}</div>`:'';
  const shotRow=!mob&&shots?`<div class="row wr"><span class="sep">SHOT</span>${shots}${sec==='video'?`<button class="pill sm${st.tool==='video/frames'?' on':''}" data-a="tool|video/frames">Frames ▸</button>`:''}</div>`:'';
  const m=curModel();const lim=m&&m.lim;
  let refRow;
@@ -992,6 +1002,14 @@ const PANELS={
   <h3>WHAT IT'S FOR</h3><div class="row" style="flex-wrap:wrap;gap:6px">${ROLES.map(x=>`<button class="pill sm${(st.rmRole||'Any')===x?' on':''}" data-a="rmrole|${x}">${x}</button>`).join('')}</div>
   <div class="prow2" style="margin-top:16px"><button class="btn" data-a="rmsave|${i}">Save</button><button class="btn lt" data-a="reftag|${i}">Tag in prompt</button><button class="btn lt" data-a="ref|${i}">Edit photo</button></div>`},
  pickfolder:()=>{const cnt=f=>{const it=st.lib.filter(x=>x.folder===f),v=it.filter(x=>x.type==='video').length;return `${v} video${v===1?'':'s'} \u00b7 ${it.length-v} photo${it.length-v===1?'':'s'}`};return `<h2>Save to album</h2><p class="sub">Videos and photos go in the same album. Inside, they show in their own sections.</p><div class="tiles">${st.folders.map(f=>`<button class="tile" data-a="movefolder|${esc(f)}"><b>${esc(f)}</b><small>${cnt(f)}</small></button>`).join('')}<button class="tile" data-a="newfolder">+ New album</button></div><h3>OR A BUILT-IN FOLDER</h3><div class="row" style="flex-wrap:wrap;gap:6px">${['Uploads','References','Screenshots','Creations',...ROSTER].map(f=>`<button class="pill sm" data-a="movefolder|${esc(f)}">${esc(f)}</button>`).join('')}</div>`},
+ magic:()=>{const S=st.mg;if(!S.prompt&&st.prompt)S.prompt=st.prompt;const R=mgRefs(),v=st.val.video||{},res=String(v.quality||'480p').toLowerCase(),secs=Math.min(30,Math.max(2,parseInt(v.length)||5)),tk=S.take&&st.lib.find(x=>x.id===S.take),np=S.opts.filter(o=>o.pick).length,dis=S.busy?' disabled':'';
+  return `<div class="ohead"><video class="oav" src="${ORAB}" poster="${ORABP}" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video><div><h2>Oracle\u2019s Magic</h2><p class="sub">I show you options at every step. You pick what\u2019s right, and only your picks go forward.</p></div></div>
+  <h3>THE SCENE</h3><textarea id="mgp" class="field" rows="3" placeholder="Describe the scene: who, what, where, the camera\u2026">${esc(S.prompt||'')}</textarea>
+  <div class="mgref"><small>${R.keep.length?`${R.keep.length} pick${R.keep.length>1?'s':''} you approved + `:''}${R.refs.length} Ref${R.refs.length===1?'':'s'} go in${R.keep.length+R.refs.length>10?' (the first 10 are used)':''}</small><div class="thumbs">${R.keep.map(x=>`<i class="kp" style="background-image:url(${x.url})"></i>`).join('')}${R.refs.slice(0,10).map(x=>`<i style="background-image:url(${x.url})"></i>`).join('')}</div>${R.keep.length?'<button class="pill sm" data-a="mgclear">Clear my picks</button>':''}</div>
+  <div class="mgbtns"><button class="btn" data-a="mgopts"${dis}>1 \u00b7 Show me 4 options \u00b7 ~${money(mgCost('opts'))}</button><button class="btn" data-a="mgtake|draft"${dis}>2 \u00b7 Draft take \u00b7 480p 5s \u00b7 ~${money(mgCost('draft'))}</button><button class="btn" data-a="mgtake|final"${dis}>3 \u00b7 Final take \u00b7 ${res} ${secs}s \u00b7 ~${money(mgCost('final'))}</button>${st.media&&st.media.type==='video'?`<button class="pill sm" data-a="mgpull"${dis}>Pull frames from the loaded video (free)</button>`:''}</div>
+  <div class="note u-mgp" style="font-style:normal${S.busy?'':';display:none'}">${esc(S.msg||'Working\u2026')}</div>
+  ${S.opts.length?`<h3>${S.optKind==='still'?'OPTIONS':'BEST FRAMES FROM THE TAKE'} \u00b7 TAP THE ONES THAT ARE RIGHT</h3><div class="mggrid">${S.opts.map((o,i)=>`<button class="mgo${o.pick?' on':''}" data-a="mgpick|${i}" style="background-image:url(${o.url})" aria-label="Option ${i+1}">${o.pick?'<b>\u2713</b>':''}${o.t!=null?`<span>${o.t.toFixed(1)}s</span>`:''}</button>`).join('')}</div><small>${np?`${np} picked. They go in first on your next step.`:'Nothing picked yet. Your last picks stay in until you pick new ones.'}</small>`:''}
+  ${tk?`<h3>LATEST TAKE${S.final?' \u00b7 FINAL':''}</h3><video class="mgv" src="${tk.url}" controls playsinline></video><div class="prow2" style="margin-top:6px"><button class="btn" data-a="mguse"${dis}>Use this take</button></div>`:''}`},
  dcut:()=>{const c=st.dc.clips,tot=c.reduce((a,x)=>a+Math.max(0,(x.to||x.dur||0)-(x.ss||0)),0),P=(k,v,l)=>`<button class="pill sm${oget(k)===v?' on':''}" data-a="opt|${k}|${v}">${l}</button>`;
   return `<h2>Director\u2019s Cut</h2><p class="sub">Line up clips, trim the start and end of each, put them in order, then render one video. It runs on this device, so it\u2019s free.</p>
   <div class="prow2" style="margin-bottom:8px;flex-wrap:wrap;gap:6px"><button class="btn" data-a="dcpick">+ Add clips from Library</button>${st.media&&st.media.type==='video'?'<button class="pill sm" data-a="dcmedia">Add the loaded video</button>':''}${c.length?'<button class="pill sm" data-a="dcclear">Clear all</button>':''}</div>
@@ -1033,6 +1051,7 @@ if(name==='scroll'&&!st.notes.length){const n={id:uid(),title:'',body:'',updated
  if(name==='oracle'&&st.oTab!=='teach'){const q=$('#oq');const draw=()=>{const s=q.value.trim().toLowerCase();const ts=Object.values(TOOLS).filter(t=>ready(t)&&(!s||s.split(/\s+/).every(w=>(t.name+' '+t.group+' '+t.sec+' '+(t.hint||'')+' '+(SYN[t.name]||'')).toLowerCase().includes(w))));$('#ores').innerHTML=ts.slice(0,s?60:24).map(t=>tile(t,`<span class="pinb${st.pins.includes(t.id)?' on':''}" data-a="pin|${t.id}" role="button" aria-label="Pin">★</span>`)).join('')||'<div class="note">No working tool by that name yet.</div>'};q.oninput=draw;draw();setTimeout(()=>q.focus(),50)}
  if(name==='gsearch'){const gq=$('#gq');const u=()=>$('#glink').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(gq.value);gq.oninput=u;$('#gform').onsubmit=e=>{e.preventDefault();$('#glink').click()};setTimeout(()=>gq.focus(),50)}
  if(name==='char'&&$('#chform'))$('#chform').onsubmit=e=>{e.preventDefault();saveChar()};
+ if(name==='magic'){const pp=$('#mgp');if(pp)pp.oninput=()=>{st.mg.prompt=pp.value}}
  if(name==='dcut')$$('#panels [data-dc]').forEach(inp=>inp.onchange=()=>{const [i,k]=inp.dataset.dc.split('|'),c=st.dc.clips[+i];if(!c)return;let v=Math.max(0,+inp.value||0);if(c.dur)v=Math.min(v,c.dur);if(k==='ss'&&v>=(c.to||c.dur)-.2)v=Math.max(0,(c.to||c.dur)-.5);if(k==='to'&&v<=(c.ss||0)+.2)v=Math.min(c.dur||v+.5,(c.ss||0)+.5);c[k]=+v.toFixed(2);clearTimeout(st.pT);st.pT=setTimeout(()=>{if(st.open==='dcut')panel('dcut')},0)});
  if(name==='scenes')$$('#panels [data-sb]').forEach(inp=>{const f=()=>{const [i,k]=inp.dataset.sb.split('|'),s=st.sb.shots[+i];if(!s)return;s[k]=k==='len'?+inp.value:inp.value;LS.set('sb',st.sb);if(k==='len'){clearTimeout(st.pT);st.pT=setTimeout(()=>{if(st.open==='scenes')panel('scenes')},0)}};inp.oninput=inp.dataset.sb.endsWith('prompt')?f:null;inp.onchange=f});
  if(name==='packs'&&$('#pkform'))$('#pkform').onsubmit=e=>{e.preventDefault();const v=$('#pkq').value.trim();if(!v){toast('Name the pack first.');return}if(!st.refs.length){toast('Add photos to Refs first.');return}
@@ -1455,7 +1474,7 @@ async function expandInput(prompt){const b=await loadBitmap(st.media.url),w=b.wi
 async function atlasRun(model,input,est,label,all){
  const r=await api('generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input,est,cap:st.cap,recent:recentSpend()})});
  const l=LS.get('spend',[]);l.push({t:Date.now(),a:est,m:label});LS.set('spend',l.slice(-2000));
- for(let i=0;i<150;i++){await wait(i<4?1500:3000);let s;try{s=await api('status&id='+encodeURIComponent(r.id))}catch(e){continue}
+ for(let i=0;i<400;i++){await wait(i<4?1500:3000);let s;try{s=await api('status&id='+encodeURIComponent(r.id))}catch(e){continue}
   if(s.status==='completed'||s.status==='succeeded'){refreshBilling(1);const os=(s.outputs||[]).map(o=>typeof o==='string'?o:o&&(o.url||o.image_url)).filter(Boolean);return all?os:os[0]}
   if(s.status==='failed'||s.status==='timeout')throw new Error(s.error||'Atlas could not do it.')}
  throw new Error('Atlas took too long.')}
@@ -1585,6 +1604,65 @@ async function makeSticker(blob){const bm=await createImageBitmap(blob),k=Math.m
  const sil=col=>{const s=document.createElement('canvas');s.width=w;s.height=h;const sx=s.getContext('2d');sx.drawImage(bm,0,0,w,h);sx.globalCompositeOperation='source-in';sx.fillStyle=col;sx.fillRect(0,0,w,h);return s};
  const stamp=(s,r)=>{for(let a=0;a<360;a+=8){const t=a*Math.PI/180;for(const f of [1,.66,.33])x.drawImage(s,pad+Math.cos(t)*r*f,pad+Math.sin(t)*r*f)}};
  if(cut)stamp(sil('#8f8f8f'),bw+cut);stamp(sil('#ffffff'),bw);x.drawImage(bm,pad,pad,w,h);return await pngDpi(await canvasBlob(c,'image/png'),300)}
+
+/* ---------- Oracle's Magic: options first, pick what's right, then takes built from your picks ---------- */
+st.mg={prompt:'',opts:[],optKind:'',keep:[],take:null,final:false,busy:false,msg:'',round:0};
+function mgMsg(m){st.mg.msg=m;const e=$('.u-mgp');if(e){e.textContent=m;e.style.display=m?'':'none'}}
+function mgModel(){const v=st.val.video||{},m=VMODELS.find(x=>x.v===v.model)||VMODELS[1];return m.sch==='wan3'?m:VMODELS.find(x=>x.v==='wan30p')}
+function mgRefs(){const keep=st.mg.keep.map(id=>st.lib.find(x=>x.id===id)).filter(x=>x&&x.url),refs=st.refs.filter(r=>r.type==='image'&&!keep.some(k=>k.id===r.id));return{keep,refs,all:[...keep,...refs].slice(0,10)}}
+function mgWho(skip,refs){const g={};refs.forEach((r,i)=>{if(skip+i>=10)return;const lab=(refMeta(r).label||'').trim();if(lab)(g[lab]=g[lab]||[]).push(skip+i+1)});
+ return Object.entries(g).map(([lab,ns])=>ns.length>1?`Images ${ns.join(', ')} are all the same person, ${lab}. ${lab} appears only once in the scene.`:`Image ${ns[0]} is ${lab}.`).join(' ')}
+function mgCost(kind){const v=st.val.video||{},em=mgModel();if(kind==='opts')return (IMODELS[0].price||.034)*4;const res=kind==='draft'?'480p':String(v.quality||'480p').toLowerCase(),secs=kind==='draft'?5:Math.min(30,Math.max(2,parseInt(v.length)||5)),R=mgRefs();
+ return rateFor('video',R.all.length?em.r2v:em.t2v,res,(VRATE[em.v]||{})[res]??.0612).r*secs}
+function mgText(R,still){const v=st.val.video||{},intro=R.keep.length?`Image${R.keep.length>1?'s 1\u2013'+R.keep.length+' are':' 1 is an'} approved frame${R.keep.length>1?'s':''} of this exact scene: match the people, faces, outfits, place, lighting and camera look. `:'';
+ return (intro+(still?'A single cinematic still frame from a video: ':'')+(c=>c&&!/[.!?]$/.test(c)?c+'.':c)(compileTags((st.mg.prompt||'').trim(),{video:true}).trim())+' '+mgWho(R.keep.length,R.refs)+' '+vibe('video',v,true)).replace(/\s+/g,' ').trim()}
+function mgReady(){const S=st.mg;if(S.busy)return false;if(!(S.prompt||'').trim()){toast('Describe the scene first.');return false}if(!st.live||!st.engine){toast('Magic makes things on your live site.');return false}return true}
+async function mgCommit(){const S=st.mg,p=S.opts.filter(o=>o.pick);if(!p.length)return;const ids=[];
+ for(const [i,o] of p.entries()){if(o.id&&st.lib.some(x=>x.id===o.id)){ids.push(o.id);continue}let b=o.blob;if(!b){try{b=await (await fetch(o.remote||o.url,{referrerPolicy:'no-referrer'})).blob()}catch(e){continue}}
+  const it=blobItem(new File([b],`Magic pick ${(S.round||0)}.${i+1} ${new Date().toLocaleTimeString()}.jpg`,{type:b.type||'image/jpeg'}),'Screenshots');if(o.remote)it.remote=o.remote;await saveLib(it);o.id=it.id;ids.push(it.id)}
+ if(ids.length)S.keep=ids.slice(0,6)}
+async function mgOptions(){const S=st.mg;if(!mgReady())return;await mgCommit();const est=mgCost('opts');if(st.bal!=null&&est>st.bal+.005){toast(`Not enough Atlas balance: ${money(st.bal)} left.`);return}
+ S.busy=true;mgMsg('Making 4 options\u2026 about a minute');panel('magic');
+ try{const R=mgRefs(),im=IMODELS[0],v=st.val.video||{},ratio=['16:9','9:16','1:1','4:3','3:4'].includes(v.ratio)?v.ratio:'16:9',size=SIZES['2K'][ratio]||'2848*1600',prompt=mgText(R,true).slice(0,5000),urls=[];
+  for(const x of R.all)urls.push(await hostUrl(x));
+  const one=()=>atlasRun(urls.length?im.edit:im.t2i,{prompt,...(urls.length?{images:urls}:{}),size,output_format:'jpeg'},im.price||.034,'Magic option');
+  const outs=await Promise.allSettled([one(),one(),one(),one()]),ok=outs.filter(o=>o.status==='fulfilled'&&o.value).map(o=>o.value);
+  if(!ok.length){const bad=outs.find(o=>o.status==='rejected');throw new Error(bad&&bad.reason&&bad.reason.message||'No options came back.')}
+  const c=[];for(const u of ok){let blob=null;try{blob=await fetchProg(u,()=>{})}catch(e){}c.push({kind:'still',blob,url:blob?URL.createObjectURL(blob):u,remote:u,pick:false})}
+  S.opts=c;S.optKind='still';S.busy=false;mgMsg('');refreshBilling(1);if(st.open==='magic')panel('magic');toast(`${c.length} options ready in Magic. Tap the ones that are right.`)}
+ catch(e){S.busy=false;mgMsg('');if(st.open==='magic')panel('magic');toast(e.message||'Could not make options.')}}
+async function mgTake(kind){const S=st.mg;if(!mgReady())return;await mgCommit();const v=st.val.video||{},em=mgModel(),R=mgRefs(),final=kind==='final',res=final?String(v.quality||'480p').toLowerCase():'480p',secs=final?Math.min(30,Math.max(2,parseInt(v.length)||5)):5,est=mgCost(kind);
+ if(st.bal!=null&&est>st.bal+.005){toast(`Not enough Atlas balance: ${money(st.bal)} left, this costs about ${money(est)}.`);return}
+ S.busy=true;S.round=(S.round||0)+1;mgMsg(`Making ${final?'the final':'a draft'} take\u2026 usually a few minutes. You can close this; I\u2019ll tell you when it\u2019s ready.`);panel('magic');
+ try{const rat=['16:9','4:3','1:1','3:4','9:16'].includes(v.ratio)?v.ratio:'adaptive',input={prompt:mgText(R,false).slice(0,20000),resolution:res,duration:secs,audio:v.audio!=='Off',seed:-1,ratio:rat};let model;
+  if(R.all.length){model=em.r2v;input.refers=[];for(const x of R.all)input.refers.push({url:await hostUrl(x),type:'image'})}else model=em.t2v;
+  const u=await atlasRun(model,input,est,`Magic ${kind} take`);if(!u)throw new Error('The take came back empty.');
+  mgMsg('Saving the take\u2026');let it;try{const b=await fetchProg(u,()=>{});it=blobItem(new File([b],`Magic take ${S.round} ${new Date().toLocaleString()}.mp4`,{type:'video/mp4'}),'Creations');it.remote=u}catch(e){it={id:uid(),name:`Magic take ${S.round}`,type:'video',folder:'Creations',added:Date.now(),url:u,remote:u,blob:null}}
+  await saveLib(it);S.take=it.id;S.final=final;mgMsg('Pulling the best frames\u2026');
+  S.opts=(await harvestFrames(it,5)).map(f=>({kind:'frame',...f,pick:false}));S.optKind='frame';S.busy=false;mgMsg('');refreshBilling(1);if(st.open==='magic')panel('magic');
+  toast(final?'Final take is ready in Magic. Tap Use this take.':'Draft take is ready in Magic. Pick the frames that are right.')}
+ catch(e){S.busy=false;mgMsg('');if(st.open==='magic')panel('magic');toast('Magic stopped: '+(e.message||e))}}
+async function mgPull(){const S=st.mg,m=st.media;if(S.busy)return;if(!m||m.type!=='video'){toast('Load a video on the main screen first.');return}
+ S.busy=true;mgMsg('Pulling the best frames\u2026');panel('magic');
+ try{const it=st.lib.find(x=>x.id===m.id)||m;S.opts=(await harvestFrames(it,5)).map(f=>({kind:'frame',...f,pick:false}));S.optKind='frame';if(it.id&&st.lib.some(x=>x.id===it.id)){S.take=it.id;S.final=false}S.busy=false;mgMsg('');if(st.open==='magic')panel('magic')}
+ catch(e){S.busy=false;mgMsg('');if(st.open==='magic')panel('magic');toast(e.message||'Could not read that video.')}}
+async function mgUse(){const S=st.mg,it=st.lib.find(x=>x.id===S.take);if(!it)return;await mgCommit();
+ const add=S.keep.map(id=>st.lib.find(x=>x.id===id)).filter(x=>x&&!st.refs.some(r=>r.id===x.id)).map(x=>({id:x.id,url:x.url,type:x.type,name:x.name}));st.refs=[...add,...st.refs].slice(0,20);
+ closePanel();st.sec='video';st.media={url:it.url,type:'video',name:it.name,id:it.id,remote:it.remote};st.results=[];st.editRef=null;if(st.screen!=='create')go('create');else render();
+ toast(`The take is on your screen${add.length?` and your ${add.length} pick${add.length>1?'s are':' is'} in Refs`:''}.`)}
+async function harvestFrames(item,n){const b=item.blob||await (await fetch(item.remote||item.url,{referrerPolicy:'no-referrer'})).blob(),u=URL.createObjectURL(b),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+ try{await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('Could not read that video.'));setTimeout(res,12000)});
+  const d=v.duration||5,K=Math.min(18,Math.max(8,Math.round(d*2))),W=v.videoWidth||1280,H=v.videoHeight||720,sw=96,sh=Math.max(2,Math.round(96*H/W)),sm=document.createElement('canvas');sm.width=sw;sm.height=sh;const sx=sm.getContext('2d',{willReadFrequently:true}),cands=[];
+  for(let i=0;i<K;i++){const tt=Math.min(d-.05,(i+.5)*d/K);v.currentTime=tt;await new Promise(r=>{v.onseeked=r;setTimeout(r,3000)});
+   sx.drawImage(v,0,0,sw,sh);const g=sx.getImageData(0,0,sw,sh).data,gr=new Float32Array(sw*sh);for(let q=0;q<sw*sh;q++)gr[q]=.299*g[q*4]+.587*g[q*4+1]+.114*g[q*4+2];
+   let s=0,s2=0,c=0,lum=0;for(let y=1;y<sh-1;y++)for(let x=1;x<sw-1;x++){const q=y*sw+x,l=4*gr[q]-gr[q-1]-gr[q+1]-gr[q-sw]-gr[q+sw];s+=l;s2+=l*l;c++;lum+=gr[q]}
+   const fc=document.createElement('canvas');fc.width=W;fc.height=H;fc.getContext('2d').drawImage(v,0,0,W,H);
+   cands.push({t:tt,sharp:(s2/c-(s/c)**2)*(lum/c<18?.2:1),sig:gr,blob:await canvasBlob(fc,'image/jpeg',.93)})}
+  const diff=(a,c2)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-c2[i]);return s/a.length},sorted=[...cands].sort((a,c2)=>c2.sharp-a.sharp),out=[];
+  for(const c of sorted){if(out.length>=n)break;if(out.every(o=>diff(o.sig,c.sig)>5&&Math.abs(o.t-c.t)>d/(n*2.2)))out.push(c)}
+  for(const c of sorted){if(out.length>=n)break;if(!out.includes(c))out.push(c)}
+  return out.sort((a,c2)=>a.t-c2.t).map(c=>({blob:c.blob,url:URL.createObjectURL(c.blob),t:c.t}))}
+ finally{URL.revokeObjectURL(u)}}
 
 /* ---------- Director's Cut, Export Presets, Scene Builder (ffmpeg on this device) ---------- */
 st.dc={clips:[]};st.sb=LS.get('sb',null)||{mode:'chain',shots:[{id:uid(),prompt:'',img:null,len:5}]};
@@ -2050,6 +2128,12 @@ async function act(a,el,ev){
   case 'hsave':{const h=st.hist.find(x=>x.id===v),t=h&&cleanPrompt(h.prompt);if(!t)break;if(!st.sp.some(x=>!x.del&&x.text===t)){st.sp.unshift({id:uid(),text:t,t:Date.now()});saveSP()}toast('Prompt saved.');break}
   case 'dlmedia':dlItem(st.media);break;
   case 'snapcolors':snapColors();break;
+  case 'mgopts':mgOptions();break;
+  case 'mgtake':mgTake(v);break;
+  case 'mgpull':mgPull();break;
+  case 'mgpick':{const o=st.mg.opts[+v];if(o){o.pick=!o.pick;panel('magic')}break}
+  case 'mgclear':st.mg.keep=[];panel('magic');break;
+  case 'mguse':mgUse();break;
   case 'dcpick':st.libPick='dc';st.folder='All';panel('library');break;
   case 'dcmedia':if(st.media&&st.media.type==='video'){dcAdd(st.media);panel('dcut')}else toast('Load a video first.');break;
   case 'dcup':case 'dcdown':{const i=+v,j=k==='dcup'?i-1:i+1,c=st.dc.clips;if(j<0||j>=c.length)break;[c[i],c[j]]=[c[j],c[i]];panel('dcut');break}
