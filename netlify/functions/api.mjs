@@ -104,6 +104,12 @@ const MODELS = {
   "bytedance/seedream-v5.5/layer-decomposition": "image",
   "tencent/hunyuan3d-rapid/image-to-3d": "image",
   "meshy-v7.1/image-to-3d": "image",
+  // Grok Imagine 1.5 and 1.5 Lite
+  "xai/grok-imagine-video-v1.5-lite/text-to-video": "video",
+  "xai/grok-imagine-video-v1.5-lite/image-to-video": "video",
+  "xai/grok-imagine-video-v1.5/text-to-video": "video",
+  "xai/grok-imagine-video-v1.5/image-to-video": "video",
+  "xai/grok-imagine-video-v1.5/reference-to-video": "video",
 };
 const LONG = "atlascloud/wan-2.2-turbo/infinite-image-to-video";
 const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_images", "resolution", "duration", "ratio", "aspect_ratio", "audio", "seed", "size", "output_format", "face_image", "target_index", "outscale", "mask_image", "enable_safety_checker", "num_inference_steps", "video", "audio", "target_resolution",
@@ -112,7 +118,8 @@ const FIELDS = ["prompt", "image", "last_image", "images", "refers", "reference_
   "num_samples", "keep_speech_vocal", "camera_motion", "fps", "lyrics_optimizer",
   "point_prompts", "box_prompts", "apply_mask", "max_masks",
   "video_url", "mode", "character_orientation", "keep_original_audio", "keep_original_sound", "prompt_extend", "safety_tolerance", "negative_prompt",
-  "num_images", "enable_pbr", "should_texture", "geometry_resolution"];
+  "num_images", "enable_pbr", "should_texture", "geometry_resolution",
+  "generate_audio", "image_url", "image_urls", "voice_ids"];
 const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm",
   "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/wave": "wav", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac" };
 async function toAtlas(auth, parts, type) {
@@ -265,7 +272,8 @@ export default async (req) => {
       if (!Array.isArray(R) || !R.length || R.length > 20 || !R.every((x) => x && isUrl(x.url) && ["image", "video", "audio"].includes(x.type || "image")) || cnt("image") > 10 || cnt("video") > 5 || cnt("audio") > 5)
         return json({ error: "Reference Video takes up to 10 photos and 5 clips" }, 400);
     }
-    for (const f of ["image", "face_image", "mask_image", "last_image", "video", "audio", "video_url"]) if (typeof input[f] === "string" && !isUrl(input[f])) return json({ error: f + " must be an https link" }, 400);
+    if (input.image_urls !== undefined && (!Array.isArray(input.image_urls) || !input.image_urls.length || input.image_urls.length > 7 || !input.image_urls.every(isUrl))) return json({ error: "Grok takes 1-7 reference photos" }, 400);
+    for (const f of ["image", "face_image", "mask_image", "last_image", "video", "audio", "video_url", "image_url"]) if (typeof input[f] === "string" && !isUrl(input[f])) return json({ error: f + " must be an https link" }, 400);
     if (Array.isArray(input.prompt) && (body.model !== LONG || !input.prompt.length || input.prompt.length > 6 || !input.prompt.every((x) => typeof x === "string" && x.length <= 2000)))
       return json({ error: "Long Video takes 1–6 parts" }, 400);
     if (input.prompt !== undefined && !Array.isArray(input.prompt) && (typeof input.prompt !== "string" || input.prompt.length > 20000)) return json({ error: "prompt is too long" }, 400);
@@ -308,7 +316,8 @@ export default async (req) => {
     if (!r.ok) return json({ status: "failed", error: atlasError(j, r.status) });
     const d = j?.data || j;
     const files = Array.isArray(d?.files) ? d.files.slice(0, 20).map((f) => ({ type: f?.type || "", url: f?.url || f?.download_url || "", name: f?.file_name || f?.name || "", content_type: f?.content_type || "" })) : [];
-    return json({ status: d?.status || "processing", outputs: d?.outputs || [], files, error: d?.error || null });
+    const sd = d?.seed ?? d?.input?.seed ?? d?.params?.seed ?? d?.parameters?.seed, seed = Number.isFinite(+sd) && +sd >= 0 ? +sd : null;
+    return json({ status: d?.status || "processing", outputs: d?.outputs || [], files, error: d?.error || null, seed });
   }
 
   if (op === "vindex") return json((await vaultIndex(vault())).idx);
