@@ -21,6 +21,7 @@
 :root{--wine:#7a0f1a;--wine2:#4d070f;--gold:#b98a4a;--gold2:#e2c48c;--line:rgba(185,138,74,.75);--ink:#3b2117;--soft:#7d6656;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1d0a0b}
+#app{position:fixed;inset:0;overflow:hidden;contain:layout paint}
 body{font:16px/1.4 'Cormorant Garamond',Georgia,serif;color:var(--ink);-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit}
@@ -257,7 +258,7 @@ button{font:inherit;color:inherit}
 .songs{display:flex;flex-direction:column;gap:6px}
 .song{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid rgba(185,138,74,.5);background:rgba(255,251,245,.85)}
 .song.on{border-color:var(--wine);box-shadow:inset 0 0 0 1px var(--wine)}
-.song .nm{flex:1;font:600 17px 'Cormorant Garamond',serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song .nm{flex:1;font:600 17px 'Cormorant Garamond',serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;min-width:0}.song .nm .ren{font-style:normal;margin-left:6px;color:#b98a4a;font-size:.85em}
 .song button{border:0;background:transparent;cursor:pointer;color:var(--wine2);font:600 15px 'Cormorant Garamond',serif;padding:6px}
 .song select{max-width:120px;font:500 14px 'Cormorant Garamond',serif;border:1px solid var(--line);border-radius:8px;background:#fffaf3;padding:4px}
 /* dropdown */
@@ -962,6 +963,14 @@ const aud=$('#aud');
 function plSongs(){if(st.pl==='all')return st.songs;const p=st.playlists.find(x=>x.id===st.pl);return p?p.songs.map(id=>st.songs.find(s=>s.id===id)).filter(Boolean):[]}
 const AEXT=/\.(mp3|m4a|m4b|wav|aac|flac|ogg|oga|opus|aif|aiff|caf|weba|wma|amr)$/i;
 const audType=n=>({mp3:'audio/mpeg',m4a:'audio/mp4',m4b:'audio/mp4',wav:'audio/wav',aac:'audio/aac',flac:'audio/flac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',aif:'audio/aiff',aiff:'audio/aiff',caf:'audio/x-caf',weba:'audio/webm'})[(String(n).match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()]||'audio/mpeg';
+function songTag(buf){try{const u=new Uint8Array(buf),dec=(b,enc)=>{try{if(enc===1||enc===2){let le=enc===1&&b[0]===0xFF&&b[1]===0xFE,st=(b[0]===0xFF&&b[1]===0xFE)||(b[0]===0xFE&&b[1]===0xFF)?2:0;if(enc===1&&b[0]===0xFE)le=false;if(enc===2)le=false;let o='';for(let i=st;i+1<b.length;i+=2){const c=le?b[i]|b[i+1]<<8:b[i]<<8|b[i+1];if(!c)break;o+=String.fromCharCode(c)}return o}return new TextDecoder(enc===3?'utf-8':'latin1').decode(b).replace(/\0[\s\S]*$/,'')}catch(e){return ''}};
+ const clean=t=>String(t||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,120);let title='',artist='';
+ if(u[0]===0x49&&u[1]===0x44&&u[2]===0x33){const v=u[3],sz=(u[6]&127)<<21|(u[7]&127)<<14|(u[8]&127)<<7|(u[9]&127);let i=10;if(u[5]&0x40&&v>2){i+=v===4?((u[10]&127)<<21|(u[11]&127)<<14|(u[12]&127)<<7|(u[13]&127)):(u[10]<<24|u[11]<<16|u[12]<<8|u[13])+4}
+  const end=Math.min(u.length,10+sz);while(i+(v===2?6:10)<end){const id=String.fromCharCode(...u.slice(i,i+(v===2?3:4)));if(!/^[A-Z0-9]{3,4}$/.test(id))break;let fs,h;if(v===2){fs=u[i+3]<<16|u[i+4]<<8|u[i+5];h=6}else{fs=v===4?((u[i+4]&127)<<21|(u[i+5]&127)<<14|(u[i+6]&127)<<7|(u[i+7]&127)):(u[i+4]<<24|u[i+5]<<16|u[i+6]<<8|u[i+7]);h=10}
+   if(fs<=0||i+h+fs>end)break;const b=u.slice(i+h,i+h+fs);if(id==='TIT2'||id==='TT2')title=clean(dec(b.slice(1),b[0]));if(id==='TPE1'||id==='TP1')artist=clean(dec(b.slice(1),b[0]));i+=h+fs;if(title&&artist)break}}
+ if(!title&&u.length>128&&u[u.length-128]===0x54&&u[u.length-127]===0x41&&u[u.length-126]===0x47){title=clean(dec(u.slice(u.length-125,u.length-95),0));artist=clean(dec(u.slice(u.length-95,u.length-65),0))}
+ if(!title){const at=(t)=>{const k=[0xA9,...[...t].map(c=>c.charCodeAt(0))];for(let i=0;i<u.length-24;i++){if(u[i]===k[0]&&u[i+1]===k[1]&&u[i+2]===k[2]&&u[i+3]===k[3]&&u[i+8]===0x64&&u[i+9]===0x61&&u[i+10]===0x74&&u[i+11]===0x61){const n=(u[i+4]<<24|u[i+5]<<16|u[i+6]<<8|u[i+7])-16;if(n>0&&n<400)return clean(new TextDecoder('utf-8').decode(u.slice(i+20,i+20+n)))}}return ''};title=at('nam');if(title)artist=at('ART')}
+ return title?(artist?`${title} – ${artist}`:title):''}catch(e){return ''}}
 async function importSongs(fs){
  fs=[...fs].filter(Boolean);if(!fs.length)return;
  const isA=f=>(f.type||'').startsWith('audio')||AEXT.test(f.name||''),isV=f=>!isA(f)&&((f.type||'').startsWith('video')||VEXT.test(f.name||''));
@@ -970,14 +979,14 @@ async function importSongs(fs){
  toast(vi.length&&!au.length?'Pulling the sound out of your video…':`Importing ${au.length+vi.length} song${au.length+vi.length>1?'s':''}…`);
  const added=[];let silent=0,bad=0;
  const add=async(blob,name)=>{const s={id:uid(),name,added:Date.now(),t:Date.now(),blob,url:URL.createObjectURL(blob)};st.songs.push(s);added.push(s);await dbPut('songs',{id:s.id,name:s.name,added:s.added,t:s.t,blob})};
- for(const f of au){let b=f;try{b=new Blob([await f.arrayBuffer()],{type:f.type||audType(f.name)})}catch(e){}await add(b,f.name||('Song '+new Date().toLocaleString()))}
+ for(const f of au){let b=f,nm='';try{const ab=await f.arrayBuffer();nm=songTag(ab);b=new Blob([ab],{type:f.type||audType(f.name)})}catch(e){}const ext=((f.name||'').match(/\.[a-z0-9]+$/i)||[''])[0];await add(b,nm?nm+ext:(f.name||('Song '+new Date().toLocaleString())))}
  for(const f of vi){try{const ab=await f.arrayBuffer(),mov=/\.(mov|qt)$/i.test(f.name||'')||/quicktime/i.test(f.type||'');
    const r=await audioFromBuf(ab,mov,true);if(r.blob)await add(r.blob,(f.name||'Video').replace(/\.[a-z0-9]+$/i,'').slice(0,60)+'.'+r.ext);else if(r.none)silent++;else bad++}catch(e){bad++}}
  if(added.length){syncSoon();if(!(st.cur>=0&&st.songs[st.cur])){st.cur=st.songs.indexOf(added[0]);aud.src=added[0].url;meta()}}
  const parts=[];if(added.length)parts.push(`Imported ${added.length} song${added.length>1?'s':''}. Tap play, or find ${added.length>1?'them':'it'} in Songs ▼ and the DJ Booth.`);
  if(silent)parts.push(`${silent} video${silent>1?'s have':' has'} no sound in ${silent>1?'them':'it'}.`);if(bad)parts.push(`Couldn’t read ${bad} file${bad>1?'s':''}.`);if(skip)parts.push(`Skipped ${skip} that ${skip>1?'aren’t':'isn’t'} audio.`);
  toast(parts.join(' ')||'Nothing to import.');
- rTop();if(st.open==='dj')panel('dj');
+ rTop();if(added.length===1&&vi.length===1&&!au.length){panel('songren',added[0].id);return}if(st.open==='dj')panel('dj');
 }
 $('#afile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';importSongs(fs).catch(err=>toast('Import failed: '+(err&&err.message||err)))});
 function playId(id){const i=st.songs.findIndex(s=>s.id===id);if(i<0)return;st.cur=i;aud.src=st.songs[i].url;aud.play().catch(()=>toast('Tap play to start.'));meta();rTop();if(st.open==='dj')panel('dj')}
@@ -1038,7 +1047,7 @@ const PANELS={
   return `<h2>DJ Booth</h2><p class="sub">Import once from your Files app; it lives here. ${db?'Songs stay on this device.':'Songs last this session here.'}</p>
   <div class="prow2"><button class="btn" data-a="import">+ Import songs</button><button class="btn lt" data-a="newpl">+ New playlist</button></div>
   <div class="row scroll" style="gap:6px;margin:12px 0 8px">${[{id:'all',name:'All songs'},...st.playlists].map(p=>`<button class="pill sm${p.id===st.pl?' on':''}" data-a="plsel|${p.id}">${esc(p.name)}</button>`).join('')}</div>
-  ${list.length?`<div class="songs">${list.map(s=>`<div class="song${st.songs[st.cur]&&st.songs[st.cur].id===s.id?' on':''}"><button data-a="play|${s.id}" aria-label="Play">${I(st.songs[st.cur]&&st.songs[st.cur].id===s.id&&!aud.paused?'pause':'play')}</button><span class="nm">${esc(s.name.replace(/\.[^.]+$/,''))}</span>${st.playlists.length?`<select data-song="${s.id}" aria-label="Add to playlist"><option value="">Add to…</option>${st.playlists.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`:''}<button data-a="${st.pl==='all'?'delsong':'unpl'}|${s.id}">${st.pl==='all'?'Delete':'Remove'}</button></div>`).join('')}</div>`:'<div class="note">No songs here yet. Tap Import songs and pick them from Files.</div>'}
+  ${list.length?`<div class="songs">${list.map(s=>`<div class="song${st.songs[st.cur]&&st.songs[st.cur].id===s.id?' on':''}"><button data-a="play|${s.id}" aria-label="Play">${I(st.songs[st.cur]&&st.songs[st.cur].id===s.id&&!aud.paused?'pause':'play')}</button><span class="nm" data-a="songren|${s.id}" role="button" title="Rename">${esc(s.name.replace(/\.[^.]+$/,''))}<i class="ren" aria-hidden="true">✎</i></span>${st.playlists.length?`<select data-song="${s.id}" aria-label="Add to playlist"><option value="">Add to…</option>${st.playlists.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`:''}<button data-a="${st.pl==='all'?'delsong':'unpl'}|${s.id}">${st.pl==='all'?'Delete':'Remove'}</button></div>`).join('')}</div>`:'<div class="note">No songs here yet. Tap Import songs and pick them from Files.</div>'}
   `},
  profile:()=>`<h2>Marc</h2><p class="sub">Private. Only you get in.</p>${st.live?`<div class="prow2" style="margin-bottom:12px"><span class="note" style="flex:1;font-style:normal">Engine: <b>${st.engine?'Atlas connected':'add ATLASCLOUD_API_KEY in Netlify'}</b> · Atlas balance: <b>${st.bal!=null?money(st.bal):'—'}</b></span><button class="btn lt" data-a="panel|spend">Spending</button><button class="btn" data-a="lock">Lock now</button></div>`:'<div class="note" style="margin-bottom:12px">This is the preview. The lock and the engine run on your live site.</div>'}<div class="tiles">${[['Engine','Atlas Cloud + other services',2],['Spend Meter','Every service in one number',7],['Passkey Lock','Face ID / fingerprint only',8],['Model Scorecard','Your ratings per model',7],['Block Log','Which model refused what',7],['Defaults','Your go-to models and sizes',2]].map(([n,s,p])=>`<button class="tile" data-a="soonp|${n}|${p}">${n}<small>${s}</small><i class="ph">P${p}</i></button>`).join('')}</div>`,
  compare:()=>{const m=st.media;if(!m||!m.src)return '<h2>Compare</h2><div class="note">Make an edit first.</div>';
@@ -1124,6 +1133,7 @@ const PANELS={
  recipes:()=>{const rs=st.recipes.filter(x=>!x.del);return `<h2>Recipes</h2><p class="sub">A recipe saves the whole setup: tool, model, settings, photos and prompt. Use it to start the same kind of shot again.</p><form class="prow2" id="rcform" style="margin-bottom:10px"><input class="field" id="rcq" placeholder="Name the current setup (${esc((TOOLS[st.tool]||{}).name||'')})" autocomplete="off"><button class="btn">Save setup</button></form>
   ${rs.length?`<div class="plist">${rs.map(r=>`<div class="pli"><div class="hb"><small>${esc((TOOLS[r.tool]||{}).name||r.tool)}${(r.refs||[]).length?` \u00b7 ${r.refs.length} photo${r.refs.length>1?'s':''}`:''}</small><div class="ptx"><b>${esc(r.name)}</b>${r.prompt?' \u2014 '+esc(r.prompt.slice(0,120)):''}</div><div class="apick"><button class="pill sm" data-a="rcuse|${r.id}">Use</button><button class="pill sm" data-a="rcdel|${r.id}">Delete</button></div></div></div>`).join('')}</div>`:'<div class="note">No recipes yet. Set up a shot the way you like it, then save it here, or tap "Save as recipe" in History.</div>'}`},
  newfolder:()=>`<h2>New album</h2><p class="sub">Name it like a gallery: "Bahamas shoot", "Skunk refs".</p><form class="prow2" id="nfform"><input class="field" id="nfq" placeholder="Album name" autocomplete="off"><button class="btn">Create</button></form>`,
+ songren:id=>{const sg=st.songs.find(x=>x.id===id);if(!sg)return '<h2>Song not found</h2>';st.renId=id;return `<h2>Rename song</h2><p class="sub">Type the song name the way you want it to show in the player.</p><form class="prow2" id="srform"><input class="field" id="srq" value="${esc(sg.name.replace(/\.[^.]+$/,''))}" placeholder="Song name – Artist" autocomplete="off" enterkeyhint="done"><button class="btn">Save</button></form><div class="prow2" style="margin-top:10px"><button class="pill sm" data-a="panel|dj">Back to DJ Booth</button></div>`},
  newpl:()=>`<h2>New playlist</h2><p class="sub">Hype, workout, skunk beds…</p><form class="prow2" id="npform"><input class="field" id="npq" placeholder="Playlist name" autocomplete="off"><button class="btn">Create</button></form>`
 };
 let pendingMove=null;
@@ -1147,6 +1157,7 @@ if(name==='scroll'&&!st.notes.length){const n={id:uid(),title:'',body:'',updated
  if(name==='dcut')$$('#panels [data-dc]').forEach(inp=>inp.onchange=()=>{const [i,k]=inp.dataset.dc.split('|'),c=st.dc.clips[+i];if(!c)return;let v=Math.max(0,+inp.value||0);if(c.dur)v=Math.min(v,c.dur);if(k==='ss'&&v>=(c.to||c.dur)-.2)v=Math.max(0,(c.to||c.dur)-.5);if(k==='to'&&v<=(c.ss||0)+.2)v=Math.min(c.dur||v+.5,(c.ss||0)+.5);c[k]=+v.toFixed(2);clearTimeout(st.pT);st.pT=setTimeout(()=>{if(st.open==='dcut')panel('dcut')},0)});
  if(name==='scenes')$$('#panels [data-sb]').forEach(inp=>{const f=()=>{const [i,k]=inp.dataset.sb.split('|'),s=st.sb.shots[+i];if(!s)return;s[k]=k==='len'?+inp.value:inp.value;LS.set('sb',st.sb);if(k==='len'){clearTimeout(st.pT);st.pT=setTimeout(()=>{if(st.open==='scenes')panel('scenes')},0)}};inp.oninput=inp.dataset.sb.endsWith('prompt')?f:null;inp.onchange=f});
  if(name==='seed'&&$('#sdform'))$('#sdform').onsubmit=e=>{e.preventDefault();const s=$('#sdq').value.replace(/\D/g,'');if(!s){toast('Type a whole number.');return}const n=Math.min(2147483647,+s);(st.val[st.sec]=st.val[st.sec]||{}).seed=String(n);closePanel();render();toast(`Seed locked: ${n}. Pick Random in Seed to go back.`)};
+ if(name==='songren'&&$('#srform')){const q=$('#srq');$('#srform').onsubmit=async e=>{e.preventDefault();const v=q.value.replace(/[\u0000-\u001f]/g,'').trim().slice(0,120);if(!v){toast('Type a name first.');return}const sg=st.songs.find(x=>x.id===st.renId);if(!sg)return;const ext=(sg.name.match(/\.[a-z0-9]{2,4}$/i)||[''])[0];sg.name=v+ext;sg.t=Date.now();await dbPut('songs',{id:sg.id,name:sg.name,added:sg.added,t:sg.t,blob:sg.blob});syncSoon();if(st.songs[st.cur]===sg)meta();rTop();toast('Renamed to "'+v+'".');panel('dj')};setTimeout(()=>{q.focus();q.select()},60)}
  if(name==='packedit'){const q=$('#peq');if(q)q.oninput=()=>{st.pe.name=q.value}}
  if(name==='packs'&&$('#pkform'))$('#pkform').onsubmit=e=>{e.preventDefault();const v=$('#pkq').value.trim();if(!v){toast('Name the pack first.');return}if(!st.refs.length){toast('Add photos to Refs first.');return}
   const refs=st.refs.filter(r=>st.lib.some(x=>x.id===r.id)).map(r=>{const m=RMETA[r.id]||{};return{id:r.id,label:m.label||'',role:m.role||'',note:m.note||''}});if(!refs.length){toast('Those photos are not in your Library.');return}
@@ -1968,6 +1979,7 @@ async function pullAll(idx){
  for(const r of Object.values(items)){if(!r.del)continue;
   if(st.lib.some(x=>x.id===r.id)){st.lib=st.lib.filter(x=>x.id!==r.id);await dbDel('lib',r.id);changed=true}
   if(st.songs.some(x=>x.id===r.id)){const cur=(st.songs[st.cur]||{}).id;if(cur===r.id){aud.pause();aud.removeAttribute('src')}st.songs=st.songs.filter(x=>x.id!==r.id);st.cur=st.songs.findIndex(x=>x.id===cur);await dbDel('songs',r.id);changed=true}}
+ for(const x of st.songs){const r=items[x.id];if(r&&!r.del&&r.name&&(r.t||0)>(x.t||0)&&r.name!==x.name){x.name=r.name;x.t=r.t;if(x.blob)await dbPut('songs',{id:x.id,name:x.name,added:x.added,t:x.t,blob:x.blob});changed=true}}
  for(const x of st.lib){const r=items[x.id];if(r&&!r.del&&(r.t||0)>(x.t||0)){x.folder=r.folder;x.name=r.name;x.t=r.t;await dbPut('lib',libRec(x));changed=true}}
  const want=Object.values(items).filter(r=>!r.del&&r.id&&!(r.kind==='song'?st.songs:st.lib).some(x=>x.id===r.id)).sort((a,b)=>(b.added||0)-(a.added||0));
  let i=0;for(const r of want){i++;
@@ -2322,6 +2334,7 @@ async function act(a,el,ev){
   case 'play':{const s=st.songs[st.cur];if(s&&s.id===v){toggle()}else playId(v);setTimeout(()=>st.open==='dj'&&panel('dj'),50);break}
   case 'plsel':st.pl=v;panel('dj');rTop();break;
   case 'newpl':panel('newpl');break;
+  case 'songren':panel('songren',v);break;
   case 'delsong':{const s=st.songs.find(x=>x.id===v);if(!s)break;tomb(v);const curId=(st.songs[st.cur]||{}).id;if(curId===v){aud.pause();aud.removeAttribute('src')}st.songs=st.songs.filter(x=>x.id!==v);st.cur=curId===v?-1:st.songs.findIndex(x=>x.id===curId);st.playlists.forEach(p=>p.songs=p.songs.filter(x=>x!==v));LS.set('playlists',st.playlists);await dbDel('songs',v);URL.revokeObjectURL(s.url);panel('dj');rTop();toast('Song deleted from the app.');break}
   case 'unpl':{const p=st.playlists.find(x=>x.id===st.pl);if(p){p.songs=p.songs.filter(x=>x!==v);LS.set('playlists',st.playlists)}panel('dj');break}
   case 'folder':st.folder=v;panel('library');break;
