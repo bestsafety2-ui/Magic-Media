@@ -862,6 +862,8 @@ function openDD(k,el){
 function closeDD(){ddKey=null;$('#dd').classList.remove('on')}
 
 /* ---------- media, refs, library ---------- */
+const VEXT=/\.(mov|qt|mp4|m4v|webm|mkv|3gp|avi)$/i;
+function fixType(f){if(f&&!f.type&&VEXT.test(f.name||''))try{return new File([f],f.name,{type:/\.(mov|qt)$/i.test(f.name)?'video/quicktime':'video/mp4',lastModified:f.lastModified})}catch(e){}return f}
 function blobItem(f,folder){const id=uid();const it={id,name:f.name||('Pasted '+new Date().toLocaleTimeString()),type:(f.type||'').startsWith('video')?'video':'image',folder,added:Date.now(),blob:f};it.url=URL.createObjectURL(f);return it}
 const libRec=it=>({id:it.id,name:it.name,type:it.type,folder:it.folder,added:it.added,t:it.t||it.added,blob:it.blob||null,remote:it.remote||(it.blob?null:it.url)});
 async function saveLib(it){it.t=it.t||Date.now();st.lib.unshift(it);await dbPut('lib',libRec(it));syncSoon()}
@@ -874,7 +876,7 @@ async function addFiles(fs,how,folder){
 let pickTarget=null;
 function pick(target){pickTarget=target;$('#file').click()}
 $('#file').addEventListener('change',async e=>{
- const fs=[...e.target.files];e.target.value='';
+ const fs=[...e.target.files].map(fixType);e.target.value='';
  if(pickTarget==='pack'){pickTarget=null;const ok=fs.filter(f=>/^image\//.test(f.type));for(const f of ok){const it=blobItem(f,'Packs');await saveLib(it);st.pe.photos.push(it.id)}panel('packedit');toast(`Added ${ok.length} photo${ok.length===1?'':'s'} to the pack.`);return}
  if(pickTarget&&pickTarget.startsWith('lib:')){const F=pickTarget.slice(4);pickTarget=null;const ok=fs.filter(f=>/^(image|video)\//.test(f.type));for(const f of ok)await saveLib(blobItem(f,F));if(st.open==='library')panel('library');toast(`Saved ${ok.length} to ${F}.`);return}
  if(pickTarget&&pickTarget!=='refs'&&fs[0]){
@@ -884,12 +886,12 @@ $('#file').addEventListener('change',async e=>{
   pickTarget=null;render();return}
  pickTarget=null;addFiles(fs);
 });
-document.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();addFiles(fs,'Pasted','Screenshots')}});
+document.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])].map(fixType);if(fs.length){e.preventDefault();addFiles(fs,'Pasted','Screenshots')}});
 let dc=0;
 addEventListener('dragenter',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){dc++;document.body.classList.add('drag')}});
 addEventListener('dragleave',()=>{if(--dc<=0){dc=0;document.body.classList.remove('drag')}});
 addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('drag');const fs=[...(e.dataTransfer?.files||[])];const au=fs.filter(f=>f.type.startsWith('audio'));if(au.length)importSongs(au);addFiles(fs,'Dropped')});
+addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('drag');const fs=[...(e.dataTransfer?.files||[])].map(fixType);const au=fs.filter(f=>f.type.startsWith('audio'));if(au.length)importSongs(au);addFiles(fs,'Dropped')});
 function openRefInEdit(i){const r=st.refs[i];if(!r)return;st.sec='edit';st.tool='edit/quick-edit';st.media={url:r.url,type:r.type,name:r.name,id:r.id};st.editRef=i;closePanel();if(st.screen!=='create')go('create');else render()}
 
 /* ---------- music ---------- */
@@ -1431,12 +1433,33 @@ async function grabFrame(){if(!st.media||st.media.type!=='video'){toast('Load th
 function toWav(b){const ch=Math.min(2,b.numberOfChannels),sr=b.sampleRate,n=b.length,dv=new DataView(new ArrayBuffer(44+n*ch*2));const W=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
  W(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);W(8,'WAVE');W(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);W(36,'data');dv.setUint32(40,n*ch*2,true);
  const cs=[...Array(ch)].map((_,i)=>b.getChannelData(i));let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const v=Math.max(-1,Math.min(1,cs[c][i]));dv.setInt16(o,v<0?v*0x8000:v*0x7fff,true);o+=2}return dv.buffer}
-async function ripAudio(){const m=st.media;if(!m||m.type!=='video'){toast('Load the video first.');return}toast('Pulling the audio…');
- try{const ab=await (await fetch(m.url,{referrerPolicy:'no-referrer'})).arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();const buf=await new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej));ctx.close&&ctx.close();
-  const name=(m.name||'video').replace(/\.[a-z0-9]+$/i,'').slice(0,60)+' audio.wav',f=new File([toWav(buf)],name,{type:'audio/wav'});
+function farWorker(){self.onmessage=async e=>{const {core,wasm,buf,ext}=e.data;
+ try{const C=(await import(core)).default;const f=await C({mainScriptUrlOrBlob:core+'#'+btoa(JSON.stringify({wasmURL:wasm,workerURL:''}))});
+  let log='';try{f.setLogger(({message})=>{log+=message+'\n'})}catch(x){}
+  const run=a=>{f.setTimeout(-1);f.exec(...a);const r=f.ret;f.reset();return r};
+  const inn='in.'+ext;f.FS.writeFile(inn,new Uint8Array(buf));run(['-hide_banner','-i',inn]);
+  const na=(log.match(/Stream #0:\d+[^\n]*: Audio:/g)||[]).length;if(log&&!na){self.postMessage({ok:0,none:1});return}
+  const mix=na>1?['-filter_complex',[...Array(na)].map((_,i)=>`[0:a:${i}]`).join('')+`amix=inputs=${na}:duration=longest,volume=${na}[a]`,'-map','[a]']:['-map','0:a:0'];
+  let r=run(['-i',inn,'-vn',...mix,'-c:a','libmp3lame','-b:a','192k','o.mp3']),out,type='audio/mpeg',x='mp3';
+  if(r===0){out=f.FS.readFile('o.mp3')}else{try{f.FS.unlink('o.mp3')}catch(_){}r=run(['-i',inn,'-vn',...mix,'-c:a','pcm_s16le','o.wav']);if(r!==0){self.postMessage({ok:0,none:/does not contain any stream|matches no streams/i.test(log)?1:0,err:'read'});return}out=f.FS.readFile('o.wav');type='audio/wav';x='wav'}
+  if(!out||out.length<200){self.postMessage({ok:0,none:1});return}
+  self.postMessage({ok:1,out,type,x},[out.buffer])}catch(err){self.postMessage({ok:0,err:String(err&&err.message||err)})}}}
+async function ffAudio(ab,ext){const U=await ffUrls();const w=new Worker(URL.createObjectURL(new Blob(['('+farWorker.toString()+')()'],{type:'text/javascript'})),{type:'module'});
+ try{return await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('took too long')),15*60e3);w.onmessage=e=>{clearTimeout(to);res(e.data)};w.onerror=e=>{clearTimeout(to);rej(new Error(e.message||'the video engine crashed'))};w.postMessage({core:U.core,wasm:U.wasm,buf:ab,ext},[ab])})}finally{w.terminate()}}
+async function ripAudio(){const m=st.media;if(!m||m.type!=='video'){toast('Load the video first.');return}if(st.ripBusy)return;st.ripBusy=1;toast('Pulling the audio…');
+ const base=(m.name||'video').replace(/\.[a-z0-9]+$/i,'').slice(0,60)+' audio';
+ const keep=async(blob,ext)=>{const name=base+'.'+ext,f=new File([blob],name,{type:ext==='mp3'?'audio/mpeg':'audio/wav'});
   const s={id:uid(),name,added:Date.now(),blob:f,url:URL.createObjectURL(f)};s.t=s.added;st.songs.push(s);await dbPut('songs',{id:s.id,name:s.name,added:s.added,t:s.t,blob:f});syncSoon();
-  const a=document.createElement('a');a.href=s.url;a.download=name;document.body.appendChild(a);a.click();a.remove();if(st.open==='dj')panel('dj');toast('Audio saved to DJ Booth and downloaded.')}
- catch(e){toast("This video has no sound track the app can read.")}}
+  const a=document.createElement('a');a.href=s.url;a.download=name;document.body.appendChild(a);a.click();a.remove();if(st.open==='dj')panel('dj');toast('Audio saved to DJ Booth and downloaded.')};
+ try{let ab;try{const it=st.lib.find(q=>q.id===m.id);ab=it&&it.blob?await it.blob.arrayBuffer():await (await fetch(m.url,{referrerPolicy:'no-referrer'})).arrayBuffer()}catch(e){toast('Could not open this video. Try loading it again.');return}
+  const mov=/\.(mov|qt)$/i.test(m.name||'')||/quicktime/i.test((st.lib.find(q=>q.id===m.id)||{}).blob?.type||'');
+  if(!mov&&ab.byteLength<200e6){try{const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();const buf=await new Promise((res,rej)=>{const pr=ctx.decodeAudioData(ab.slice(0),res,rej);if(pr&&pr.catch)pr.catch(()=>{})});ctx.close&&ctx.close();if(buf&&buf.length){await keep(toWav(buf),'wav');return}}catch(e){}}
+  toast(FFU?'Reading the audio…':'Reading it with the video engine (first time loads about 30 MB)…');
+  const r=await ffAudio(ab,mov?'mov':'mp4');
+  if(r.ok){await keep(new Blob([r.out],{type:r.type}),r.x);return}
+  toast(r.none?'This video has no sound in it. If it’s a screen recording, the app you recorded may block its audio, or the mic was off.':'Couldn’t read the audio in this video. Try exporting it again as MP4.')}
+ catch(e){toast('Couldn’t read the audio in this video. Try exporting it again as MP4.')}
+ finally{st.ripBusy=0}}
 
 /* ---------- edit extras: one-click models + paint a selection ---------- */
 const FILL=['black-forest-labs/flux-fill-dev','wavespeed-ai/flux-fill-dev'];
