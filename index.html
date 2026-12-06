@@ -51,33 +51,59 @@ button{font:inherit;color:inherit}
 .bnav .ico{width:1.4em;height:1.4em;color:#9a6a35}.bnav button.on .ico{color:#f3d9a4}
 /* pills */
 #gta{position:fixed;inset:0;z-index:44;background:#0b0b0d;color:#e8e8ea;overflow:auto;overscroll-behavior:contain;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-overflow-scrolling:touch}
-#gta[hidden]{display:none}body.gtaon{overflow:hidden}
-.gtah{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(90deg,#1a0b2e,#3b0f3f 40%,#7a1f3d 72%,#d9663a);box-shadow:0 2px 14px rgba(0,0,0,.55)}
-.gtaback{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:7px 14px;font:700 14px system-ui;cursor:pointer}
-.gtalogo{flex:1;font:900 22px/1 system-ui;letter-spacing:.05em;color:#fff}.gtalogo span{background:linear-gradient(#ffb36b,#ff3d8b);-webkit-background-clip:text;background-clip:text;color:transparent}
+#gta[hidden],#gta .gtav[hidden]{display:none}body.gtaon{overflow:hidden}
+.gtah{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(90deg,#1a0b2e,#3b0f3f 40%,#7a1f3d 72%,#d9663a);box-shadow:0 2px 14px rgba(0,0,0,.55)}
+#gta.home .gtah{position:absolute;left:0;right:0;background:none;box-shadow:none}
+.gtaback{border:0;background:rgba(0,0,0,.28);color:#fff;border-radius:99px;padding:7px 14px;font:700 14px system-ui;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gtahd{flex:1;font:900 18px/1 system-ui;letter-spacing:.06em;color:#fff;text-transform:uppercase}
 #gta .pill{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);font:600 13px system-ui;box-shadow:none;text-decoration:none}
 #gta .pill.on{background:linear-gradient(#ff5a8a,#c4245a);border-color:#ff5a8a}
-.gtaspec{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 14px}.gtaspec.min{display:none}
-.gtacard{background:#16161a;border:1px solid #2a2a31;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;min-width:0}.gtacard.wide{grid-column:1/-1}
+.gtasky{position:relative;height:min(46vh,380px);min-height:270px;overflow:hidden;background:linear-gradient(#140a2e 0%,#3a0f4d 30%,#8d1f5c 55%,#ff6a4d 78%,#ffb86b 100%)}
+.gtasky::before{content:'';position:absolute;inset:0;background:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 32% 8%,#fff7,transparent),radial-gradient(1.5px 1.5px at 58% 14%,#fff9,transparent),radial-gradient(1px 1px at 78% 22%,#fff6,transparent),radial-gradient(1px 1px at 90% 9%,#fff8,transparent)}
+.gtasun{position:absolute;left:50%;bottom:26%;width:min(54vw,300px);aspect-ratio:1;transform:translate(-50%,18%);border-radius:50%;background:linear-gradient(#ffe27a,#ff9b5c 45%,#ff3f8e 80%);box-shadow:0 0 60px rgba(255,90,140,.55);-webkit-mask:linear-gradient(#000 0 52%,transparent 0),repeating-linear-gradient(#000 0 9px,transparent 9px 14px);-webkit-mask-composite:source-over;mask:linear-gradient(#000 0 52%,transparent 0),repeating-linear-gradient(#000 0 9px,transparent 9px 14px);mask-composite:add}
+.gtasea{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(#2a0d3c,#0b0b0d),repeating-linear-gradient(#0000 0 6px,#ff5a8a22 6px 7px);background-blend-mode:screen;border-top:1px solid #ff8a6a66}
+.gtapalm{position:absolute;bottom:22%;stroke:#12061c;height:62%;filter:drop-shadow(0 0 1px #12061c)}
+.gtapalm.p1{left:-2%;height:72%;transform:scaleX(-1)}.gtapalm.p2{left:12%;height:50%;transform:scaleX(-1) rotate(-4deg)}.gtapalm.p3{right:0;height:66%}
+.gtatitle{position:absolute;left:0;right:0;top:20%;text-align:center}
+.gtabig{font:900 clamp(54px,15vw,104px)/.9 system-ui,-apple-system,sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 4px 0 #2a0b30,0 0 26px rgba(255,80,150,.55);font-style:italic}
+.gtabig span{background:linear-gradient(#ffe27a,#ff7a59 50%,#ff3d8b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #2a0b30)}
+.gtasub{display:inline-block;margin-top:10px;padding:5px 10px 5px 16px;border-radius:99px;background:#1a0b2ecc;font:800 12px/1 system-ui;letter-spacing:.42em;color:#ffe3c9}
+.gtatiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:14px;max-width:1000px;margin:0 auto}
+.gtat{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:128px;padding:14px;border:1px solid #2c2c36;border-radius:16px;background:#16161c;color:#fff;text-align:left;cursor:pointer;overflow:hidden;font:inherit}
+.gtat::before{content:'';position:absolute;inset:0;background:var(--bg) center/cover;opacity:.32;transition:opacity .2s}.gtat::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 20%,#0b0b0ddd)}
+.gtat>*{position:relative;z-index:1}.gtat:hover::before,.gtat:active::before{opacity:.5}
+.gtat i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#ff5a8a,#ff9a5a);color:#fff;margin-bottom:auto}.gtat i svg{width:20px;height:20px}
+.gtatk{font:800 11px/1.1 system-ui;letter-spacing:.12em;color:#ffb36b;margin-top:10px}.gtatt{font:800 16px/1.2 system-ui;color:#fff}.gtats{font-size:12.5px;color:#b9b9c0}
+.gtat-week,.gtat-plus{grid-column:span 3}.gtat-cars,.gtat-guns,.gtat-eggs{grid-column:span 2;min-height:112px;padding:12px}.gtat-cars .gtatt,.gtat-guns .gtatt,.gtat-eggs .gtatt{font-size:14px}.gtat-cars .gtatk,.gtat-guns .gtatk,.gtat-eggs .gtatk{font-size:10px;letter-spacing:.08em}
+.gtat-map .gtats{max-width:calc(100% - 128px)}
+.gtat-map{grid-column:1/-1;min-height:170px;border-color:#ff5a8a66;box-shadow:0 0 0 1px #ff5a8a22,0 8px 30px #ff3d8b22}.gtat-map::before{opacity:.55}.gtat-map .gtatt{font-size:22px}
+.gtat-map em{position:absolute;right:14px;bottom:14px;font:800 14px system-ui;font-style:normal;color:#fff;background:linear-gradient(#ff5a8a,#c4245a);padding:8px 14px;border-radius:99px}
+.gtat-week i{background:linear-gradient(135deg,#4ad6ff,#3a6bff)}.gtat-plus i{background:linear-gradient(135deg,#ffe27a,#ff9a3a)}.gtat-cars i{background:linear-gradient(135deg,#ff5a8a,#a93cff)}.gtat-guns i{background:linear-gradient(135deg,#ff8a3a,#e2384a)}.gtat-eggs i{background:linear-gradient(135deg,#7ee08a,#2bb3a0)}
+.gtabar{display:block;width:100%;height:5px;border-radius:9px;background:#ffffff1a;margin-top:6px;overflow:hidden}.gtabar b{display:block;height:100%;background:linear-gradient(90deg,#ff9a5a,#ff3d8b)}
+.gtafoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:center;padding:4px 14px 26px;color:#7d7d86;font-size:12px;text-align:center}
+.gtanews{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 14px;max-width:1200px;margin:0 auto;align-items:start}
+.gtacard{background:#16161a;border:1px solid #2a2a31;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;min-width:0}
 .gtak{font:800 11px/1 system-ui;letter-spacing:.14em;color:#ff8a5c;margin-bottom:8px}
-.gtahero{height:96px;border-radius:10px;background:#222 center/cover;margin-bottom:8px}
-.gtacard h3{margin:0;font:800 17px/1.25 system-ui;color:#fff}.gtacard small{color:#8e8e96;font-size:12px}
-.gtabody{max-height:160px;overflow:auto;margin-top:6px;padding-right:4px;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
-.gtacard.big .gtabody{max-height:none;-webkit-mask-image:none;mask-image:none}
+.gtahero{height:150px;border-radius:10px;background:#222 center/cover;margin-bottom:8px}
+.gtacard h3{margin:0;font:800 18px/1.25 system-ui;color:#fff}.gtacard small{color:#8e8e96;font-size:12px}
+.gtabody{margin-top:6px}
 .gtabody h4{margin:14px 0 4px;font:800 12px/1.2 system-ui;color:#ffb36b;text-transform:uppercase;letter-spacing:.07em}.gtabody h4:first-child{margin-top:4px}
 .gtabody p{margin:4px 0;color:#d6d6da}.gtabody ul{margin:4px 0 6px 18px;padding:0;color:#d6d6da}.gtabody li{margin:2px 0}.gtabody b{color:#fff}
 .gtai{width:100%;max-width:520px;border-radius:8px;margin:6px 0;display:block}
 .gtalinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gtanone{color:#aaa}.gtanone a{color:#ff9a5a}
-.gtamain{display:flex;gap:12px;padding:0 14px 14px;align-items:flex-start}
-.gtamap{flex:1;min-width:0}.gtamap iframe{display:block;width:100%;height:calc(100dvh - 92px);min-height:420px;border:0;border-radius:12px;background:#111}
+.gtamain{display:flex;gap:12px;padding:10px 14px 14px;align-items:flex-start}
+.gtamap{flex:1;min-width:0}.gtamap iframe{display:block;width:100%;height:calc(100dvh - 96px);min-height:420px;border:0;border-radius:12px;background:#111}
 .gtamapbar{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#8e8e96;padding:6px 2px}.gtamapbar a{color:#ff9a5a}
-.gtasec{width:340px;flex:none;background:#131317;border:1px solid #2a2a31;border-radius:14px;padding:12px;position:sticky;top:64px;max-height:calc(100dvh - 78px);overflow:auto}
+.gtasec{background:#131317;border:1px solid #2a2a31;border-radius:14px;padding:12px}
+.gtasec.side{width:340px;flex:none;position:sticky;top:64px;max-height:calc(100dvh - 78px);overflow:auto}
+.gtasec.full{max-width:720px;margin:12px auto;border:0;background:none}
 .gtatabs{display:flex;gap:6px;flex-wrap:wrap}.gtacount{margin:12px 0 2px;font:700 11px system-ui;color:#a3a3ab;letter-spacing:.1em;text-transform:uppercase}
 .gtatip{font-size:12.5px;color:#9a9aa3;margin:4px 0 6px}.gtanote{font-size:12px;color:#7d7d86;margin:10px 0 0}
 .gtait{display:flex;gap:10px;padding:10px 0;border-top:1px solid #23232a}.gtatx{min-width:0}.gtait b{color:#fff}.gtait.done b{text-decoration:line-through;color:#7d7d86}
-.gtachk{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid #555;background:transparent;color:#102512;font:900 15px system-ui;cursor:pointer}.gtait.done .gtachk{background:#7ee08a;border-color:#7ee08a}
+.gtachk{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid #555;background:transparent;color:#102512;font:900 15px system-ui;cursor:pointer}.gtait.done .gtachk{background:#7ee08a;border-color:#7ee08a}
 .gtawhere{color:#ffcf8a;font-size:13px;margin-top:2px}.gtahow{color:#b9b9c0;font-size:13px;margin-top:2px}.gtasrc{font-size:12px;color:#7d7d86}
-@media (max-width:860px){.gtaspec{grid-template-columns:1fr;gap:8px;padding:8px 10px}.gtacard{padding:10px 12px}.gtacard:not(.big) .gtahero{display:none}.gtacard:not(.big) .gtabody{max-height:96px}.gtamain{padding:0 10px 12px}.gtamain{flex-direction:column;align-items:stretch}.gtasec{width:auto;position:static;max-height:none}.gtamap iframe{height:74dvh;min-height:360px}.gtalogo{font-size:19px}}
+@media (min-width:861px){.gtat-map{min-height:200px}.gtat-cars,.gtat-guns,.gtat-eggs{min-height:128px;padding:14px}.gtat-cars .gtatt,.gtat-guns .gtatt,.gtat-eggs .gtatt{font-size:16px}}
+@media (max-width:860px){.gtanews{grid-template-columns:1fr;padding:10px}.gtamain{padding:8px 8px 10px}.gtasec.side{display:none}.gtamap iframe{height:calc(100dvh - 96px);min-height:360px;border-radius:10px}.gtahero{height:130px}}
 .pill{display:inline-flex;align-items:center;gap:.4em;flex:none;height:2.2em;padding:0 .95em;border-radius:99px;border:1px solid var(--line);background:linear-gradient(#fffaf3,#f1e2c9);color:var(--wine2);font:600 1em 'Cormorant Garamond',serif;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(90,40,20,.15)}
 .pill:hover{background:#fff}
 .pill.on{background:linear-gradient(#9a2230,#5d0912);color:#fff;border-color:#5d0912}
@@ -388,7 +414,7 @@ body.drag #app::after{content:'Drop to add';position:fixed;inset:12px;border:3px
 <div id="compw"><div id="comp" class="card" role="dialog" aria-modal="true" aria-label="Write your prompt"><div class="ch"><b><span id="ctool">Prompt</span><small>Tap a photo to tag it · hold it to name it</small></b><button class="px" data-a="compclose" aria-label="Done">✓</button></div><div class="crefs" id="crefs"></div><div class="hlw"><div class="hlm" aria-hidden="true"></div><textarea id="cta" class="hl" aria-label="Prompt"></textarea></div><div class="cplan" id="cplan"></div><div class="cf"><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak"></button><button class="ib" data-a="plus" aria-label="Add references" title="Add references"></button><button class="pill sm" data-a="compclear">Clear</button><button class="pill" data-a="sprompt">Save prompt</button><button class="pill" data-a="panel|prompts">History</button><span class="cnt" id="ccnt"></span><button class="genb" data-a="compgen"><span class="cin">GENERATE</span><small id="cprice">—</small></button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file" accept="image/*,video/*" multiple hidden>
-<input type="file" id="afile" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg" multiple hidden>
+<input type="file" id="afile" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg,.aiff,.caf,video/*,.mov,.mp4" multiple hidden>
 <audio id="aud" preload="metadata"></audio>
 <audio id="ovoice" preload="auto"></audio>
 <script>
@@ -928,13 +954,26 @@ function openRefInEdit(i){const r=st.refs[i];if(!r)return;st.sec='edit';st.tool=
 /* ---------- music ---------- */
 const aud=$('#aud');
 function plSongs(){if(st.pl==='all')return st.songs;const p=st.playlists.find(x=>x.id===st.pl);return p?p.songs.map(id=>st.songs.find(s=>s.id===id)).filter(Boolean):[]}
+const AEXT=/\.(mp3|m4a|m4b|wav|aac|flac|ogg|oga|opus|aif|aiff|caf|weba|wma|amr)$/i;
+const audType=n=>({mp3:'audio/mpeg',m4a:'audio/mp4',m4b:'audio/mp4',wav:'audio/wav',aac:'audio/aac',flac:'audio/flac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',aif:'audio/aiff',aiff:'audio/aiff',caf:'audio/x-caf',weba:'audio/webm'})[(String(n).match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()]||'audio/mpeg';
 async function importSongs(fs){
- fs=fs.filter(f=>f.type.startsWith('audio')||/\.(mp3|m4a|wav|aac|flac|ogg)$/i.test(f.name));
- for(const f of fs){const s={id:uid(),name:f.name,added:Date.now(),t:Date.now(),blob:f,url:URL.createObjectURL(f)};st.songs.push(s);await dbPut('songs',{id:s.id,name:s.name,added:s.added,t:s.t,blob:f})}if(fs.length)syncSoon();
- if(fs.length)toast(`Imported ${fs.length} song${fs.length>1?'s':''}. ${db?'Saved on this device.':'Saved for this session.'}`);
+ fs=[...fs].filter(Boolean);if(!fs.length)return;
+ const isA=f=>(f.type||'').startsWith('audio')||AEXT.test(f.name||''),isV=f=>!isA(f)&&((f.type||'').startsWith('video')||VEXT.test(f.name||''));
+ const au=fs.filter(isA),vi=fs.filter(isV),skip=fs.length-au.length-vi.length;
+ if(!au.length&&!vi.length){toast('That file isn’t a song or a video. Pick an MP3, M4A or WAV, or a video to pull the sound from.');return}
+ toast(vi.length&&!au.length?'Pulling the sound out of your video…':`Importing ${au.length+vi.length} song${au.length+vi.length>1?'s':''}…`);
+ const added=[];let silent=0,bad=0;
+ const add=async(blob,name)=>{const s={id:uid(),name,added:Date.now(),t:Date.now(),blob,url:URL.createObjectURL(blob)};st.songs.push(s);added.push(s);await dbPut('songs',{id:s.id,name:s.name,added:s.added,t:s.t,blob})};
+ for(const f of au){let b=f;try{b=new Blob([await f.arrayBuffer()],{type:f.type||audType(f.name)})}catch(e){}await add(b,f.name||('Song '+new Date().toLocaleString()))}
+ for(const f of vi){try{const ab=await f.arrayBuffer(),mov=/\.(mov|qt)$/i.test(f.name||'')||/quicktime/i.test(f.type||'');
+   const r=await audioFromBuf(ab,mov,true);if(r.blob)await add(r.blob,(f.name||'Video').replace(/\.[a-z0-9]+$/i,'').slice(0,60)+'.'+r.ext);else if(r.none)silent++;else bad++}catch(e){bad++}}
+ if(added.length){syncSoon();if(!(st.cur>=0&&st.songs[st.cur])){st.cur=st.songs.indexOf(added[0]);aud.src=added[0].url;meta()}}
+ const parts=[];if(added.length)parts.push(`Imported ${added.length} song${added.length>1?'s':''}. Tap play, or find ${added.length>1?'them':'it'} in Songs ▼ and the DJ Booth.`);
+ if(silent)parts.push(`${silent} video${silent>1?'s have':' has'} no sound in ${silent>1?'them':'it'}.`);if(bad)parts.push(`Couldn’t read ${bad} file${bad>1?'s':''}.`);if(skip)parts.push(`Skipped ${skip} that ${skip>1?'aren’t':'isn’t'} audio.`);
+ toast(parts.join(' ')||'Nothing to import.');
  rTop();if(st.open==='dj')panel('dj');
 }
-$('#afile').addEventListener('change',e=>{importSongs([...e.target.files]);e.target.value=''});
+$('#afile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';importSongs(fs).catch(err=>toast('Import failed: '+(err&&err.message||err)))});
 function playId(id){const i=st.songs.findIndex(s=>s.id===id);if(i<0)return;st.cur=i;aud.src=st.songs[i].url;aud.play().catch(()=>toast('Tap play to start.'));meta();rTop();if(st.open==='dj')panel('dj')}
 function step(d){const list=plSongs();if(!list.length){toast('Import songs first: tap + Import.');return}let j=list.findIndex(s=>s.id===(st.songs[st.cur]||{}).id);j=(j+d+list.length)%list.length;playId(list[j].id)}
 function toggle(){if(st.cur<0){const l=plSongs();if(l.length)playId(l[0].id);else{toast('Import songs first: tap + Import.')}return}if(aud.paused)aud.play().catch(()=>{});else aud.pause()}
@@ -1477,6 +1516,12 @@ function farWorker(){self.onmessage=async e=>{const {core,wasm,buf,ext}=e.data;
   self.postMessage({ok:1,out,type,x},[out.buffer])}catch(err){self.postMessage({ok:0,err:String(err&&err.message||err)})}}}
 async function ffAudio(ab,ext){const U=await ffUrls();const w=new Worker(URL.createObjectURL(new Blob(['('+farWorker.toString()+')()'],{type:'text/javascript'})),{type:'module'});
  try{return await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('took too long')),15*60e3);w.onmessage=e=>{clearTimeout(to);res(e.data)};w.onerror=e=>{clearTimeout(to);rej(new Error(e.message||'the video engine crashed'))};w.postMessage({core:U.core,wasm:U.wasm,buf:ab,ext},[ab])})}finally{w.terminate()}}
+async function audioFromBuf(ab,mov,small){
+ if(!small&&!mov&&ab.byteLength<200e6){try{const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();const buf=await new Promise((res,rej)=>{const pr=ctx.decodeAudioData(ab.slice(0),res,rej);if(pr&&pr.catch)pr.catch(()=>{})});ctx.close&&ctx.close();if(buf&&buf.length)return{blob:new Blob([toWav(buf)],{type:'audio/wav'}),ext:'wav'}}catch(e){}}
+ let r;try{r=await ffAudio(small?ab.slice(0):ab,mov?'mov':'mp4')}catch(e){r={ok:0}}
+ if(r.ok)return{blob:new Blob([r.out],{type:r.type}),ext:r.x};
+ if(small&&!r.none&&!mov&&ab.byteLength<200e6){try{const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();const buf=await new Promise((res,rej)=>{const pr=ctx.decodeAudioData(ab,res,rej);if(pr&&pr.catch)pr.catch(()=>{})});ctx.close&&ctx.close();if(buf&&buf.length)return{blob:new Blob([toWav(buf)],{type:'audio/wav'}),ext:'wav'}}catch(e){}}
+ return r.none?{none:1}:{err:1}}
 async function ripAudio(){const m=st.media;if(!m||m.type!=='video'){toast('Load the video first.');return}if(st.ripBusy)return;st.ripBusy=1;toast('Pulling the audio…');
  const base=(m.name||'video').replace(/\.[a-z0-9]+$/i,'').slice(0,60)+' audio';
  const keep=async(blob,ext)=>{const name=base+'.'+ext,f=new File([blob],name,{type:ext==='mp3'?'audio/mpeg':'audio/wav'});
@@ -2115,11 +2160,11 @@ async function act(a,el,ev){
   case 'go':closePanel();if(gtaOn())gtaClose();go(v);break;
   case 'gta':gtaOpen();break;
   case 'gtaclose':gtaClose();break;
+  case 'gtav':gtaView(v);break;
+  case 'gtasecs':st.gta.tab=GSEC[v]?v:'cars';LS.set('gtaTab',st.gta.tab);gtaView('secrets');break;
   case 'gtarf':gtaLoad(true);break;
-  case 'gtatab':st.gta.tab=GSEC[v]?v:'cars';LS.set('gtaTab',st.gta.tab);gtaRSec();$('#gtasec').scrollTop=0;break;
+  case 'gtatab':st.gta.tab=GSEC[v]?v:'cars';LS.set('gtaTab',st.gta.tab);gtaRSec();$$('#gta .gtasec.side').forEach(e=>e.scrollTop=0);break;
   case 'gtafound':if(gtaFound[v])delete gtaFound[v];else gtaFound[v]=Date.now();LS.set('gtaFound',gtaFound);gtaRSec();break;
-  case 'gtamore':st.gta.open[v]=!st.gta.open[v];gtaRSpec();break;
-  case 'gtahide':st.gta.hide=st.gta.hide?0:1;LS.set('gtaHide',st.gta.hide);gtaRSpec();break;
   case 'sec':closePanel();setSec(v);break;
   case 'tool':closeRing();setTool(v);break;
   case 'secsheet':panel('sheet:'+v);break;
@@ -2309,7 +2354,7 @@ document.addEventListener('click',e=>{
 $('#scrim').addEventListener('click',closePanel);
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.id==='cta'){e.preventDefault();act('compgen');return}
- if(e.key==='Escape'){if($('#compw').classList.contains('on'))closeComp();else if($('#fv').classList.contains('on'))act('fvclose');else if(ringCtx)closeRing();else if(ddKey)closeDD();else if(st.open)closePanel();else if(gtaOn())gtaClose()}
+ if(e.key==='Escape'){if($('#compw').classList.contains('on'))closeComp();else if($('#fv').classList.contains('on'))act('fvclose');else if(ringCtx)closeRing();else if(ddKey)closeDD();else if(st.open)closePanel();else if(gtaOn())gtaBack()}
  if(e.key==='Enter'&&!e.shiftKey&&e.target.classList.contains('pin')){e.preventDefault();send()}
  if(e.key==='/'&&!e.target.closest('input,textarea')){e.preventDefault();panel('oracle')}
 });
@@ -2371,36 +2416,66 @@ const GSEC={
   ['e14','“Catch Me If You Can”','Vice City International Airport (VCIA)','Hidden trophy hint: make an “unscheduled departure” from the airport.',GS5]]}
 };
 for(const g of Object.values(GSEC))g.items=g.items.map(([id,n,w,h,s])=>({id,n,w,h,s}));
-st.gta={tab:LS.get('gtaTab','cars'),feed:LS.get('gtaFeed',null),busy:0,open:{},hide:LS.get('gtaHide',0)};
+st.gta={view:'home',tab:LS.get('gtaTab','cars'),feed:LS.get('gtaFeed',null),busy:0};
 let gtaFound=LS.get('gtaFound',{});
+const IGNPREV='https://media.mapgenie.io/v2/assets/prod/games/grand-theft-auto-6/maps/leonida/v1/preview.webp';
 const gtaMd=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const gtaCnt=k=>{const G=GSEC[k];return [G.items.filter(x=>gtaFound[x.id]).length,G.items.length]};
+const GIC={map:'<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',week:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 14.5 2 2 4-4"/>',plus:'<path d="M12 3.5 14.6 9l6 .6-4.6 4 1.4 5.9L12 16.5l-5.4 3 1.4-5.9-4.6-4 6-.6z"/>',
+ cars:'<path d="M4 15.5V13l2-4.5h12l2 4.5v2.5"/><path d="M3 15.5h18v2.5H3z"/><circle cx="7.5" cy="18.5" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/><path d="M6.5 12.5h11"/>',
+ guns:'<path d="M3 8.5h15l1.5 2.5H14l-1 2.5h-3l-.8 3.5H6l.8-3.5H3z"/><path d="M18 8.5V7h2"/>',eggs:'<path d="M12 3.5c3.6 0 6.5 5.4 6.5 9.4A6.5 6.5 0 0 1 5.5 12.9C5.5 8.9 8.4 3.5 12 3.5z"/><path d="m6 12 2.5-1.5L11 12l2.5-1.5L16 12l2.2-1.2"/>'};
+const gIcon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GIC[n]||''}</svg>`;
+const PALM='<g fill="none" stroke-linecap="round"><path d="M50 200 Q53 140 63 72" stroke-width="6"/><g stroke-width="5"><path d="M63 72 Q40 52 12 62"/><path d="M63 72 Q44 38 20 32"/><path d="M63 72 Q68 38 54 16"/><path d="M63 72 Q86 40 108 40"/><path d="M63 72 Q90 58 112 74"/><path d="M63 72 Q78 74 94 96"/><path d="M63 72 Q46 72 30 92"/></g></g>';
+function gtaHero(a){const h=a&&(a.blocks||[]).find(b=>b.t==='img');return h?` style="--bg:url('${esc(h.x)}')"`:''}
+function gtaShort(t){t=String(t||'');const m=t.match(/^GTA\+ Month (\d+):\s*(?:All Rewards For\s*)?(.*)$/i);return esc(m?`Month ${m[1]}${m[2]?' \u00b7 '+m[2]:''}`:t.replace(/^GTA Online Event Week:\s*/i,''))}
+function gtaVHome(){const F=st.gta.feed,w=F&&F.week,p=F&&F.plus,ld=st.gta.busy?'Loading…':'Tap to load';
+ const sec=(k,name)=>{const [a,b]=gtaCnt(k);return `<button class="gtat gtat-${k}" data-a="gtasecs|${k}"><i>${gIcon(k)}</i><span class="gtatk">${name}</span><span class="gtatt">${a} of ${b} found</span><span class="gtabar"><b style="width:${Math.round(a/b*100)}%"></b></span></button>`};
+ return `<div class="gtasky"><div class="gtasun"></div><svg class="gtapalm p1" viewBox="0 0 120 200">${PALM}</svg><svg class="gtapalm p2" viewBox="0 0 120 200">${PALM}</svg><svg class="gtapalm p3" viewBox="0 0 120 200">${PALM}</svg><div class="gtasea"></div>
+  <div class="gtatitle"><div class="gtabig">GTA <span>VI</span></div><div class="gtasub">LEONIDA HUB</div></div></div>
+ <div class="gtatiles">
+  <button class="gtat gtat-map" data-a="gtav|map" style="--bg:url('${IGNPREV}')"><i>${gIcon('map')}</i><span class="gtatk">INTERACTIVE MAP</span><span class="gtatt">Vice City & all of Leonida</span><span class="gtats">Vehicles, weapons, stunts and more. Check off what you’ve found.</span><em>Open map ›</em></button>
+  <button class="gtat gtat-week" data-a="gtav|week"${gtaHero(w)}><i>${gIcon('week')}</i><span class="gtatk">THIS WEEK IN GTA ONLINE</span><span class="gtatt">${w?gtaShort(w.title):ld}</span><span class="gtats">Bonuses, discounts, podium car</span></button>
+  <button class="gtat gtat-plus" data-a="gtav|plus"${gtaHero(p)}><i>${gIcon('plus')}</i><span class="gtatk">GTA+ THIS MONTH</span><span class="gtatt">${p?gtaShort(p.title):ld}</span><span class="gtats">Free car and member perks</span></button>
+  ${sec('cars','SECRET CARS')}${sec('guns','HIDDEN WEAPONS')}${sec('eggs','EASTER EGGS')}
+ </div>
+ <div class="gtafoot"><button class="pill sm" data-a="gtarf">↻ Refresh news</button><span>News from Rockstar’s Newswire via RockstarINTEL · Map by IGN</span></div>`}
 function gtaArt(a,k){
  const name=k==='week'?'THIS WEEK IN GTA ONLINE':'GTA+ THIS MONTH';
- if(!a)return `<div class="gtacard"><div class="gtak">${name}</div><div class="gtanone">${st.gta.busy?'Loading…':'Couldn’t load this right now.'} <a href="https://www.rockstargames.com/newswire" target="_blank" rel="noopener">Rockstar Newswire ↗</a></div></div>`;
+ if(!a)return `<div class="gtacard" id="gta-${k}"><div class="gtak">${name}</div><div class="gtanone">${st.gta.busy?'Loading…':'Couldn’t load this right now. Tap Refresh.'} <a href="https://www.rockstargames.com/newswire" target="_blank" rel="noopener">Rockstar Newswire ↗</a></div></div>`;
  const hero=(a.blocks||[]).find(b=>b.t==='img');let body='';
  for(const b of a.blocks||[]){if(b.t==='img'){if(hero&&b.x===hero.x)continue;body+=`<img class="gtai" src="${esc(b.x)}" loading="lazy" alt="">`}else if(b.t==='h')body+=`<h4>${esc(b.x)}</h4>`;else if(b.t==='p')body+=`<p>${gtaMd(b.x)}</p>`;else if(b.t==='ul')body+=`<ul>${b.x.map(l=>`<li>${gtaMd(l)}</li>`).join('')}</ul>`}
- const d=a.date?new Date(a.date):null,big=!!st.gta.open[k];
- return `<div class="gtacard${big?' big':''}"><div class="gtak">${name}</div>${hero?`<div class="gtahero" style="background-image:url('${esc(hero.x)}')"></div>`:''}<h3>${esc(a.title)}</h3><small>${d&&!isNaN(d)?'Posted '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · from Rockstar’s Newswire via RockstarINTEL':''}</small><div class="gtabody">${body||'<p>No details in this post.</p>'}</div>
-  <div class="gtalinks"><button class="pill sm" data-a="gtamore|${k}">${big?'Show less':'Show everything'}</button><a class="pill sm" href="${esc(a.newswire||'https://www.rockstargames.com/newswire')}" target="_blank" rel="noopener">Rockstar Newswire ↗</a><a class="pill sm" href="${esc(a.link)}" target="_blank" rel="noopener">Full post ↗</a>${k==='plus'?'<a class="pill sm" href="https://www.rockstargames.com/VI/gta-plus" target="_blank" rel="noopener">GTA+ in GTA VI ↗</a>':''}</div></div>`}
-function gtaRSpec(){const el=$('#gtaspec');if(!el)return;const F=st.gta.feed,hb=$('#gtahb');if(hb)hb.textContent=st.gta.hide?'Show news':'Hide news';
- el.classList.toggle('min',!!st.gta.hide);
- if(st.gta.hide){el.innerHTML='';return}
- el.innerHTML=F?gtaArt(F.week,'week')+gtaArt(F.plus,'plus'):`<div class="gtacard wide"><div class="gtanone">${st.gta.busy?'Loading this week’s GTA Online update and this month’s GTA+…':'GTA news isn’t loaded yet. Tap Refresh.'}</div></div>`}
-function gtaRSec(){const el=$('#gtasec');if(!el)return;const G=GSEC[st.gta.tab]||GSEC.cars,n=G.items.filter(x=>gtaFound[x.id]).length;
- el.innerHTML=`<div class="gtatabs">${Object.entries(GSEC).map(([k,g])=>`<button class="pill sm${st.gta.tab===k?' on':''}" data-a="gtatab|${k}">${g.label}</button>`).join('')}</div>
- <div class="gtacount">${n} of ${G.items.length} found</div><p class="gtatip">${esc(G.tip)}</p>
+ const d=a.date?new Date(a.date):null;
+ return `<div class="gtacard" id="gta-${k}"><div class="gtak">${name}</div>${hero?`<div class="gtahero" style="background-image:url('${esc(hero.x)}')"></div>`:''}<h3>${esc(a.title)}</h3><small>${d&&!isNaN(d)?'Posted '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · from Rockstar’s Newswire via RockstarINTEL':''}</small><div class="gtabody">${body||'<p>No details in this post.</p>'}</div>
+  <div class="gtalinks"><a class="pill sm" href="${esc(a.newswire||'https://www.rockstargames.com/newswire')}" target="_blank" rel="noopener">Rockstar Newswire ↗</a><a class="pill sm" href="${esc(a.link)}" target="_blank" rel="noopener">Full post ↗</a>${k==='plus'?'<a class="pill sm" href="https://www.rockstargames.com/VI/gta-plus" target="_blank" rel="noopener">GTA+ in GTA VI ↗</a>':''}</div></div>`}
+function gtaSecHTML(){const G=GSEC[st.gta.tab]||GSEC.cars,[n,t]=gtaCnt(st.gta.tab in GSEC?st.gta.tab:'cars');
+ return `<div class="gtatabs">${Object.entries(GSEC).map(([k,g])=>`<button class="pill sm${st.gta.tab===k?' on':''}" data-a="gtatab|${k}">${g.label}</button>`).join('')}</div>
+ <div class="gtacount">${n} of ${t} found</div><p class="gtatip">${esc(G.tip)}</p>
  <div class="gtalist">${G.items.map(x=>`<div class="gtait${gtaFound[x.id]?' done':''}"><button class="gtachk" data-a="gtafound|${x.id}" aria-label="${gtaFound[x.id]?'Mark not found':'Mark found'}">${gtaFound[x.id]?'✓':''}</button><div class="gtatx"><b>${esc(x.n)}</b><div class="gtawhere">${esc(x.w)}</div>${x.h?`<div class="gtahow">${esc(x.h)}</div>`:''}<a href="${esc(x.s)}" target="_blank" rel="noopener" class="gtasrc">Source ↗</a></div></div>`).join('')}</div>
  <p class="gtanote">Players found these after launch, so a few spots may be a little off. Search the map for the area name to zoom there.</p>`}
-async function gtaLoad(force){if(st.gta.busy)return;st.gta.busy=1;gtaRSpec();
+function gtaRSec(){$$('#gta .gtasecbox').forEach(e=>e.innerHTML=gtaSecHTML())}
+function gtaHead(){const v=st.gta.view,T={map:'Map',news:'News',secrets:'Secrets'};
+ return v==='home'?`<button class="gtaback" data-a="gtaclose">‹ Back</button><div class="gtahd"></div>`
+  :`<button class="gtaback" data-a="gtav|home">‹ Hub</button><div class="gtahd">${T[v]||''}</div>${v==='news'?'<button class="pill sm" data-a="gtarf">↻ Refresh</button>':v==='map'?`<a class="pill sm" href="${IGNMAP}" target="_blank" rel="noopener">Full IGN map ↗</a>`:''}`}
+function gtaRender(){const g=$('#gta');if(!g||!g.dataset.built)return;const v=st.gta.view;
+ g.classList.toggle('home',v==='home');$('#gtah').innerHTML=gtaHead();
+ for(const k of ['home','news','map','secrets'])$('#gtav-'+k).hidden=k!==v;
+ if(v==='home')$('#gtav-home').innerHTML=gtaVHome();
+ if(v==='news')$('#gtav-news').innerHTML=`<div class="gtanews">${gtaArt(st.gta.feed&&st.gta.feed.week,'week')}${gtaArt(st.gta.feed&&st.gta.feed.plus,'plus')}</div>`;
+ if(v==='map'&&!$('#gtaif'))$('#gtamapbox').innerHTML=`<iframe id="gtaif" src="${IGNMAP}" title="GTA 6 interactive map by IGN" allow="fullscreen; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="gtamapbar"><span>Map by IGN</span><a href="${IGNMAP}" target="_blank" rel="noopener">Sign in on IGN to sync check marks ↗</a></div>`;
+ if(v==='map'||v==='secrets')gtaRSec()}
+function gtaView(v){let to=null;if(v==='week'||v==='plus'){to=v;v='news'}if(!['home','news','map','secrets'].includes(v))v='home';
+ st.gta.view=v;gtaRender();const g=$('#gta');g.scrollTop=0;if(to){const e=$('#gta-'+to);if(e)g.scrollTop=Math.max(0,e.offsetTop-70)}
+ if((v==='home'||v==='news')&&(!st.gta.feed||Date.now()-(st.gta.feed.at||0)>30*60e3))gtaLoad(false)}
+async function gtaLoad(force){if(st.gta.busy)return;st.gta.busy=1;if(st.gta.view==='home'||st.gta.view==='news')gtaRender();
  try{const d=await api('gta'+(force?'&force=1':''));if(d&&(d.week||d.plus)){st.gta.feed=d;try{LS.set('gtaFeed',d)}catch(e){}if(force)toast('GTA news is up to date.')}else if(force)toast('Couldn’t reach the GTA news right now. Try again in a bit.')}
- catch(e){if(force||!st.gta.feed)toast(e.message||'Couldn’t load GTA news.')}finally{st.gta.busy=0;gtaRSpec()}}
+ catch(e){if(force||!st.gta.feed)toast(e.message||'Couldn’t load GTA news.')}finally{st.gta.busy=0;if(st.gta.view==='home'||st.gta.view==='news'){const y=$('#gta').scrollTop;gtaRender();$('#gta').scrollTop=y}}}
 function gtaOpen(){closePanel();const g=$('#gta');
- if(!g.dataset.built){g.innerHTML=`<header class="gtah"><button class="gtaback" data-a="gtaclose">‹ Back</button><div class="gtalogo">GTA <span>VI</span></div><button class="pill sm" id="gtahb" data-a="gtahide">Hide news</button><button class="pill sm" data-a="gtarf">↻ Refresh</button></header>
-  <section id="gtaspec" class="gtaspec"></section>
-  <div class="gtamain"><div class="gtamap"><iframe id="gtaif" src="${IGNMAP}" title="GTA 6 interactive map by IGN" allow="fullscreen; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="gtamapbar"><span>Map by IGN</span><a href="${IGNMAP}" target="_blank" rel="noopener">Open full IGN map to sign in ↗</a></div></div><aside id="gtasec" class="gtasec"></aside></div>`;g.dataset.built='1'}
- g.hidden=false;document.body.classList.add('gtaon');if(location.hash!=='#gta')history.replaceState(null,'','#gta');gtaRSpec();gtaRSec();rNav();
- if(!st.gta.feed||Date.now()-(st.gta.feed.at||0)>30*60e3)gtaLoad(false)}
+ if(!g.dataset.built){g.innerHTML=`<header class="gtah" id="gtah"></header><div id="gtav-home" class="gtav"></div><div id="gtav-news" class="gtav" hidden></div>
+  <div id="gtav-map" class="gtav" hidden><div class="gtamain"><div class="gtamap" id="gtamapbox"></div><aside class="gtasec gtasecbox side"></aside></div></div>
+  <div id="gtav-secrets" class="gtav" hidden><div class="gtasec gtasecbox full"></div></div>`;g.dataset.built='1'}
+ g.hidden=false;document.body.classList.add('gtaon');if(location.hash!=='#gta')history.replaceState(null,'','#gta');gtaView('home');rNav()}
 function gtaClose(){const g=$('#gta');g.hidden=true;document.body.classList.remove('gtaon');if(location.hash==='#gta')history.replaceState(null,'','#'+st.screen);rNav()}
+function gtaBack(){if(st.gta.view!=='home')gtaView('home');else gtaClose()}
 
 /* ---------- start ---------- */
 const h0=location.hash.slice(1);st.screen=h0==='create'?'create':'home';
