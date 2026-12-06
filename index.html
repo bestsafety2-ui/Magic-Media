@@ -50,6 +50,34 @@ button{font:inherit;color:inherit}
 .bnav button.on{background:linear-gradient(#9a2230,#5d0912);color:#fff}
 .bnav .ico{width:1.4em;height:1.4em;color:#9a6a35}.bnav button.on .ico{color:#f3d9a4}
 /* pills */
+#gta{position:fixed;inset:0;z-index:44;background:#0b0b0d;color:#e8e8ea;overflow:auto;overscroll-behavior:contain;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-overflow-scrolling:touch}
+#gta[hidden]{display:none}body.gtaon{overflow:hidden}
+.gtah{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(90deg,#1a0b2e,#3b0f3f 40%,#7a1f3d 72%,#d9663a);box-shadow:0 2px 14px rgba(0,0,0,.55)}
+.gtaback{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:7px 14px;font:700 14px system-ui;cursor:pointer}
+.gtalogo{flex:1;font:900 22px/1 system-ui;letter-spacing:.05em;color:#fff}.gtalogo span{background:linear-gradient(#ffb36b,#ff3d8b);-webkit-background-clip:text;background-clip:text;color:transparent}
+#gta .pill{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);font:600 13px system-ui;box-shadow:none;text-decoration:none}
+#gta .pill.on{background:linear-gradient(#ff5a8a,#c4245a);border-color:#ff5a8a}
+.gtaspec{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 14px}.gtaspec.min{display:none}
+.gtacard{background:#16161a;border:1px solid #2a2a31;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;min-width:0}.gtacard.wide{grid-column:1/-1}
+.gtak{font:800 11px/1 system-ui;letter-spacing:.14em;color:#ff8a5c;margin-bottom:8px}
+.gtahero{height:96px;border-radius:10px;background:#222 center/cover;margin-bottom:8px}
+.gtacard h3{margin:0;font:800 17px/1.25 system-ui;color:#fff}.gtacard small{color:#8e8e96;font-size:12px}
+.gtabody{max-height:160px;overflow:auto;margin-top:6px;padding-right:4px;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.gtacard.big .gtabody{max-height:none;-webkit-mask-image:none;mask-image:none}
+.gtabody h4{margin:14px 0 4px;font:800 12px/1.2 system-ui;color:#ffb36b;text-transform:uppercase;letter-spacing:.07em}.gtabody h4:first-child{margin-top:4px}
+.gtabody p{margin:4px 0;color:#d6d6da}.gtabody ul{margin:4px 0 6px 18px;padding:0;color:#d6d6da}.gtabody li{margin:2px 0}.gtabody b{color:#fff}
+.gtai{width:100%;max-width:520px;border-radius:8px;margin:6px 0;display:block}
+.gtalinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gtanone{color:#aaa}.gtanone a{color:#ff9a5a}
+.gtamain{display:flex;gap:12px;padding:0 14px 14px;align-items:flex-start}
+.gtamap{flex:1;min-width:0}.gtamap iframe{display:block;width:100%;height:calc(100dvh - 92px);min-height:420px;border:0;border-radius:12px;background:#111}
+.gtamapbar{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#8e8e96;padding:6px 2px}.gtamapbar a{color:#ff9a5a}
+.gtasec{width:340px;flex:none;background:#131317;border:1px solid #2a2a31;border-radius:14px;padding:12px;position:sticky;top:64px;max-height:calc(100dvh - 78px);overflow:auto}
+.gtatabs{display:flex;gap:6px;flex-wrap:wrap}.gtacount{margin:12px 0 2px;font:700 11px system-ui;color:#a3a3ab;letter-spacing:.1em;text-transform:uppercase}
+.gtatip{font-size:12.5px;color:#9a9aa3;margin:4px 0 6px}.gtanote{font-size:12px;color:#7d7d86;margin:10px 0 0}
+.gtait{display:flex;gap:10px;padding:10px 0;border-top:1px solid #23232a}.gtatx{min-width:0}.gtait b{color:#fff}.gtait.done b{text-decoration:line-through;color:#7d7d86}
+.gtachk{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid #555;background:transparent;color:#102512;font:900 15px system-ui;cursor:pointer}.gtait.done .gtachk{background:#7ee08a;border-color:#7ee08a}
+.gtawhere{color:#ffcf8a;font-size:13px;margin-top:2px}.gtahow{color:#b9b9c0;font-size:13px;margin-top:2px}.gtasrc{font-size:12px;color:#7d7d86}
+@media (max-width:860px){.gtaspec{grid-template-columns:1fr;gap:8px;padding:8px 10px}.gtacard{padding:10px 12px}.gtacard:not(.big) .gtahero{display:none}.gtacard:not(.big) .gtabody{max-height:96px}.gtamain{padding:0 10px 12px}.gtamain{flex-direction:column;align-items:stretch}.gtasec{width:auto;position:static;max-height:none}.gtamap iframe{height:74dvh;min-height:360px}.gtalogo{font-size:19px}}
 .pill{display:inline-flex;align-items:center;gap:.4em;flex:none;height:2.2em;padding:0 .95em;border-radius:99px;border:1px solid var(--line);background:linear-gradient(#fffaf3,#f1e2c9);color:var(--wine2);font:600 1em 'Cormorant Garamond',serif;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(90,40,20,.15)}
 .pill:hover{background:#fff}
 .pill.on{background:linear-gradient(#9a2230,#5d0912);color:#fff;border-color:#5d0912}
@@ -352,6 +380,7 @@ body.drag #app::after{content:'Drop to add';position:fixed;inset:12px;border:3px
 <div id="app"></div>
 <div id="scrim"></div>
 <div id="panels"></div>
+<div id="gta" hidden></div>
 <div id="dd" role="listbox"></div>
 <div id="ring"></div>
 <div id="fv"><div class="stagef"></div><div class="bar2"><button data-a="fz|-">−</button><span class="zl">100%</span><button data-a="fz|+">+</button><button data-a="fz|fit">Fit</button><button data-a="fz|1">1:1</button><button data-a="fvdl">Download</button><button data-a="fvalbum">Save to album</button><button id="fvsnap" data-a="snap" hidden>Snapshot</button><button id="fvuse" data-a="snapuse|ref" hidden>Add frame to Refs</button><button data-a="fvclose">Close</button></div></div>
@@ -373,6 +402,7 @@ const ORA=c=>`<span class="ora ${c||''}"><video class="oav" src="${ORAF}" poster
 
 /* ---------- icons ---------- */
 const P={star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',camera:'<path d="M4 8.5h3.2L9 6h6l1.8 2.5H20V18H4z"/><circle cx="12" cy="12.8" r="3.2"/>',
+ gta:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7 10.5v3.5M5.25 12.25h3.5"/><circle cx="15.6" cy="11.3" r=".9" fill="currentColor"/><circle cx="17.9" cy="13.6" r=".9" fill="currentColor"/>',
  home:'<path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
  video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/><path d="M3 8.5h2M3 15.5h2M19 8.5h2M19 15.5h2"/>',
  image:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5.5-5.5 4 4 2.5-2.5L20.5 18"/>',
@@ -586,7 +616,8 @@ const L={
  mhome:{ar:1008/1792,mob:1,hamb:[3.5,7,15.5,13.75],scr:[84.5,7,96.5,13.75],top:[11.6,32.2,88.4,54],secs:[10.6,55,89.4,91.6],bnav:[16,92.2,84,99.7]},
  mcreate:{ar:642/1530,mob:1,hamb:[3.1,6.3,16.4,11.1],scr:[83.6,6.3,96.9,11.1],screen:[3.4,24.2,96.6,55.6],deck:[1.4,57,98.6,92],bnav:[4,92.4,96,99.8]}
 };
-const NAV=[['home','Home','home'],['video','Video','video'],['image','Image','image'],['edit','Edit','edit'],['audio','Audio','audio'],['design','Design','design'],['library','Library','library'],['oracle','Oracle','oracle']];
+const NAV=[['home','Home','home'],['video','Video','video'],['image','Image','image'],['edit','Edit','edit'],['audio','Audio','audio'],['design','Design','design'],['library','Library','library'],['oracle','Oracle','oracle'],['gta','GTA','gta']];
+const gtaOn=()=>{const g=document.getElementById('gta');return !!(g&&!g.hidden)};
 
 /* ---------- build frames ---------- */
 const app=$('#app');
@@ -629,11 +660,11 @@ addEventListener('resize',layout);
 
 /* ---------- renderers ---------- */
 function rNav(){
- const active=st.screen==='home'?'home':st.sec;
- const h=NAV.map(([id,n,ic])=>`<button class="${id===active?'on':''}" data-a="${id==='home'?'go|home':id==='oracle'?'panel|oracle':id==='library'?'panel|library':'sec|'+id}">${id==='oracle'?ORA():I(ic)}${n}</button>`).join('');
+ const active=gtaOn()?'gta':st.screen==='home'?'home':st.sec;
+ const h=NAV.map(([id,n,ic])=>`<button class="${id===active?'on':''}" data-a="${id==='home'?'go|home':id==='oracle'?'panel|oracle':id==='library'?'panel|library':id==='gta'?'gta':'sec|'+id}">${id==='oracle'?ORA():I(ic)}${n}</button>`).join('');
  $$('.u-nav').forEach(e=>e.innerHTML=h);
- const bact=st.open==='library'?'library':st.screen==='home'?'home':'';
- const b=[['home','Home','go|home'],['library','Library','panel|library'],['oracle','Oracle','panel|oracle'],['music','Music','panel|dj']].map(([ic,n,a])=>`<button class="${ic===bact?'on':''}" data-a="${a}">${ic==='oracle'?ORA():I(ic)}${n}</button>`).join('');
+ const bact=gtaOn()?'gta':st.open==='library'?'library':st.screen==='home'?'home':'';
+ const b=[['home','Home','go|home'],['library','Library','panel|library'],['oracle','Oracle','panel|oracle'],['music','Music','panel|dj'],['gta','GTA','gta']].map(([ic,n,a])=>`<button class="${ic===bact?'on':''}" data-a="${a}">${ic==='oracle'?ORA():I(ic)}${n}</button>`).join('');
  $$('.u-bnav').forEach(e=>e.innerHTML=b);
 }
 function songName(){const s=st.songs[st.cur];return s?esc(s.name.replace(/\.[^.]+$/,'')):'No song playing'}
@@ -917,7 +948,7 @@ aud.addEventListener('ended',()=>step(1));
 const isLive=t=>t.phase<=1||(WIRED.has(t.id)&&st.live);
 const tile=(t,extra='')=>`<button class="tile" data-a="tool|${t.id}" data-ctx="tool|${t.id}">${esc(t.name)}${t.needs?`<small>Needs ${t.needs==='image'?'an image':'a video'}</small>`:''}<i class="ph${isLive(t)?' live':''}">${isLive(t)?'LIVE':'P'+(WIRED.has(t.id)?2:t.phase)}</i>${extra}</button>`;
 const PANELS={
- menu:()=>`<h2>Magic Media</h2><p class="sub">Everything, one tap away.</p><div class="tiles">${NAV.map(([id,n])=>`<button class="tile" data-a="${id==='home'?'go|home':id==='oracle'?'panel|oracle':id==='library'?'panel|library':'sec|'+id}">${n}</button>`).join('')}<button class="tile" data-a="panel|dj">DJ Booth</button><button class="tile" data-a="panel|scroll">The Scroll</button><button class="tile" data-a="panel|gsearch">Google Search Image</button><button class="tile" data-a="panel|bell">Notifications</button><button class="tile" data-a="panel|profile">Profile</button></div>`,
+ menu:()=>`<h2>Magic Media</h2><p class="sub">Everything, one tap away.</p><div class="tiles">${NAV.map(([id,n])=>`<button class="tile" data-a="${id==='home'?'go|home':id==='oracle'?'panel|oracle':id==='library'?'panel|library':id==='gta'?'gta':'sec|'+id}">${n}</button>`).join('')}<button class="tile" data-a="panel|dj">DJ Booth</button><button class="tile" data-a="panel|scroll">The Scroll</button><button class="tile" data-a="panel|gsearch">Google Search Image</button><button class="tile" data-a="panel|bell">Notifications</button><button class="tile" data-a="panel|profile">Profile</button></div>`,
  sheet:(sec)=>{const soon=secSoon(sec);return `<h2>${esc(SEC[sec].name)}</h2><p class="sub">Every ${esc(SEC[sec].name.toLowerCase())} tool that works right now.</p>${SEC[sec].groups.map(([g])=>{const ts=secTools(sec).filter(t=>t.group===g);return ts.length?`<h3>${esc(g.toUpperCase())}</h3><div class="tiles">${ts.map(t=>tile(t)).join('')}</div>`:''}).join('')}${soon.length?`<p class="note" style="margin-top:14px">Being built next: ${soon.map(t=>esc(t.name)).join(', ')}. Each one shows up here when it works.</p>`:''}`},
  oracle:()=>`<div class="ohead"><video class="oav" src="${ORAB}" poster="${ORABP}" muted playsinline preload="auto" disablepictureinpicture></video><div><h2>The Oracle</h2><p class="sub">Find any tool, or learn how to do something. Talking to her and having her set up jobs comes in Phase 7.</p></div></div>
   <div class="tabs"><button class="pill sm${st.oTab!=='teach'?' on':''}" data-a="otab|find">Find a tool</button><button class="pill sm${st.oTab==='teach'?' on':''}" data-a="otab|teach">Teach me</button></div>
@@ -2081,7 +2112,14 @@ async function act(a,el,ev){
  if(k!=='dd')closeDD();
  if(ringCtx&&k!=='r')closeRing();
  switch(k){
-  case 'go':closePanel();go(v);break;
+  case 'go':closePanel();if(gtaOn())gtaClose();go(v);break;
+  case 'gta':gtaOpen();break;
+  case 'gtaclose':gtaClose();break;
+  case 'gtarf':gtaLoad(true);break;
+  case 'gtatab':st.gta.tab=GSEC[v]?v:'cars';LS.set('gtaTab',st.gta.tab);gtaRSec();$('#gtasec').scrollTop=0;break;
+  case 'gtafound':if(gtaFound[v])delete gtaFound[v];else gtaFound[v]=Date.now();LS.set('gtaFound',gtaFound);gtaRSec();break;
+  case 'gtamore':st.gta.open[v]=!st.gta.open[v];gtaRSpec();break;
+  case 'gtahide':st.gta.hide=st.gta.hide?0:1;LS.set('gtaHide',st.gta.hide);gtaRSpec();break;
   case 'sec':closePanel();setSec(v);break;
   case 'tool':closeRing();setTool(v);break;
   case 'secsheet':panel('sheet:'+v);break;
@@ -2271,7 +2309,7 @@ document.addEventListener('click',e=>{
 $('#scrim').addEventListener('click',closePanel);
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.id==='cta'){e.preventDefault();act('compgen');return}
- if(e.key==='Escape'){if($('#compw').classList.contains('on'))closeComp();else if($('#fv').classList.contains('on'))act('fvclose');else if(ringCtx)closeRing();else if(ddKey)closeDD();else if(st.open)closePanel()}
+ if(e.key==='Escape'){if($('#compw').classList.contains('on'))closeComp();else if($('#fv').classList.contains('on'))act('fvclose');else if(ringCtx)closeRing();else if(ddKey)closeDD();else if(st.open)closePanel();else if(gtaOn())gtaClose()}
  if(e.key==='Enter'&&!e.shiftKey&&e.target.classList.contains('pin')){e.preventDefault();send()}
  if(e.key==='/'&&!e.target.closest('input,textarea')){e.preventDefault();panel('oracle')}
 });
@@ -2279,11 +2317,94 @@ document.addEventListener('input',e=>{
  if(e.target.classList.contains('pin')||e.target.id==='cta'){st.prompt=e.target.value;syncPrompt(e.target)}
  if(e.target.dataset.k==='midT')st.frames.midT=e.target.value;
 });
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='home'||h==='create')go(h)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='gta'){if(!gtaOn())gtaOpen();return}if(gtaOn())gtaClose();if(h==='home'||h==='create')go(h)});
+
+/* ---------- GTA page ---------- */
+const IGNMAP='https://www.ign.com/maps/gta-6/leonida';
+const GS1='https://allthings.how/?p=370783',GS2='https://www.gtaboom.com/gta-6-where-to-find-four-hidden-weapons-in-pelican-valley-and-the-griffin-bunker-in-chapter-1-13f1',GS3='https://beebom.com/gta-6-legendary-weapons/amp/',GS4='https://theloadout.com/gta-6-easter-eggs-23-secrets-players-have-found-in-leonida',GS5='https://gamesfuze.com/gta-6-wiki/easter-eggs/';
+const GSEC={
+ cars:{label:'Secret cars',tip:'One-off cars parked in set spots. Your finds show in the pause map under Progress → Vehicles → Standout. Some high-end ones are keyless and need the Key Cloner from Randy’s job.',items:[
+  ['c1','Brian’s ’97 Maibatsu Penumbra FF','Villa garage, Vespucci Island (Rialto Islands)','Kill the alarm panel inside, go in the side door, then hotwire it.',GS1],
+  ['c2','DriveShaft Gauntlet (Dom’s rusty one)','Wooden shed behind Sid Thompson’s house by the highway, Grayson','The shed is open. Just walk in.',GS1],
+  ['c3','Vanessa’s pink Growler','Garage next to Auntie’s Place, La Perle','Keypad code 92665. You read it off Vanessa’s laptop in Chapter 3.',GS1],
+  ['c4','Love Fist Youga','Hangar at Vice City International Airport (VCIA)','',GS1],
+  ['c5','Ghosts Exposed Parkland','The Halloween-decorated house in Capri','',GS1],
+  ['c6','Firebug Dominator','La Cascara Motel (abandoned), near Port Gellhorn','Kolt & Associates hang out here. Come ready to fight.',GS1],
+  ['c7','Andrew Node’s Thrax','Mansion garage off Sabal Circle, south Starfish Island','',GS1],
+  ['c8','Drifter Elegy','Yellow-shutter garage behind the drag strip, Gellhorn International Raceway','',GS1],
+  ['c9','Royal Ruby Emerus','Vespucci Mansion garage, Rialto Islands','Guarded. Expect a shootout.',GS1],
+  ['c10','Purple Drank Emerus','Chatfield Storage & Logistics, Waxman Island','Guarded. Expect a shootout.',GS1],
+  ['c11','Black Moth Kamacho','Garage under the Watson Bay safehouse','',GS1],
+  ['c12','Brimstone Golfer','A garage in Leaf Links','Check the garages one by one.',GS1],
+  ['c13','Martha’s Vamos','Abandoned shed in Bonanza','',GS1],
+  ['c14','1010 Cheetah','Reward, not a spot','Solve the Snapmatic art puzzles to earn it.',GS1],
+  ['c15','Axanthic Transgressor','Wyman’s scrapyard','Ultimate Edition only.',GS1]]},
+ guns:{label:'Hidden weapons',tip:'Unique guns you keep for good once picked up. Legendary ones show as yellow icons on the in-game map.',items:[
+  ['w1','Swamp Bait Akulus (revolver)','Pelican Valley swamp cabin, Mariana County','On the cabin floor.',GS2],
+  ['w2','Cruel Huntsman’s SM-69 (sniper)','Same Pelican Valley swamp cabin','By the animal carcasses on the side deck, with ammo.',GS2],
+  ['w3','Conspiracist Type 9 (machine pistol)','Griffin Shooting Range bunker, Balsero','In the open case on the workbench. The hatch may only open later in the story.',GS2],
+  ['w4','Hauners H-AT (rocket launcher)','Same Griffin bunker, Balsero','Down the floor hatch in the blue trailer’s kitchen, next to the safes.',GS2],
+  ['w5','Drug Mule KZ-59','Seabed off north Riquezas Keys, Mariana County','Next to a sunken speedboat. Bring a boat.',GS3],
+  ['w6','Smuggler Gorse 425','Small island in Permit Keys, east of Mile Zero Air Station','Beside an abandoned smuggling boat.',GS3],
+  ['w7','Gun Nut SMS-01','Gun Nut house on the Leonida Keys beach','Across from a poolside bar.',GS3],
+  ['w8','Cold War 556','Underground bunker in Big Pine, North Mariana County','Finish the secret bunker questline first. Bunker code reported as 085355.',GS3],
+  ['w9','Double Cross Vatra (heavy SMG)','Seabed west of Bobcat Key, Gulf of Leonida','Under a boat wreck.',GS3],
+  ['w10','Lyle’s H&L .38','Old roadside barn in Bonanza, Lummox County','In the trunk of the car inside.',GS3],
+  ['w11','Shark Knife','Underwater ravine, far north Lummox County','At the bottom, next to a shark cage.',GS3],
+  ['w12','Chromium W-10','La Perle Trap House hideout, north Vice City','',GS3],
+  ['w13','Scrapper VF5C','La Cascara Motel hideout, Port Gellhorn','Upper floor. Same motel as the Firebug Dominator.',GS3],
+  ['w14','Tallaloko Knife','Evergreen cabin, east side of Lake Tallaloko','Second floor.',GS3]]},
+ eggs:{label:'Easter eggs',tip:'Hidden scenes and nods to other games and movies. Spoilers ahead.',items:[
+  ['e1','A literal Easter egg','Top of the tallest TV tower, Vice Dale County','About a 7-minute climb. Grab the egg from the nest and throw it off the ledge for a cutscene.',GS5],
+  ['e2','Pennywise elevator','Haymarket Building, West Ocean Beach','Ride it between 10pm and 2am. Balloons, then a surprise. You get a Carnival Ticket.',GS4],
+  ['e3','Ninja Turtles','By Lake Tallaloko, Lummox County','Go at dusk. Four turtles, Splinter and pizza.',GS4],
+  ['e4','Mario block','Reported in Lennox County','Hit the see-through box from underneath to unlock hats for Jason and Lucia.',GS4],
+  ['e5','Dexter’s apartment','Washington Island, Vice City','Near the Vice Beach Top Fun Drones shop. Modeled on Dexter Morgan’s place.',GS5],
+  ['e6','Jet ski dog','Out at sea','Drift long enough and a dog on a jet ski tows you back to land.',GS4],
+  ['e7','Capri jailbreak','Capri','Let the Capri police arrest you. You wake up with prisoners and break out.',GS4],
+  ['e8','Arthur Morgan nods','Adventure golf course + a run-down yard sale','His toy rides a chihuahua at the golf course. His hat is for sale at the yard sale.',GS4],
+  ['e9','Red Dead book','Brian’s Marina','A book packed with Red Dead Redemption references.',GS4],
+  ['e10','Lighthouse ghosts','A lighthouse on the coast','Two mad keepers show up as ghosts.',GS4],
+  ['e11','Leviathan skeleton','Deep underwater cave system off Leonida','A giant skeleton on the seabed.',GS4],
+  ['e12','Robot warehouse','An abandoned warehouse','The robots come alive and block the exit until you beat them.',GS4],
+  ['e13','Liberty City book','A readable book (Magazines, Books & Comics)','The writer drops a 2008 reference, the year GTA IV is set.',GS5],
+  ['e14','“Catch Me If You Can”','Vice City International Airport (VCIA)','Hidden trophy hint: make an “unscheduled departure” from the airport.',GS5]]}
+};
+for(const g of Object.values(GSEC))g.items=g.items.map(([id,n,w,h,s])=>({id,n,w,h,s}));
+st.gta={tab:LS.get('gtaTab','cars'),feed:LS.get('gtaFeed',null),busy:0,open:{},hide:LS.get('gtaHide',0)};
+let gtaFound=LS.get('gtaFound',{});
+const gtaMd=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+function gtaArt(a,k){
+ const name=k==='week'?'THIS WEEK IN GTA ONLINE':'GTA+ THIS MONTH';
+ if(!a)return `<div class="gtacard"><div class="gtak">${name}</div><div class="gtanone">${st.gta.busy?'Loading…':'Couldn’t load this right now.'} <a href="https://www.rockstargames.com/newswire" target="_blank" rel="noopener">Rockstar Newswire ↗</a></div></div>`;
+ const hero=(a.blocks||[]).find(b=>b.t==='img');let body='';
+ for(const b of a.blocks||[]){if(b.t==='img'){if(hero&&b.x===hero.x)continue;body+=`<img class="gtai" src="${esc(b.x)}" loading="lazy" alt="">`}else if(b.t==='h')body+=`<h4>${esc(b.x)}</h4>`;else if(b.t==='p')body+=`<p>${gtaMd(b.x)}</p>`;else if(b.t==='ul')body+=`<ul>${b.x.map(l=>`<li>${gtaMd(l)}</li>`).join('')}</ul>`}
+ const d=a.date?new Date(a.date):null,big=!!st.gta.open[k];
+ return `<div class="gtacard${big?' big':''}"><div class="gtak">${name}</div>${hero?`<div class="gtahero" style="background-image:url('${esc(hero.x)}')"></div>`:''}<h3>${esc(a.title)}</h3><small>${d&&!isNaN(d)?'Posted '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · from Rockstar’s Newswire via RockstarINTEL':''}</small><div class="gtabody">${body||'<p>No details in this post.</p>'}</div>
+  <div class="gtalinks"><button class="pill sm" data-a="gtamore|${k}">${big?'Show less':'Show everything'}</button><a class="pill sm" href="${esc(a.newswire||'https://www.rockstargames.com/newswire')}" target="_blank" rel="noopener">Rockstar Newswire ↗</a><a class="pill sm" href="${esc(a.link)}" target="_blank" rel="noopener">Full post ↗</a>${k==='plus'?'<a class="pill sm" href="https://www.rockstargames.com/VI/gta-plus" target="_blank" rel="noopener">GTA+ in GTA VI ↗</a>':''}</div></div>`}
+function gtaRSpec(){const el=$('#gtaspec');if(!el)return;const F=st.gta.feed,hb=$('#gtahb');if(hb)hb.textContent=st.gta.hide?'Show news':'Hide news';
+ el.classList.toggle('min',!!st.gta.hide);
+ if(st.gta.hide){el.innerHTML='';return}
+ el.innerHTML=F?gtaArt(F.week,'week')+gtaArt(F.plus,'plus'):`<div class="gtacard wide"><div class="gtanone">${st.gta.busy?'Loading this week’s GTA Online update and this month’s GTA+…':'GTA news isn’t loaded yet. Tap Refresh.'}</div></div>`}
+function gtaRSec(){const el=$('#gtasec');if(!el)return;const G=GSEC[st.gta.tab]||GSEC.cars,n=G.items.filter(x=>gtaFound[x.id]).length;
+ el.innerHTML=`<div class="gtatabs">${Object.entries(GSEC).map(([k,g])=>`<button class="pill sm${st.gta.tab===k?' on':''}" data-a="gtatab|${k}">${g.label}</button>`).join('')}</div>
+ <div class="gtacount">${n} of ${G.items.length} found</div><p class="gtatip">${esc(G.tip)}</p>
+ <div class="gtalist">${G.items.map(x=>`<div class="gtait${gtaFound[x.id]?' done':''}"><button class="gtachk" data-a="gtafound|${x.id}" aria-label="${gtaFound[x.id]?'Mark not found':'Mark found'}">${gtaFound[x.id]?'✓':''}</button><div class="gtatx"><b>${esc(x.n)}</b><div class="gtawhere">${esc(x.w)}</div>${x.h?`<div class="gtahow">${esc(x.h)}</div>`:''}<a href="${esc(x.s)}" target="_blank" rel="noopener" class="gtasrc">Source ↗</a></div></div>`).join('')}</div>
+ <p class="gtanote">Players found these after launch, so a few spots may be a little off. Search the map for the area name to zoom there.</p>`}
+async function gtaLoad(force){if(st.gta.busy)return;st.gta.busy=1;gtaRSpec();
+ try{const d=await api('gta'+(force?'&force=1':''));if(d&&(d.week||d.plus)){st.gta.feed=d;try{LS.set('gtaFeed',d)}catch(e){}if(force)toast('GTA news is up to date.')}else if(force)toast('Couldn’t reach the GTA news right now. Try again in a bit.')}
+ catch(e){if(force||!st.gta.feed)toast(e.message||'Couldn’t load GTA news.')}finally{st.gta.busy=0;gtaRSpec()}}
+function gtaOpen(){closePanel();const g=$('#gta');
+ if(!g.dataset.built){g.innerHTML=`<header class="gtah"><button class="gtaback" data-a="gtaclose">‹ Back</button><div class="gtalogo">GTA <span>VI</span></div><button class="pill sm" id="gtahb" data-a="gtahide">Hide news</button><button class="pill sm" data-a="gtarf">↻ Refresh</button></header>
+  <section id="gtaspec" class="gtaspec"></section>
+  <div class="gtamain"><div class="gtamap"><iframe id="gtaif" src="${IGNMAP}" title="GTA 6 interactive map by IGN" allow="fullscreen; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="gtamapbar"><span>Map by IGN</span><a href="${IGNMAP}" target="_blank" rel="noopener">Open full IGN map to sign in ↗</a></div></div><aside id="gtasec" class="gtasec"></aside></div>`;g.dataset.built='1'}
+ g.hidden=false;document.body.classList.add('gtaon');if(location.hash!=='#gta')history.replaceState(null,'','#gta');gtaRSpec();gtaRSec();rNav();
+ if(!st.gta.feed||Date.now()-(st.gta.feed.at||0)>30*60e3)gtaLoad(false)}
+function gtaClose(){const g=$('#gta');g.hidden=true;document.body.classList.remove('gtaon');if(location.hash==='#gta')history.replaceState(null,'','#'+st.screen);rNav()}
 
 /* ---------- start ---------- */
 const h0=location.hash.slice(1);st.screen=h0==='create'?'create':'home';
-layout();render();boot();
+layout();render();boot();if(h0==='gta')setTimeout(gtaOpen,0);
 (async()=>{await idb();if(!db)return;
  const libs=await dbAll('lib')||[];st.lib=libs.sort((a,b)=>b.added-a.added).map(x=>({...x,url:x.blob?URL.createObjectURL(x.blob):x.remote}));
  const songs=await dbAll('songs')||[];st.songs=songs.sort((a,b)=>a.added-b.added).map(x=>({...x,url:URL.createObjectURL(x.blob)}));
