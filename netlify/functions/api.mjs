@@ -4,6 +4,7 @@
 //   POST ?op=bigup             join a big file's vault pieces and send it to Atlas (up to 100 MB)
 //   POST ?op=generate          start a generation (whitelisted image, video and audio models only)
 //   GET  ?op=status&id=...     poll a generation
+//   POST ?op=oracle            the Oracle reads your message (and photos) and picks the tool
 //   GET  ?op=balance           live Atlas balance
 //   GET  ?op=billing&days=7    balance + real Atlas costs per model per day
 //   vindex / vmeta / vput / vget  your private file vault, so phone and computers share the Library
@@ -72,6 +73,7 @@ const MODELS = {
   "atlascloud/image-upscaler": "image",
   "atlascloud/image-background-remover": "image",
   "black-forest-labs/flux-fill-dev": "image",
+  "xai/grok-imagine-image/edit": "image",
   "wavespeed-ai/flux-fill-dev": "image",
   // audio (generateAudio)
   "suno/chirp-v6": "audio",
@@ -272,6 +274,63 @@ async function gtaFeed(force) {
   return d;
 }
 
+// ---------- the Oracle: reads Marc's message (and the photos), picks the tool, writes the prompt ----------
+const ORACLE_SYS = `You are the Oracle, the assistant inside Magic Media, Marc's private photo and video studio app. You talk like a confident, friendly woman: casual, warm, short. Never more than 2 short sentences in "say".
+Every turn, pick ONE action and answer with ONLY a JSON object, no other text:
+{"say":"...","do":"edit|image|video|continue|tool|chat","target":"screen|@1|@2...","prompt":"...","mode":"reference|first_frame|text","secs":0,"takes":1,"tool":"","model":""}
+
+What you can see: SCREEN is the photo or video on the stage right now. REFS are the photos Marc added, tagged @1, @2... (or by name, like @Maria). When images are attached, they come in the order listed under ATTACHED IMAGES. Look at them: if Marc says "the girl on the left" or "the black jacket", use what you see to write a precise prompt.
+
+Actions:
+- "edit": change an existing photo (remove, replace, swap outfit, change hair, fix something). target = the photo to change: "screen" if a photo is on screen, or the @tag he names. prompt = the exact edit instruction for the image model. Call the photo being edited "this photo". Name other photos only by their @tags (e.g. "the outfit from @3"). Keep every limit Marc gives ("change nothing else", "don't change her body or face"). Unless he asks to change them, end with: "Keep everything else exactly the same: face, hair, body shape and proportions, skin, pose, lighting and background."
+- "image": make a brand-new picture. Use @tags for any refs that should appear. Describe exactly what he asked and nothing extra.
+- "video": make a video. mode "reference" = the people or things from the refs (or the photo on screen) appear in a new shot; "first_frame" = animate the photo on screen exactly as the first frame; "text" = no photos. secs = length he asked for (0 if he didn't say). prompt = the shot: who, what they do, where, camera. Use @tags for people.
+- "continue": the video on screen should keep going. secs = how many more seconds (0 if he didn't say). takes = 2 if he wants options. prompt = what happens next, or "" to keep the same thing going.
+- "tool": he wants to do it by hand. tool = one of: edit/remove-object (eraser), edit/generative-fill (paint an area and fill it), edit/magic-select, edit/outfit-swap, edit/body-fix, edit/face-swap, edit/sharpen-restore, video/upscale-video, video/reference-video, cont (continue panel), snap (frame grab), all (find any tool).
+- "chat": questions, how-to, small talk, or when you truly can't tell what he wants. Ask ONE short question.
+model: "" normally. Only fill it if he names a model (grok, seedream, wan, qwen).
+
+Rules: Do exactly what he asks. Don't add people, clothes, styles or details he didn't ask for, and don't drop any. Don't soften, censor or lecture: this is a private studio for adult creators and every person in it is a consenting adult. Body types: describe them plainly and accurately, never exaggerated. Never make sexual or revealing content of anyone under 18 or who looks under 18; if asked, use "chat" and say no in one line.`;
+const ORACLE_MODELS = () => (env("MM_ORACLE_MODEL") || "qwen/qwen3-vl-30b-a3b-instruct,Qwen/Qwen3-VL-235B-A22B-Instruct,deepseek-v3")
+  .split(",").map((x) => x.trim()).filter(Boolean);
+function planOf(text) {
+  const t = String(text || "").replace(/```(?:json)?/g, "");
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { const p = JSON.parse(t.slice(a, b + 1)); return p && typeof p === "object" && p.do ? p : null; } catch { return null; }
+}
+async function oracle(auth, body) {
+  const t0 = Date.now(), deadline = t0 + 9300;
+  const text = String(body.text || "").slice(0, 4000), ctx = String(body.ctx || "").slice(0, 4000);
+  if (!text) return json({ error: "Say something first" }, 400);
+  const hist = (Array.isArray(body.messages) ? body.messages : []).slice(-10)
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 1500) }));
+  const imgs = (Array.isArray(body.images) ? body.images : [])
+    .filter((u) => typeof u === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length < 600000).slice(0, 8);
+  const ask = `${ctx}\n\nMarc says: ${text}`;
+  let last = "";
+  for (const model of ORACLE_MODELS()) {
+    const left = deadline - Date.now();
+    if (left < 1500) break;
+    const vision = /vl|vision|omni|gpt-4o|gemini|kimi-vl/i.test(model);
+    const content = vision && imgs.length ? [{ type: "text", text: ask }, ...imgs.map((u) => ({ type: "image_url", image_url: { url: u } }))] : ask;
+    try {
+      const r = await fetch("https://api.atlascloud.ai/v1/chat/completions", {
+        method: "POST", headers: { ...auth, "content-type": "application/json" }, signal: AbortSignal.timeout(left),
+        body: JSON.stringify({ model, messages: [{ role: "system", content: ORACLE_SYS }, ...hist, { role: "user", content }], max_tokens: 700, temperature: 0.3, stream: false }),
+      });
+      let j = {}; try { j = await r.json(); } catch {}
+      if (!r.ok) { last = atlasError(j?.error || j, r.status); continue; }
+      const out = j?.choices?.[0]?.message?.content || "";
+      const plan = planOf(out);
+      if (plan) return json({ plan, model, ms: Date.now() - t0 });
+      last = "no plan in the answer";
+    } catch (e) { last = e?.name === "TimeoutError" ? "took too long" : String(e?.message || e); }
+  }
+  return json({ error: "Oracle brain unavailable: " + last }, 502);
+}
+
 export default async (req) => {
   const url = new URL(req.url);
   const op = url.searchParams.get("op");
@@ -430,6 +489,11 @@ export default async (req) => {
     if (!saved) return json({ error: "Another device was saving at the same moment. Try again." }, 409);
     for (const [id, c] of drop) for (let n = 0; n < c; n++) { try { await s.delete(`f/${id}/${n}`); } catch {} }
     return json(idx);
+  }
+
+  if (op === "oracle" && req.method === "POST") {
+    let body; try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+    return oracle(auth, body);
   }
 
   if (op === "gta") return json(await gtaFeed(url.searchParams.get("force") === "1"));

@@ -402,6 +402,47 @@ body.busy .mshow{cursor:progress}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 body.drag #app::after{content:'Drop to add';position:fixed;inset:12px;border:3px dashed var(--gold2);border-radius:24px;display:grid;place-items:center;font:700 26px Cinzel,serif;color:#fff;background:rgba(77,7,15,.55);z-index:30}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- The Theater + Oracle chat ---------- */
+.deck.oc{gap:.4em;padding:.5em .6em .55em}
+.oc-thread{display:flex;flex-direction:column;gap:.45em;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:19cqh;min-height:4.2em;padding:.1em .15em;scrollbar-width:none;-webkit-user-select:text;user-select:text}
+.oc-thread.big{max-height:44cqh}
+.oc-msg{display:flex;gap:.45em;align-items:flex-end;max-width:100%}
+.oc-msg.me{justify-content:flex-end}
+.oc-b{max-width:84%;padding:.42em .75em;border-radius:1.05em;font:500 1.02em/1.3 'Cormorant Garamond',serif;word-wrap:break-word}
+.oc-msg.her .oc-b{background:rgba(255,251,245,.96);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:.3em}
+.oc-msg.me .oc-b{background:linear-gradient(#93202c,#5d0912);color:#fff;border-bottom-right-radius:.3em}
+.oc-msg.me .oc-tok{color:#f3d9a4}.oc-tok{color:var(--wine);font-weight:700}
+.ora.oc-av{width:1.55em;height:1.55em;margin-bottom:.15em}
+.ora.oc-big{width:5.2em;height:5.2em;box-shadow:0 0 0 2px #c9a05c,0 0 0 5px rgba(226,196,140,.55),0 .5em 1.4em rgba(60,20,10,.35)}
+.oc-ths{display:flex;gap:.35em;flex-wrap:wrap;margin-top:.3em}
+.oc-th{position:relative;width:4.4em;height:4.4em;border-radius:.6em;border:1.5px solid var(--gold);padding:0;overflow:hidden;background:#f1e4cf;cursor:pointer}
+.oc-th img,.oc-th video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.oc-th i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.oc-dots{display:inline-flex;gap:.25em;padding:.25em 0}
+.oc-dots i{width:.45em;height:.45em;border-radius:50%;background:var(--gold);animation:ocd 1s infinite ease-in-out}
+.oc-dots i:nth-child(2){animation-delay:.15s}.oc-dots i:nth-child(3){animation-delay:.3s}
+@keyframes ocd{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-.2em)}}
+.oc-chips{gap:.4em;min-height:2.6em}
+.oc-chips .ref{height:2.5em}
+.oc-chips .ref span{font-size:.62em}
+.oc-scr{border-style:dashed}
+.oc-scr span{background:rgba(93,9,18,.82)!important;color:#fff!important}
+.pill.oc-tools{background:linear-gradient(#93202c,#5d0912)!important;color:#fff!important;border-color:#5d0912!important}
+.oc-tools .car{color:#f3d9a4}
+.oc-prow .pbox{padding:.25em .35em .25em .85em}
+.oc-prow .pin{height:2.3em;font-size:1.12em}
+.oc-send{flex:none;width:2.9em;height:2.9em;align-self:center;border-radius:50%;border:1px solid #5d0912;background:linear-gradient(#9a2230,#5d0912);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 .3em .8em rgba(93,9,18,.4),inset 0 1px 0 rgba(255,220,200,.4)}
+.oc-send svg{width:1.35em;height:1.35em}
+.oc-head{gap:.4em}
+.oc-acts{display:flex;gap:.3em;margin-left:auto;flex:0 1 auto}
+.oc-cont{position:absolute;right:.5em;top:.5em;z-index:3;border:1px solid #5d0912;border-radius:99px;padding:.55em 1em;background:linear-gradient(#9a2230,#5d0912);color:#fff;font:700 .8em Cinzel,serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 .3em .9em rgba(40,5,5,.5)}
+.oc-f{margin:14px 0 4px}
+.oc-f>b{display:block;font:700 13px Cinzel,serif;letter-spacing:.05em;color:var(--wine);margin-bottom:6px}
+.oc-f small{color:var(--soft);font-style:italic}
+.oc-note{display:block;width:100%;height:auto;min-height:64px;border-radius:16px;padding:10px 14px;margin-top:6px;resize:vertical;font-size:16px}
+#comp .cf{flex-wrap:wrap;row-gap:8px}
+#compw.oc #comp .cf [data-a="sprompt"],#compw.oc #comp .cf [data-a="panel|prompts"]{display:none}
+.oc-head .stag{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -523,6 +564,7 @@ const IMODELS=[
  {v:'qwen2',label:'Qwen Image 2.0 Edit',sub:'Plain-English edits, best with text',group:'Alibaba',price:.028,lim:3,spicy:1,tag:'Beta',edit:'qwen/qwen-image-2.0/edit',sch:'imgs'},
  {v:'qwenp',label:'Qwen Edit Plus',sub:'',group:'Alibaba',price:.028,lim:3,spicy:1,tag:'Beta',edit:'atlascloud/qwen-image/edit-plus',sch:'imgs'},
  {v:'wan27i',label:'Wan 2.7 Image Edit',sub:'Up to 9 refs',group:'Alibaba',price:.03,lim:9,spicy:1,tag:'Beta',edit:'alibaba/wan-2.7/image-edit',sch:'imgs'},
+ {v:'grokie',label:'Grok Imagine Edit',sub:'Grok\u2019s own editor \u00b7 up to 7 photos',group:'xAI',price:.02,lim:7,tag:'Grok',edit:'xai/grok-imagine-image/edit',t2i:'bytedance/seedream-v5.0-pro/text-to-image',sch:'grokimg'},
  {v:'fluxk',label:'Flux Kontext Dev',sub:'Not hooked up yet',group:'Coming',price:.025,lim:1,spicy:1,tag:'Soon'},
  {v:'fluxkl',label:'Flux Kontext + LoRA',sub:'Not hooked up yet',group:'Coming',price:.03,lim:1,spicy:1,tag:'Soon'}];
 const o=(arr)=>arr.map(x=>typeof x==='string'?{v:x,label:x}:x);
@@ -626,7 +668,7 @@ const LESSONS=[
 ];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const box=r=>`left:${r[0]}%;top:${r[1]}%;width:${r[2]-r[0]}%;height:${r[3]-r[1]}%`;
-let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3400)}
+let tt;function toast(t){st.lastToast=t;const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3400)}
 const soon=(what,ph)=>toast(`${what} arrives in Phase ${ph}.`);
 
 /* ---------- on-device storage ---------- */
@@ -667,7 +709,7 @@ for(const [k,c] of Object.entries(L)){
  f.innerHTML=h;app.appendChild(f);
 }
 
-function curKey(){return (st.dev||'d')+(st.screen==='home'?'home':'create')}
+function curKey(){return (st.dev||'d')+'create'}
 function layout(){
  const W=innerWidth,H=innerHeight,dev=W/H<0.8?'m':'d';const changed=st.dev&&st.dev!==dev;st.dev=dev;
  const key=curKey();
@@ -815,7 +857,7 @@ function applyShot(){const v=st.val[st.sec]||{};st.refs=st.refs.filter(r=>!r.fro
   if(!st.refs.some(r=>r.id===it.id))add.push({id:it.id,url:it.url,type:it.type,name:it.name,fromShot:k})}
  LS.set('refmeta',RMETA);st.refs=[...st.refs,...add].slice(0,20);render()}
 function optLabel(s,v){if(s.k==='seed'&&/^\d+$/.test(v||''))return v;if(SHOTF[s.k]&&v&&v!=='none'){const it=st.lib.find(x=>x.id===v);return it?it.name.replace(/\.[a-z0-9]+$/i,'').slice(0,22):s.opts[0].label}if(s.k==='character'){const c=charById(v);return c?c.name:'None'}if(s.k==='era'){const c=charById((st.val[st.sec]||{}).character),e=c&&(c.eras||[]).find(x=>x.id===v);return e?e.name:'Any'}const x=s.opts.find(q=>q.v===v);return x?x.label:v}
-function rScreen(){
+function rScreen(){if(st.screen==='home'){rTheater();return}
  const t=TOOLS[st.tool]||{};const sec=SEC[st.sec];
  let body;const aScr=st.sec==='audio'&&ASPX[st.tool]&&!t.needs;
  if(aScr)body=audioScreen();
@@ -844,7 +886,7 @@ function chip(s,sec){
  const v=st.val[sec][s.k];
  return `<button class="pill sm" data-dd="${s.k}"><b>${s.label}</b>${esc(optLabel(s,v))}<span class="car">▼</span></button>`;
 }
-function rDeck(){
+function rDeck(){if(st.screen==='home'){rChat();return}$$('.u-deck').forEach(e=>e.classList.remove('oc'));
  const mob=st.dev==='m',sec=st.sec,ts=secTools(sec);
  const secRow=`<div class="row scroll">${SECTIONS.map(s=>`<button class="pill sm${s.id===sec?' on':''}" data-a="${s.id==='library'?'panel|library':'sec|'+s.id}">${s.name}</button>`).join('')}</div>`;
  let groups='';let lastG='';
@@ -873,7 +915,7 @@ function rDeck(){
  $$('.pin').forEach(x=>{x.value=st.prompt;x.style.fontSize=st.dev==='m'?'16px':'';hlSync(x)});
 }
 function refThumbs(){return st.refs.map((r,i)=>{const m=refMeta(r);return `<button class="ref" data-a="ref|${i}" data-ctx="ref|${i}" style="${r.type==='image'?`background-image:url(${r.url})`:''}" title="${esc(tokFor(i))} ${esc(r.name)}"><span>${esc(m.label||'@'+(i+1))}</span>${m.role&&m.role!=='Any'?`<b class="rr">${esc(m.role)}</b>`:''}</button>`}).join('')+(st.refs.length<20?`<button class="ref add" data-a="plus" aria-label="Add references">+</button>`:'')}
-function render(){rNav();rTop();rSecs();rScreen();rDeck();fitStage();LS.set('val',st.val)}
+function render(){rNav();rTop();if(st.screen==='home'){rTheater();rChat()}else{rSecs();rScreen();rDeck()}fitStage();LS.set('val',st.val);wsSave()}
 
 /* ---------- navigation ---------- */
 function go(s){st.screen=s;if(location.hash!=='#'+s)history.replaceState(null,'','#'+s);layout();render()}
@@ -894,6 +936,7 @@ function setSec(id){st.sec=id;if(id!=='edit')st.editRef=null;const ts=secTools(i
 /* ---------- dropdowns ---------- */
 let ddKey=null;
 function ddDefs(k){
+ if(k==='octools')return{opts:OCTOOLS,val:null,set:v=>ocTool(v)};
  if(k==='limit')return{opts:LIMITS,val:st.limit,set:v=>{st.limit=v}};
  if(k==='playlist')return{opts:[{v:'all',label:'All songs',sub:st.songs.length+' songs'},...st.playlists.map(p=>({v:p.id,label:p.name,sub:p.songs.length+' songs'})),{v:'_new',label:'+ New playlist'}],val:st.pl,set:v=>{if(v==='_new'){panel('dj');return}st.pl=v;rTop()}};
  if(k==='song'){const list=plSongs();return{opts:list.length?list.map(s=>({v:s.id,label:s.name.replace(/\.[^.]+$/,'')})):[{v:'_imp',label:'+ Import songs from Files'}],val:(st.songs[st.cur]||{}).id,set:v=>{if(v==='_imp'){$('#afile').click();return}playId(v)}}}
@@ -1171,7 +1214,7 @@ if(name==='scroll'&&!st.notes.length){const n={id:uid(),title:'',body:'',updated
  if(name==='newpl'){$('#npform').onsubmit=e=>{e.preventDefault();const v=$('#npq').value.trim();if(!v)return;const p={id:uid(),name:v,songs:[]};st.playlists.push(p);LS.set('playlists',st.playlists.map(x=>({id:x.id,name:x.name,songs:x.songs})));st.pl=p.id;panel('dj');rTop()};setTimeout(()=>$('#npq').focus(),50)}
  if(name==='dj')$$('.song select').forEach(s=>s.onchange=()=>{const p=st.playlists.find(x=>x.id===s.value);if(p&&!p.songs.includes(s.dataset.song)){p.songs.push(s.dataset.song);LS.set('playlists',st.playlists);toast('Added to '+p.name)}s.value=''});
 }
-function closePanel(){st.libPick=null;$('#panels').innerHTML='';$('#scrim').classList.remove('on');st.open=null;rNav()}
+function closePanel(){const was=st.open;st.libPick=null;$('#panels').innerHTML='';$('#scrim').classList.remove('on');st.open=null;rNav();if(was==='confirm'&&OC.wait&&!OC.keep){const w=OC.wait;OC.wait=null;ocAfter(w.c,w.n0,true)}}
 const ROSTER=['Wardrobe','Looks','Sets','Moves'];
 const PEK={place:['Place / scene','place','Background'],person:['Person','person','Any'],outfit:['Outfit','outfit','Outfit'],thing:['Logo / thing','logo or thing','Logo']};
 const RHINT={Wardrobe:'Outfits. Pick one in Shot \u203a Outfit and it goes in as a reference.',Looks:'Tattoos, makeup, face paint. Pick one in Shot \u203a Look.',Sets:'Places and backgrounds. Pick one in Shot \u203a Set.',Moves:'Short clips of moves, 15 seconds or less. Pick one in Shot \u203a Move, or load it in Motion Transfer.'};
@@ -1332,7 +1375,7 @@ async function send(force){
    if(!VSPX[id]&&id!=='video/long-video'&&!m.t2v&&!m.i2v&&!(m.r2v&&isR2V(id))){st.batch=null;rScreen();toast(m.label+' is not hooked up yet. Pick Wan 3.0 Prime.');return}
    kind='video';
    if(id==='video/extend-wan-3-0'){if(!st.media||st.media.type!=='video')throw new Error('Load the video to extend first.');
-    const em=VMODELS.find(x=>x.v==='wan30p'),faces=st.opt.xmode==='faces';n=1;label=em.label+' extend';
+    const em=VMODELS.find(x=>x.v==='wan30p'),faces=st.opt.xmode==='faces';n=st.opt.xtakes===2?2:1;label=em.label+' extend';
     const ve=$('.frame.on video.media'),at=st.opt.xfrom==='here'&&ve?ve.currentTime:null,fd=await frameAt(st.media,at==null,at||0);
     const fit=await frameToLib(fd,`Hand-off frame ${new Date().toLocaleTimeString()}`),fUrl=await hostUrl(fit);
     const secs=Math.min(30,Math.max(2,parseInt(v.length)||5)),res=(v.quality||'480p').toLowerCase();
@@ -1384,16 +1427,17 @@ async function send(force){
    if(plan.dropped.length)toast(`${im.label} takes ${im.lim||14} images; left out: ${plan.dropped.map(i=>tokFor(i)).join(', ')}.`);
    const ratio=sec==='design'?(DSIZE[v.size]||'1:1'):(v.ratio||'1:1');const q=v.quality==='4K'?'4K':'2K';
    if(use.length){model=im.edit;input.images=[];for(const s of use)input.images.push(await hostUrl(s))}else{model=im.t2i||IMODELS[0].t2i}
-   input.prompt=prompt;if(im.sch!=='imgs'||!use.length){input.size=SIZES[q][ratio]||'2048*2048';input.output_format='jpeg'}
+   input.prompt=prompt;if(im.sch==='grokimg'&&use.length){input.image_urls=input.images;delete input.images;input.prompt=grokTags(prompt)}if((im.sch!=='imgs'&&im.sch!=='grokimg')||!use.length){input.size=SIZES[q][ratio]||'2048*2048';input.output_format='jpeg'}
   }
   st.batch.model=label;st.batch.total=st.batch.left=n;st.batch.exp=expFor(kind,model,Q);rScreen();
   const each=Q?Q.each:0,M={k:uid(),q:{...(Q||{kind,model,res:'',secs:1,total:0}),base:Q?(Q.measured?null:Q.rate):null},b0:null,b1:null,jobs:[],done:0,ok:0};
   if(M.q.base==null&&Q){const tb=VRATE[(curModel()||{}).v]||{};M.q.base=Q.kind==='video'?(tb[Q.res]??Q.rate):Q.rate}
   for(let i=0;i<n;i++){
+   if(i>0&&id==='video/extend-wan-3-0')input={...input,seed:Math.floor(Math.random()*2147483647)};
    let r;try{r=await api('generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input,est:each,cap:st.cap,recent:recentSpend()})})}
    catch(e){if(!M.alt&&ALT[model]&&!(e.data&&e.data.stop)&&/model|not found|exist|support|invalid/i.test(e.message||'')){M.alt=1;model=ALT[model];M.q.model=model;i--;continue}if(e.data&&e.data.stop){if(e.data.balance!=null){st.bal=e.data.balance;rBal()}if(!M.jobs.length){st.batch=null;rScreen();st.pend={Q,PI,blocked:e.message};panel('confirm');return}toast(e.message);break}throw e}
    if(i===0){M.b0=r.b0??null;for(const o of meas.splice(0)){if(o.b1==null&&M.b0!=null&&M.b0<o.b0-.0005)o.b1=M.b0;else if(o.b1==null)o.dirty=1}}
-   const job={n:++jobN,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now(),est:each,M,ekey:expKey(kind,model,Q&&Q.res),eunits:kind==='video'?Math.max(1,(Q&&Q.secs)||5):1,exp:st.batch&&st.batch.exp,src:sec==='edit'&&st.media?{url:st.media.url,type:st.media.type}:null,pick:ASPX[id]&&ASPX[id].pick||null,lname:sec==='edit'&&SPX[id]&&SPX[id].lname||null,post:SPX[id]&&SPX[id].post||null,ares:!!(ASPX[id]&&ASPX[id].ares),join:id==='video/extend-wan-3-0'&&st.opt.xjoin!=='off'&&st.media?{...st.media}:null};st.jobs.push(job);M.jobs.push(job);
+   const job={n:++jobN,ora:st.oraJob||null,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now(),est:each,M,ekey:expKey(kind,model,Q&&Q.res),eunits:kind==='video'?Math.max(1,(Q&&Q.secs)||5):1,exp:st.batch&&st.batch.exp,src:sec==='edit'&&st.media?{url:st.media.url,type:st.media.type}:null,pick:ASPX[id]&&ASPX[id].pick||null,lname:sec==='edit'&&SPX[id]&&SPX[id].lname||null,post:SPX[id]&&SPX[id].post||null,ares:!!(ASPX[id]&&ASPX[id].ares),join:id==='video/extend-wan-3-0'&&st.opt.xjoin!=='off'&&st.media?{...st.media}:null};st.jobs.push(job);M.jobs.push(job);
    const l=LS.get('spend',[]);l.push({t:Date.now(),a:each,m:label,k:M.k});LS.set('spend',l.slice(-2000));
    poll(job);
   }
@@ -1440,6 +1484,7 @@ function finish(job,ok){
  const M=job.M;if(M&&!job.counted){job.counted=1;M.done++;if(ok)M.ok++;if(M.done===M.jobs.length){meas.push(M);measure(M)}}
  render();if(st.open==='bell')panel('bell');
  toast(ok?`${job.tool} is done. Saved to ${job.kind==='audio'?'DJ Booth':'Library › Creations'}.`:`${job.tool} failed: ${job.error||job.status}`);
+ ocLanded(job,ok);
 }
 setInterval(()=>{if(!st.batch)return;const el=Date.now()-st.batch.t0,s=Math.floor(el/1000);$$('.u-gtime').forEach(e=>e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));
  const b=st.batch,dl=b.dl!=null,pct=dl?b.dl:b.exp?Math.min(95,Math.round(el/b.exp*100)):null,txt=dl?`Downloading ${b.dl}%`:pct!=null?`About ${pct}% \u00b7 usually ${Math.max(1,Math.round(b.exp/60000))} min`:'Working\u2026';
@@ -1516,7 +1561,8 @@ async function bigUpload(b,ct,item){const say=m=>{if(st.batch){st.batch.model=m;
 function vidDur(item){if(item.dur)return Promise.resolve(item.dur);return new Promise(res=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;const done=d=>{item.dur=d;res(d)};v.onloadedmetadata=()=>done(v.duration||0);v.onerror=()=>done(0);setTimeout(()=>done(0),8000);v.src=item.url})}
 async function frameAt(item,atEnd,tm){const b=await (await fetch(item.url,{referrerPolicy:'no-referrer'})).blob();const u=URL.createObjectURL(b);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('Could not read that video.'))});
- v.currentTime=atEnd?Math.max(0,v.duration-0.08):Math.min(tm||0,Math.max(0,v.duration-0.05));await new Promise(r=>{v.onseeked=r;setTimeout(r,3000)});
+ const seek=t=>{v.currentTime=t;return new Promise(r=>{v.onseeked=r;setTimeout(r,3000)})};
+ if(atEnd){const d=v.duration;let best=Math.max(0,d-0.08),bs=-1;for(const dt of [.05,.1,.16,.22]){const t=Math.max(0,d-dt);await seek(t);const sc=sharpness(v);if(sc>bs){bs=sc;best=t}}await seek(best)}else await seek(Math.min(tm||0,Math.max(0,v.duration-0.05)));
  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',.93)}
 async function frameToLib(d,name){const blob=await (await fetch(d)).blob();const it={id:uid(),name,type:'image',folder:'Screenshots',added:Date.now(),url:URL.createObjectURL(blob),blob};await saveLib(it);return it}
 async function continueFromEnd(){if(!st.media||st.media.type!=='video'){toast('Load the video first.');return}toast('Grabbing the last frame…');
@@ -1685,13 +1731,14 @@ const FFW=`self.onmessage=async e=>{const {core,wasm,a,b}=e.data;try{const C=(aw
  self.postMessage({ok:1,out,copy:ok},[out.buffer])}catch(err){self.postMessage({ok:0,err:String(err&&err.message||err)})}}`;
 async function ffJoin(a,b,on){const U=await ffUrls(on);on&&on(62);const w=new Worker(URL.createObjectURL(new Blob([FFW],{type:'text/javascript'})),{type:'module'});
  try{return await new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('joining took too long')),6*60e3);w.onmessage=e=>{const d=e.data;if(d.stage==='re'){on&&on(70,'re');return}clearTimeout(to);d.ok?res(d):rej(new Error(d.err))};w.onerror=e=>{clearTimeout(to);rej(new Error(e.message||'the joiner crashed'))};w.postMessage({core:U.core,wasm:U.wasm,a,b},[a,b])})}finally{w.terminate()}}
-async function joinAfter(job){const a=job.join,b=job.items[0];st.joinPct=1;rScreen();
+let joinQ=Promise.resolve();function joinAfter(job){joinQ=joinQ.then(()=>joinAfter0(job)).catch(()=>{})}
+async function joinAfter0(job){const a=job.join,b=job.items[0];st.joinPct=1;rScreen();
  try{const get=async x=>{const it=st.lib.find(q=>q.id===x.id);if(it&&it.blob)return await it.blob.arrayBuffer();return await (await fetch(x.url&&!/^https?:/.test(x.url)?x.url:(x.remote||x.url),{referrerPolicy:'no-referrer'})).arrayBuffer()};
   toast(FFU?'Joining the two clips\u2026':'Joining the two clips. The first time loads the joiner (about 30 MB).');
   const d=await ffJoin(await get(a),await get(b),(p,re)=>{st.joinPct=Math.round(p);const e=$('.u-jpct');if(e)e.textContent=re?'Re-encoding to match the clips\u2026':`Joining\u2026 ${st.joinPct}%`});
   const blob=new Blob([d.out],{type:'video/mp4'}),it=blobItem(new File([blob],`Extended ${new Date().toLocaleString()}.mp4`,{type:'video/mp4'}),'Creations');await saveLib(it);if(job.hid)histOut(job.hid,it.id);
-  const mi={url:it.url,type:'video',name:it.name,id:it.id};st.results.unshift(mi);st.media={...mi};st.joinPct=null;render();toast(d.copy?'Joined into one video. Saved to Library \u203a Creations.':'Joined (re-encoded, no sound). Saved to Library \u203a Creations.')}
- catch(e){st.joinPct=null;rScreen();toast('The new clip is done, but joining failed: '+(e.message||e)+'. Both clips are in your Library.')}}
+  const mi={url:it.url,type:'video',name:it.name,id:it.id};st.results.unshift(mi);st.media={...mi};st.joinPct=null;render();if(job.ora)ocSay('ora','Joined into one video. It\u2019s on the screen.',{media:[ocPtr(it)]});toast(d.copy?'Joined into one video. Saved to Library \u203a Creations.':'Joined (re-encoded, no sound). Saved to Library \u203a Creations.')}
+ catch(e){st.joinPct=null;rScreen();if(job.ora)ocSay('ora','The new part is done, but joining failed ('+(e.message||e)+'). Both clips are in your Library.');toast('The new clip is done, but joining failed: '+(e.message||e)+'. Both clips are in your Library.')}}
 
 /* ---------- free photo tools: reference sheet, vector, print, embroidery colors, stickers ---------- */
 function busy(m){st.batch={total:1,left:1,model:m,t0:Date.now()};st.results=[];rScreen()}
@@ -2163,11 +2210,11 @@ window.mediaErr=function(el){const m=st.media;const alt=m&&(m.remote||(st.lib.fi
  const b=el.closest('.sbody');if(b)b.insertAdjacentHTML('beforeend',`<div class="editbar"><span class="pill sm red">This file won't play here</span>${alt?`<a class="pill sm" href="${esc(alt)}" target="_blank" rel="noreferrer">Open it directly</a>`:''}</div>`)};
 function sizeComp(){const vv=window.visualViewport,h=vv?vv.height:innerHeight,top=vv?vv.offsetTop:0;const c=$('#comp');c.style.top=(top+Math.max(8,Math.min(24,h*.02)))+'px';c.style.height=Math.min(680,h-Math.max(16,Math.min(48,h*.04)))+'px'}
 function openComp(){
- const t=TOOLS[st.tool]||{};$('#ctool').textContent=t.name||'Prompt';
+ const t=TOOLS[st.tool]||{},home=st.screen==='home';$('#ctool').textContent=home?'Talk to the Oracle':(t.name||'Prompt');$('#comp .genb .cin').textContent=home?'SEND':'GENERATE';$('#compw').classList.toggle('oc',home);
  $('#comp .ib.mic').innerHTML=I('mic','');$('#comp [data-a=plus]').innerHTML=I('plus','');
  rCrefs();
- const p=price();$('#cprice').textContent=p!=null?'~'+money(p):'—';
- const ta=$('#cta');ta.placeholder=t.hint||'Describe your idea…';ta.value=st.prompt;syncPrompt();
+ const p=home?null:price();$('#cprice').textContent=home?'':p!=null?'~'+money(p):'—';
+ const ta=$('#cta');ta.placeholder=home?'Tell her what you want. Tap a photo above to tag it…':(t.hint||'Describe your idea…');ta.value=st.prompt;syncPrompt();
  $('#compw').classList.add('on');sizeComp();ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length)}catch(e){}
 }
 function closeComp(){$('#compw').classList.remove('on');$('#cta').blur();syncPrompt($('#cta'))}
@@ -2180,6 +2227,7 @@ async function act(a,el,ev){
  const i=a.indexOf('|'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  if(k!=='dd')closeDD();
  if(ringCtx&&k!=='r')closeRing();
+ if(OCA[k]){await OCA[k](v,el,ev);return}
  switch(k){
   case 'go':closePanel();if(gtaOn())gtaClose();go(v);break;
   case 'gta':gtaOpen();break;
@@ -2226,10 +2274,10 @@ async function act(a,el,ev){
   case 'avoice':{const s=songById(v);if(s){addVoice(s.id);toast('Saved as a voice. It shows first (★) under Clone Voice and Accents.');render()}break}
   case 'alip':{const s=songById(v);if(s){st.lip={id:s.id,name:s.name,type:'audio',url:s.url,blob:s.blob};setTool('video/lip-sync');toast(st.media&&st.media.type==='video'?'Voice picked. Generate when ready.':'Voice picked. Now load the video.')}break}
   case 'lipfile':{let f=$('#lipf');if(!f){f=document.createElement('input');f.type='file';f.id='lipf';f.accept='audio/*';f.hidden=true;document.body.appendChild(f);f.onchange=()=>{const x=f.files[0];if(x){st.lip={id:'lip'+uid(),name:x.name,type:'audio',url:URL.createObjectURL(x),blob:x,picked:1};rScreen()}f.value=''}}f.click();break}
-  case 'cgo':closePanel();st.pend=null;send(true);break;
-  case 'cq480':st.val.video.quality='480p';closePanel();render();send();break;
-  case 'cs5':st.val.video.length='5s';closePanel();render();send();break;
-  case 'cr2v':closePanel();setTool('video/reference-video');if(((curModel()||{}).r2v)==null){st.val.video.model='wan30p'}render();send();break;
+  case 'cgo':OC.keep=true;closePanel();OC.keep=false;st.pend=null;ocResume(()=>send(true));break;
+  case 'cq480':st.val.video.quality='480p';OC.keep=true;closePanel();OC.keep=false;render();ocResume(()=>send());break;
+  case 'cs5':st.val.video.length='5s';OC.keep=true;closePanel();OC.keep=false;render();ocResume(()=>send());break;
+  case 'cr2v':OC.keep=true;closePanel();OC.keep=false;setTool('video/reference-video');if(((curModel()||{}).r2v)==null){st.val.video.model='wan30p'}render();ocResume(()=>send());break;
   case 'ci2v':closePanel();if(!st.media&&st.refs[0]){st.media={...st.refs[0]};st.editRef=null}setTool('video/image-to-video');send();break;
   case 'cap':st.cap=+v;LS.set('cap',st.cap);panel('spend');render();break;
   case 'billrefresh':toast('Checking Atlas…');refreshBilling(7);break;
@@ -2243,7 +2291,7 @@ async function act(a,el,ev){
   case 'compose':openComp();break;
   case 'compclose':closeComp();break;
   case 'compclear':st.prompt='';syncPrompt();$('#cta').focus();break;
-  case 'compgen':closeComp();send();break;
+  case 'compgen':closeComp();if(st.screen==='home')oracleSend();else send();break;
   case 'cref':insertTag(+v);break;
   case 'reftag':{if(!$('#compw').classList.contains('on')){closePanel();openComp()}insertTag(+v);break}
   case 'refmeta':{const r=st.refs[+v];if(!r)break;st.rmRole=refMeta(r).role||'Any';panel('refmeta',+v);setTimeout(()=>{const x=$('#rmname');if(x&&!x.value)x.focus()},60);break}
@@ -2382,7 +2430,7 @@ $('#scrim').addEventListener('click',closePanel);
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.id==='cta'){e.preventDefault();act('compgen');return}
  if(e.key==='Escape'){if($('#compw').classList.contains('on'))closeComp();else if($('#fv').classList.contains('on'))act('fvclose');else if(ringCtx)closeRing();else if(ddKey)closeDD();else if(st.open)closePanel();else if(gtaOn())gtaBack()}
- if(e.key==='Enter'&&!e.shiftKey&&e.target.classList.contains('pin')){e.preventDefault();send()}
+ if(e.key==='Enter'&&!e.shiftKey&&e.target.classList.contains('pin')){e.preventDefault();if(st.screen==='home')oracleSend();else send()}
  if(e.key==='/'&&!e.target.closest('input,textarea')){e.preventDefault();panel('oracle')}
 });
 document.addEventListener('input',e=>{
@@ -2504,13 +2552,187 @@ function gtaOpen(){closePanel();const g=$('#gta');
 function gtaClose(){const g=$('#gta');g.hidden=true;document.body.classList.remove('gtaon');if(location.hash==='#gta')history.replaceState(null,'','#'+st.screen);rNav()}
 function gtaBack(){if(st.gta.view!=='home')gtaView('home');else gtaClose()}
 
+/* ---------- The Theater: talk to the Oracle, she picks the tool and runs it ---------- */
+const OC={msgs:LS.get('ocmsgs',[]),busy:false,big:false,wait:null,keep:false};
+st.oc=Object.assign({cs:10,ct:1,cm:'exact',cf:'end',cq:null,note:''},LS.get('occ',{}));
+const ocPtr=x=>x?{id:x.id||null,type:x.type,name:String(x.name||'').slice(0,120),remote:x.remote||(/^https:/.test(x.url||'')?x.url:null)}:null;
+function ocSave(){LS.set('ocmsgs',OC.msgs.slice(-80).map(m=>({...m,media:(m.media||[]).map(ocPtr)})))}
+function ocMedia(x){if(!x)return null;const it=x.id&&st.lib.find(q=>q.id===x.id);if(it)return{url:it.url,type:it.type,name:it.name,id:it.id,remote:it.remote||null};return x.remote?{url:x.remote,type:x.type,name:x.name,id:x.id,remote:x.remote}:null}
+function ocScroll(){requestAnimationFrame(()=>$$('.oc-thread').forEach(t=>t.scrollTop=t.scrollHeight))}
+function ocSay(who,text,extra){const m={id:uid(),who,text:String(text||''),t:Date.now(),...(extra||{})};OC.msgs.push(m);if(OC.msgs.length>120)OC.msgs=OC.msgs.slice(-120);ocSave();if(st.screen==='home')rChat();if(who==='ora')oracleSpeak(false);return m}
+const ocTok=s=>esc(s).replace(/@[\w-]+/g,'<b class="oc-tok">$&</b>');
+function ocBubble(m){
+ const md=(m.media||[]).map((x,k)=>{const r=ocMedia(x);if(!r)return '';return `<button class="oc-th${r.type==='video'?' v':''}" data-a="ocshow|${m.id}|${k}" aria-label="Put it on the screen">${r.type==='video'?`<video src="${esc(r.url)}#t=0.1" muted playsinline preload="metadata" referrerpolicy="no-referrer"></video><i>▶</i>`:`<img src="${esc(r.url)}" alt="" referrerpolicy="no-referrer">`}</button>`}).join('');
+ return `<div class="oc-msg ${m.who==='me'?'me':'her'}">${m.who==='me'?'':ORA('oc-av')}<div class="oc-b">${m.text?`<div>${ocTok(m.text)}</div>`:''}${md?`<div class="oc-ths">${md}</div>`:''}</div></div>`}
+function rTheater(){
+ const m=st.media;let body;
+ if(st.batch&&st.batch.left>0){body=`<div class="empty">${ORA('oc-big')}<div class="big">${st.batch.total>1?`Making ${st.batch.total-st.batch.left+1} of ${st.batch.total}`:'Working on it'}</div><div class="it">${esc(st.batch.model)} · <span class="u-gtime">0:00</span></div><div class="gbar"><i class="u-gbar"></i></div><div class="it u-gpct">Starting…</div><div class="it">Keep talking to me if you want. It lands right here.</div></div>`}
+ else if(m){
+  body=(m.type==='video'?`<video class="media" src="${m.url}" controls playsinline referrerpolicy="no-referrer" data-ctx="media" onerror="mediaErr(this)"></video><button class="snapb" data-a="snap" title="Save this frame" aria-label="Save this frame">${I('camera','')}<span>SNAPSHOT</span></button><button class="oc-cont" data-a="panel|ocont">CONTINUE ▸</button>`:m.type==='model'?mvTag(m.url,'media'):`<img class="media" src="${m.url}" alt="" referrerpolicy="no-referrer" data-ctx="media" draggable="false" onerror="mediaErr(this)">`)
+   +(st.joinPct!=null?`<div class="snapbar"><span class="u-jpct">Joining… ${st.joinPct}%</span></div>`:'')
+   +(m.type==='video'&&st.lastSnap&&st.lib.some(x=>x.id===st.lastSnap)?`<div class="snapbar"><span>Frame saved.</span><button class="pill sm" data-a="snapuse|ref">Add to Refs</button><button class="pill sm" data-a="snapuse|edit">Edit it</button><button class="pill sm" data-a="snapuse|x" aria-label="Hide">×</button></div>`:'');
+ }else body=`<div class="empty">${ORA('oc-big')}<div class="big">Tell me what you want</div><div class="it">Add photos with +, tag them @1 @2, then say it. Or tap the mic and just talk.</div><div class="row"><button class="pill" data-a="pickmedia">${I('upload')}Put a photo or video up</button><button class="pill" data-a="libpick|media">${I('library')}From Library</button></div></div>`;
+ const rs=st.results.length>1?`<span class="rstrip">${st.results.map((r,i)=>`<button class="pill sm${m&&m.url===r.url?' on':''}" data-a="res|${i}">${i+1}</button>`).join('')}</span>`:'';
+ const acts=m&&!(st.batch&&st.batch.left>0)?`<button class="pill sm" data-a="ocref" title="Add this to your refs">+ Ref</button><button class="pill sm fullbtn" data-a="full">${I('full')}Full</button><button class="pill sm" data-a="dlmedia">Save</button><button class="pill sm" data-a="clearmedia" aria-label="Clear the screen">×</button>`:'';
+ const h=`<div class="shead oc-head">${m&&st.dev==='m'?'':'<span class="stag">THE THEATER</span>'}${rs}<span class="oc-acts scroll">${acts}</span></div><div class="sbody">${body}</div>`;
+ $$('.u-screen').forEach(e=>{e.innerHTML=h;e.classList.toggle('gen',!!(st.batch&&st.batch.left>0))});
+ mediaDur();
+}
+function rChat(){
+ const mob=st.dev==='m',msgs=OC.msgs.slice(-40);
+ const th=msgs.length?msgs.map(ocBubble).join(''):`<div class="oc-msg her">${ORA('oc-av')}<div class="oc-b"><div>Hey Marc. Put a photo or video on the screen, add your refs, and tell me what you want. I'll pick the tool and run it.</div></div></div>`;
+ const dots=OC.busy?`<div class="oc-msg her">${ORA('oc-av')}<div class="oc-b"><span class="oc-dots"><i></i><i></i><i></i></span></div></div>`:'';
+ const scr=st.media&&st.media.type!=='model'?`<button class="ref oc-scr" data-a="ocref" title="Add what's on screen as a ref" style="${st.media.type==='image'?`background-image:url(${st.media.url})`:''}"><span>${st.media.type==='video'?'▶ ':''}+@</span></button>`:'';
+ const chips=st.refs.map((r,i)=>{const mm=refMeta(r);return `<button class="ref" data-a="octag|${i}" data-ctx="ref|${i}" style="${r.type==='image'?`background-image:url(${r.url})`:''}" title="Tag ${esc(tokFor(i))}"><span>${esc(mm.label||'@'+(i+1))}</span></button>`}).join('');
+ const row=`<div class="row scroll oc-chips"><button class="pill sm oc-tools" data-dd="octools">Tools<span class="car">▼</span></button><button class="pill sm" data-a="ocbig" aria-label="${OC.big?'Smaller chat':'Bigger chat'}">${OC.big?'Chat ▾':'Chat ▴'}</button>${scr}${chips}<button class="ref add" data-a="plus" aria-label="Add photos">+</button></div>`;
+ const box=`<div class="prow oc-prow"><div class="pbox"><div class="hlw"><div class="hlm" aria-hidden="true"></div><textarea class="pin hl" placeholder="Talk to the Oracle…" aria-label="Message the Oracle" rows="1"${mob?' readonly data-a="compose"':''}></textarea></div><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak">${I('mic','')}</button></div><button class="oc-send" data-a="ocsend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div>`;
+ $$('.u-deck').forEach(e=>{e.classList.add('oc');e.innerHTML=`<div class="oc-thread${OC.big?' big':''}">${th}${dots}</div>${row}${box}`});
+ $$('.pin').forEach(x=>{x.value=st.prompt;x.style.fontSize=mob?'16px':'';hlSync(x)});
+ ocScroll();fitStage();
+}
+const OCTOOLS=[
+ {v:'cont',label:'Continue this video',sub:'Same scene keeps going, joined into one video'},
+ {v:'snap',label:'Frame grab',sub:'Save this moment of the video as a photo'},
+ {v:'edit/remove-object',label:'Eraser (AI Remove)',sub:'Paint over it and it disappears'},
+ {v:'edit/generative-fill',label:'AI Fill',sub:'Paint an area, say what goes there. Add a ref photo with +'},
+ {v:'edit/magic-select',label:'Magic Select',sub:'Tap the thing you want to change'},
+ {v:'edit/outfit-swap',label:'Outfit Swap',sub:'Body and face stay locked'},
+ {v:'edit/body-fix',label:'Body Fix'},
+ {v:'edit/face-swap',label:'Face Swap'},
+ {v:'edit/sharpen-restore',label:'Sharpen & Restore'},
+ {v:'video/upscale-video',label:'Upscale Video'},
+ {v:'video/reference-video',label:'Reference Video (by hand)'},
+ {v:'all',label:'Find any tool…',sub:'Every tool in the app'}];
+function ocTool(v){
+ if(v==='cont'){if(!st.media||st.media.type!=='video'){toast('Put a video on the screen first.');return}panel('ocont');return}
+ if(v==='snap'){if(!st.media||st.media.type!=='video'){toast('Put a video on the screen first.');return}snapFrame();return}
+ if(v==='all'){panel('oracle');return}
+ if(TOOLS[v])setTool(v)}
+// what the Oracle can see
+function ocCtxText(){
+ const m=st.media,a=[];
+ a.push(m?`SCREEN: a ${m.type==='video'?'video'+(m.dur?` (${m.dur.toFixed(1)}s)`:''):'photo'}${m.name?` named "${String(m.name).slice(0,60)}"`:''}.`:'SCREEN: empty.');
+ if(st.refs.length)a.push('REFS: '+st.refs.map((r,i)=>{const mm=refMeta(r);return `${tokFor(i)} = ${r.type==='video'?'video':'photo'}${mm.label?` "${mm.label}"`:''}${mm.role&&mm.role!=='Any'?` (role: ${mm.role})`:''}`}).join('; ')+'.');else a.push('REFS: none.');
+ const vm=(VMODELS.find(x=>x.v===st.val.video.model)||{}).label;a.push(`Video settings: ${vm||'Wan 3.0 Prime'}, ${st.val.video.quality}, ${st.val.video.length}, ratio ${st.val.video.ratio}.`);
+ return a.join('\n')}
+async function ocThumb(item){try{const b=await (await fetch(item.url,{referrerPolicy:'no-referrer'})).blob();const bmp=await createImageBitmap(b);const k=Math.min(1,448/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}catch(e){return null}}
+async function ocImages(){const out=[],lab=[];
+ if(st.media&&st.media.type==='image'){const t=await ocThumb(st.media);if(t){out.push(t);lab.push('SCREEN')}}
+ for(const [i,r] of st.refs.entries()){if(out.length>=7)break;if(r.type!=='image')continue;const t=await ocThumb(r);if(t){out.push(t);lab.push(tokFor(i))}}
+ return{out,lab}}
+const ocNorm=t=>String(t||'').replace(/(\S)@/g,'$1 @').replace(/@\s*(?:ref(?:erence)?|image|img|photo|pic(?:ture)?)[\s_-]*(?:image|photo|pic)?[\s_-]*#?(\d{1,2})\b/gi,'@$1');
+function ocHistory(){return OC.msgs.slice(-11,-1).map(m=>({role:m.who==='me'?'user':'assistant',content:String(m.text||'').slice(0,1500)}))}
+function ocParse(s){if(!s)return null;if(typeof s==='object')return s;const t=String(s).replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
+function ocGuess(t){const s=t.toLowerCase(),m=st.media,num=(re,d)=>{const x=s.match(re);return x?+x[1]:d};
+ if(m&&m.type==='video'&&/(continue|extend|keep (it )?going|longer|more seconds|same scene)/.test(s))return{do:'continue',secs:num(/(\d+)\s*(?:more\s*)?s(?:ec|econds)?\b/,10),prompt:''};
+ if(/\b(video|animate|clip|dance|dancing|walk|walking|moving|motion)\b/.test(s))return{do:'video',mode:m&&m.type==='image'&&!st.refs.length?'first_frame':(st.refs.length||(m&&m.type==='image'))?'reference':'text',secs:num(/(\d+)\s*s(?:ec|econds)?\b/,0),prompt:t};
+ if(m&&m.type==='image')return{do:'edit',target:'screen',prompt:t};
+ if(st.refs.some(r=>r.type==='image')&&/\b(change|remove|replace|swap|put|take off|add)\b/.test(s)&&!/\b(new|create|generate|make me)\b/.test(s))return{do:'edit',target:'@1',prompt:t};
+ return{do:'image',prompt:t}}
+async function oracleSend(){
+ const raw=st.prompt.trim();if(!raw){toast('Say or type what you want first.');return}
+ if(OC.busy){toast('One sec, I\'m still on the last one.');return}
+ if(rec)try{rec.stop()}catch(e){}
+ const text=ocNorm(raw);ocSay('me',raw);st.prompt='';syncPrompt();OC.busy=true;rChat();
+ let plan=null,how='';
+ if(st.live&&st.engine){try{const im=await ocImages();
+  const r=await api('oracle',jpost({messages:ocHistory(),text,ctx:ocCtxText()+(im.lab.length?`\nATTACHED IMAGES, in order: ${im.lab.join(', ')}.`:''),images:im.out}));plan=ocParse(r.plan||r.content);how=r.model||''}catch(e){how='guess:'+(e.message||'')}}
+ if(!plan||!plan.do){plan=ocGuess(text);plan._guess=1}
+ OC.busy=false;
+ try{await ocDo(plan,text)}catch(e){ocSay('ora','That broke on my end: '+(e.message||e))}
+ rChat()}
+async function ocDo(p,text){
+ const say=String(p.say||'').slice(0,400),secs=Math.max(0,Math.min(30,Math.round(+p.secs||0)));
+ let prompt=ocNorm(String(p.prompt||'').trim()||text);
+ const refAt=t=>{const k=/^@?(\d{1,2})$/.exec(String(t||'').trim());if(!k)return -1;const i=+k[1]-1;return st.refs[i]?i:-1};
+ switch(p.do){
+  case 'chat':ocSay('ora',say||'Tell me a little more about what you want.');return;
+  case 'tool':ocSay('ora',say||'Opening it for you.');ocTool(p.tool);return;
+  case 'continue':{if(!st.media||st.media.type!=='video'){ocSay('ora','Put the video on the screen first, then tell me to keep it going.');return}
+   ocSay('ora',say||`Keeping it going${secs?' '+secs+' more seconds':''}. Same scene, no cuts.`);
+   return ocContinue({secs:secs||st.oc.cs,takes:+p.takes>=2?2:1,note:p.prompt&&!/^(continue|keep going)/i.test(p.prompt)?p.prompt:''})}
+  case 'edit':{let tgt=null;const i=refAt(p.target);
+   if(i>=0)tgt=st.refs[i];else if(st.media&&st.media.type==='image')tgt=st.media;else{const j=st.refs.findIndex(r=>r.type==='image');if(j>=0)tgt=st.refs[j]}
+   if(!tgt||tgt.type!=='image'){ocSay('ora','Put the photo you want changed on the screen first (or add it with +).');return}
+   if(p._guess&&!/same|nothing else|keep/i.test(prompt))prompt+=' Keep everything else in the photo exactly the same.';
+   const gm=ocImgModel(p.model,1+st.refs.length);ocSay('ora',say||'On it.');
+   return ocRun({sec:'edit',tool:'edit/quick-edit',media:{url:tgt.url,type:'image',name:tgt.name,id:tgt.id,remote:tgt.remote||null},model:gm,alt:gm==='grokie'?'sd5l':null,prompt:'This is image 1, the photo to edit. '+prompt,extra:()=>{st.val.edit.strength='75%'},done:'Here it is.'})}
+  case 'image':{const gm=ocImgModel(p.model,st.refs.length);ocSay('ora',say||'Making it now.');
+   return ocRun({sec:'image',tool:st.refs.some(r=>r.type==='image')&&/@\w/.test(prompt)?'image/20-ref-shot':'image/text-to-image',model:gm,alt:gm==='grokie'?'sd5l':null,prompt,done:'Here you go.'})}
+  case 'video':{const mode=p.mode==='first_frame'||p.mode==='text'?p.mode:'reference';
+   const tool=mode==='first_frame'?'video/image-to-video':mode==='text'?'video/text-to-video':'video/reference-video';
+   if(mode==='first_frame'&&!(st.media&&st.media.type==='image')&&!st.refs.some(r=>r.type==='image')){ocSay('ora','Put the photo to animate on the screen first.');return}
+   if(mode==='reference'&&!st.refs.length&&!(st.media&&st.media.type==='image')){ocSay('ora','Add the photos of who should be in it with + first, then tell me the scene.');return}
+   const vm=VMODELS.find(x=>x.v===st.val.video.model)||{},needR=mode==='reference'&&!vm.r2v;ocSay('ora',say||'Rolling. It takes a few minutes.');
+   return ocRun({sec:'video',tool,prompt,model:needR?'wan30p':null,extra:()=>{if(secs)st.val.video.length=secs+'s'},done:'Your video is in.'})}
+  default:ocSay('ora',say||"I didn't catch that. Say it another way?")}}
+function ocImgModel(want,n){const w=String(want||'').toLowerCase();if(/seedream|sd/.test(w))return 'sd5l';if(/wan/.test(w))return 'wan27i';if(/qwen/.test(w))return 'qwen2';if(n>7)return 'sd5l';return 'grokie'}
+async function ocRun(c){
+ const keep={str:st.val.edit.strength,model:st.val[c.sec]&&st.val[c.sec].model,len:st.val.video.length,q:st.val.video.quality,opt:{...st.opt},tool:st.tool,sec:st.sec};
+ c.restore=()=>{st.val.edit.strength=keep.str;if(c.model&&st.val[c.sec])st.val[c.sec].model=keep.model;st.val.video.length=keep.len;st.val.video.quality=keep.q;for(const k of ['xmode','xfrom','xjoin','xtakes'])st.opt[k]=keep.opt[k];LS.set('val',st.val)};
+ st.sec=c.sec;st.tool=c.tool;if(c.media!==undefined){st.media=c.media;st.editRef=null}
+ if(c.model&&st.val[c.sec])st.val[c.sec].model=c.model;if(c.extra)c.extra();
+ st.prompt=c.prompt;st.oraJob={say:c.done||'',cfg:c};
+ const n0=st.jobs.length;st.lastToast='';
+ await send();
+ if(st.open==='confirm'){OC.wait={c,n0};return}
+ ocAfter(c,n0)}
+function ocAfter(c,n0,cancel){
+ const started=st.jobs.length>n0;st.prompt='';st.oraJob=null;c.restore&&c.restore();syncPrompt();
+ if(cancel){ocSay('ora','Okay, I held off. Nothing was charged.');return}
+ if(!started)ocSay('ora',"That one didn't start. "+(st.lastToast||''));else if(st.screen==='home')rTheater()}
+async function ocResume(fn){const w=OC.wait;OC.wait=null;if(!w)return fn();st.oraJob={say:w.c.done||'',cfg:w.c};await fn();if(st.open==='confirm'){OC.wait=w;return}ocAfter(w.c,w.n0)}
+function ocLanded(job,ok){
+ const o=job.ora;if(!o)return;
+ if(ok){ocSay('ora',(job.join?'Here\'s the new part. Joining it onto your clip now…':o.say)||'Done.',{media:(job.items||[]).map(ocPtr)});return}
+ const err=String(job.error||job.status||'failed').slice(0,160),c=o.cfg;
+ if(c&&c.alt&&!c.retried){const al=(IMODELS.find(x=>x.v===c.alt)||{}).label||'another model';ocSay('ora',`${job.model} wouldn't do that one (${err}). Running it on ${al} instead.`);setTimeout(()=>ocRun({...c,model:c.alt,alt:null,retried:1}),300);return}
+ ocSay('ora',`That didn't work: ${err}`)}
+// Continue: same scene keeps going, joined into one video
+function ocContQuote(){const k={sec:st.sec,tool:st.tool,len:st.val.video.length,q:st.val.video.quality,xm:st.opt.xmode};
+ try{st.sec='video';st.tool='video/extend-wan-3-0';st.val.video.length=st.oc.cs+'s';st.val.video.quality=st.oc.cq||k.q;st.opt.xmode=st.oc.cm;const q=quote();return q?q.total*(st.oc.ct>=2?2:1):null}
+ finally{st.sec=k.sec;st.tool=k.tool;st.val.video.length=k.len;st.val.video.quality=k.q;st.opt.xmode=k.xm}}
+async function ocContinue(o){
+ if(!st.media||st.media.type!=='video'){ocSay('ora','Put the video on the screen first.');return}
+ const c=st.oc,secs=Math.max(2,Math.min(30,Math.round(o.secs||c.cs||10))),from=o.from||c.cf||'end',note=String(o.note||'').trim();
+ const prompt='Continue this exact scene as one continuous shot. Same camera angle, framing and lens, same people, same outfits, same location, same lighting and colors. No cuts, no scene change, no new people, no zoom or camera move unless asked. '+(note||'Keep the action going naturally, moving the same way it already was.');
+ return ocRun({sec:'video',tool:'video/extend-wan-3-0',prompt,media:{...st.media},done:'Here\'s the next part.',extra:()=>{st.val.video.length=secs+'s';if(c.cq)st.val.video.quality=c.cq;st.opt.xmode=o.mode||c.cm||'exact';st.opt.xfrom=from;st.opt.xjoin=from==='end'?'on':'off';st.opt.xtakes=(o.takes||c.ct)>=2?2:1}})}
+PANELS.ocont=()=>{const c=st.oc;if(!c.cq)c.cq=st.val.video.quality||'480p';const est=ocContQuote();
+ const pills=(k,arr,fmt)=>arr.map(x=>`<button class="pill${c[k]===x?' on':''}" data-a="ocset|${k}|${x}">${fmt?fmt(x):x}</button>`).join('');
+ return `<h2>Continue this video</h2><p class="sub">Same scene, same camera, no cuts. I grab the sharpest frame at the very end, make the next part from it with Wan 3.0 Prime, then join it onto your clip so you get one video.</p>
+ <div class="oc-f"><b>More seconds</b><div class="prow2">${pills('cs',[5,10,15,20,30],x=>'+'+x+'s')}</div></div>
+ <div class="oc-f"><b>Takes</b><div class="prow2">${pills('ct',[1,2],x=>x===1?'1 take':'2 takes, I pick the best')}</div></div>
+ <div class="oc-f"><b>Hand-off</b><div class="prow2">${pills('cm',['exact','faces'],x=>x==='exact'?'Seamless: starts on the exact frame':'Lock faces: uses your refs too')}</div></div>
+ <div class="oc-f"><b>Start from</b><div class="prow2">${pills('cf',['end','here'],x=>x==='end'?'The end (joins into one video)':'Where it\'s paused (no join)')}</div></div>
+ <div class="oc-f"><b>Quality</b><div class="prow2">${pills('cq',['480p','720p','1080p'])}</div></div>
+ <div class="oc-f"><b>What happens next</b> <small>Leave it empty to keep the same thing going.</small><textarea id="ocnote" class="field oc-note" rows="2" placeholder="Same moves, she keeps dancing, camera stays put">${esc(c.note||'')}</textarea></div>
+ <div class="prow2"><button class="btn" data-a="ocgo">Continue ▸${est!=null?' ~'+money(est):''}</button><span class="sub">You see the exact price again before anything is charged.</span></div>`};
+const OCA={
+ ocsend:()=>oracleSend(),
+ ocbig:()=>{OC.big=!OC.big;rChat()},
+ ocref:()=>{const m=st.media;if(!m)return;if(st.refs.some(r=>r.id&&r.id===m.id)){toast('Already in your refs.');return}if(st.refs.length>=20){toast('20 references max.');return}st.refs.push({id:m.id,url:m.url,type:m.type,name:m.name,remote:m.remote||null});render();toast(`Added as ${tokFor(st.refs.length-1)}.`)},
+ octag:v=>{const i=+v;if(!st.refs[i])return;const tok=tokFor(i);st.prompt=(st.prompt.replace(/\s*$/,'')+(st.prompt.trim()?' ':'')+tok+' ');syncPrompt();if(st.dev!=='m'){const p=$('.frame.on .pin');p&&p.focus()}},
+ ocshow:v=>{const [mid,k]=v.split('|'),m=OC.msgs.find(x=>x.id===mid),r=m&&ocMedia((m.media||[])[+k]);if(!r){toast('That file is gone from your Library.');return}st.media=r;st.editRef=null;render()},
+ ocset:v=>{const [k,x]=v.split('|');const n=$('#ocnote');if(n)st.oc.note=n.value;st.oc[k]=/^\d+$/.test(x)?+x:x;LS.set('occ',{...st.oc,note:''});panel('ocont')},
+ ocgo:()=>{const n=$('#ocnote');st.oc.note=n?n.value:'';closePanel();const c=st.oc;ocSay('me',`Keep it going +${c.cs}s${c.ct>1?', 2 takes':''}${c.note?': '+c.note:''}`);ocSay('ora',c.cf==='end'?'On it. Same scene, then I join it onto your clip.':'On it, starting from where you paused.');ocContinue({secs:c.cs,takes:c.ct,note:c.note,mode:c.cm,from:c.cf}).then(()=>{st.oc.note=''})}
+};
+// keep what's on screen, your refs and your chat when the phone reloads the app
+function wsSave(){clearTimeout(wsSave.t);wsSave.t=setTimeout(()=>{if(!st.dbReady)return;LS.set('ws',{media:ocPtr(st.media&&st.media.type!=='model'?st.media:null),refs:st.refs.map(ocPtr),results:st.results.slice(0,8).map(ocPtr)})},400)}
+function wsLoad(){const w=LS.get('ws',null);if(!w)return;if(!st.media&&w.media)st.media=ocMedia(w.media);if(!st.refs.length&&Array.isArray(w.refs))st.refs=w.refs.map(ocMedia).filter(Boolean);if(!st.results.length&&Array.isArray(w.results))st.results=w.results.map(ocMedia).filter(Boolean)}
+// show real errors instead of a frozen screen
+function ocErr(m,src){try{m=String(m||'');if(!m||/ResizeObserver|^Script error/i.test(m))return;const l=LS.get('errs',[]);l.push({t:Date.now(),m:m.slice(0,300),s:src||''});LS.set('errs',l.slice(-30));toast('Something broke: '+m.slice(0,110))}catch(e){}}
+addEventListener('error',e=>{if(e&&e.message)ocErr(e.message,(e.filename||'').slice(-30)+':'+(e.lineno||''))});
+addEventListener('unhandledrejection',e=>{const r=e&&e.reason;const m=r&&(r.message||String(r));if(m&&!/play\(\)|pause\(\)|AbortError|NotAllowedError/i.test(m))ocErr(m,'promise')});
+const grokTags=p=>String(p).replace(/\b[Ii]mages ((?:\d+(?:,\s*|\s+and\s+)?)+)/g,(x,l)=>l.split(/,\s*|\s+and\s+/).filter(Boolean).map(n=>`<IMAGE_${+n-1}>`).join(', ')).replace(/\b[Ii]mage (\d+)/g,(x,n)=>`<IMAGE_${+n-1}>`);
+function sharpness(v){try{const w=160,h=Math.max(1,Math.round(160*v.videoHeight/(v.videoWidth||1))),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,w,h);const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];let a=0,b=0,n=0;for(let y=1;y<h-1;y++)for(let k=1;k<w-1;k++){const i=y*w+k,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];a+=l;b+=l*l;n++}return n?b/n-(a/n)**2:0}catch(e){return 0}}
+
 /* ---------- start ---------- */
 const h0=location.hash.slice(1);st.screen=h0==='create'?'create':'home';
 layout();render();boot();if(h0==='gta')setTimeout(gtaOpen,0);
 (async()=>{await idb();if(!db)return;
  const libs=await dbAll('lib')||[];st.lib=libs.sort((a,b)=>b.added-a.added).map(x=>({...x,url:x.blob?URL.createObjectURL(x.blob):x.remote}));
  const songs=await dbAll('songs')||[];st.songs=songs.sort((a,b)=>a.added-b.added).map(x=>({...x,url:URL.createObjectURL(x.blob)}));
- st.dbReady=true;rTop();syncSoon(2500);
+ st.dbReady=true;wsLoad();render();syncSoon(2500);
 })();
 }
 </script>
