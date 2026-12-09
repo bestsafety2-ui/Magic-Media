@@ -443,6 +443,12 @@ body.drag #app::after{content:'Drop to add';position:fixed;inset:12px;border:3px
 #comp .cf{flex-wrap:wrap;row-gap:8px}
 #compw.oc #comp .cf [data-a="sprompt"],#compw.oc #comp .cf [data-a="panel|prompts"]{display:none}
 .oc-head .stag{white-space:nowrap}
+.oc-in{display:block;width:100%;margin-top:8px}
+.st-sc{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(185,138,74,.3)}
+.st-sc .oc-th{width:64px;height:64px;flex:none}
+.st-scb{flex:1;font-size:15px}.st-scb b{font:700 13px Cinzel,serif;color:var(--wine)}.st-scb small{color:var(--soft)}
+.st-scb .prow2{margin-top:6px}
+.st-cast{display:inline-block;width:52px;height:52px;flex:none}
 </style>
 </head>
 <body>
@@ -1437,7 +1443,7 @@ async function send(force){
    let r;try{r=await api('generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model,input,est:each,cap:st.cap,recent:recentSpend()})})}
    catch(e){if(!M.alt&&ALT[model]&&!(e.data&&e.data.stop)&&/model|not found|exist|support|invalid/i.test(e.message||'')){M.alt=1;model=ALT[model];M.q.model=model;i--;continue}if(e.data&&e.data.stop){if(e.data.balance!=null){st.bal=e.data.balance;rBal()}if(!M.jobs.length){st.batch=null;rScreen();st.pend={Q,PI,blocked:e.message};panel('confirm');return}toast(e.message);break}throw e}
    if(i===0){M.b0=r.b0??null;for(const o of meas.splice(0)){if(o.b1==null&&M.b0!=null&&M.b0<o.b0-.0005)o.b1=M.b0;else if(o.b1==null)o.dirty=1}}
-   const job={n:++jobN,ora:st.oraJob||null,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now(),est:each,M,ekey:expKey(kind,model,Q&&Q.res),eunits:kind==='video'?Math.max(1,(Q&&Q.secs)||5):1,exp:st.batch&&st.batch.exp,src:sec==='edit'&&st.media?{url:st.media.url,type:st.media.type}:null,pick:ASPX[id]&&ASPX[id].pick||null,lname:sec==='edit'&&SPX[id]&&SPX[id].lname||null,post:SPX[id]&&SPX[id].post||null,ares:!!(ASPX[id]&&ASPX[id].ares),join:id==='video/extend-wan-3-0'&&st.opt.xjoin!=='off'&&st.media?{...st.media}:null};st.jobs.push(job);M.jobs.push(job);
+   const job={n:++jobN,ora:st.oraJob||null,pid:r.id,tool:t.name,model:label,prompt:st.prompt.trim(),status:'processing',outputs:[],kind,t0:Date.now(),est:each,M,ekey:expKey(kind,model,Q&&Q.res),eunits:kind==='video'?Math.max(1,(Q&&Q.secs)||5):1,exp:st.batch&&st.batch.exp,src:sec==='edit'&&st.media?{url:st.media.url,type:st.media.type}:null,pick:ASPX[id]&&ASPX[id].pick||null,lname:sec==='edit'&&SPX[id]&&SPX[id].lname||null,post:SPX[id]&&SPX[id].post||null,ares:!!(ASPX[id]&&ASPX[id].ares),join:id==='video/extend-wan-3-0'&&st.opt.xjoin!=='off'&&st.media?{...(st.joinTo||st.media)}:null};st.jobs.push(job);M.jobs.push(job);
    const l=LS.get('spend',[]);l.push({t:Date.now(),a:each,m:label,k:M.k});LS.set('spend',l.slice(-2000));
    poll(job);
   }
@@ -1737,7 +1743,7 @@ async function joinAfter0(job){const a=job.join,b=job.items[0];st.joinPct=1;rScr
   toast(FFU?'Joining the two clips\u2026':'Joining the two clips. The first time loads the joiner (about 30 MB).');
   const d=await ffJoin(await get(a),await get(b),(p,re)=>{st.joinPct=Math.round(p);const e=$('.u-jpct');if(e)e.textContent=re?'Re-encoding to match the clips\u2026':`Joining\u2026 ${st.joinPct}%`});
   const blob=new Blob([d.out],{type:'video/mp4'}),it=blobItem(new File([blob],`Extended ${new Date().toLocaleString()}.mp4`,{type:'video/mp4'}),'Creations');await saveLib(it);if(job.hid)histOut(job.hid,it.id);
-  const mi={url:it.url,type:'video',name:it.name,id:it.id};st.results.unshift(mi);st.media={...mi};st.joinPct=null;render();if(job.ora)ocSay('ora','Joined into one video. It\u2019s on the screen.',{media:[ocPtr(it)]});toast(d.copy?'Joined into one video. Saved to Library \u203a Creations.':'Joined (re-encoded, no sound). Saved to Library \u203a Creations.')}
+  const mi={url:it.url,type:'video',name:it.name,id:it.id};st.results.unshift(mi);st.media={...mi};st.joinPct=null;render();storyJoined(job,it);if(job.ora)ocSay('ora','Joined into one video. It\u2019s on the screen.',{media:[ocPtr(it)]});toast(d.copy?'Joined into one video. Saved to Library \u203a Creations.':'Joined (re-encoded, no sound). Saved to Library \u203a Creations.')}
  catch(e){st.joinPct=null;rScreen();if(job.ora)ocSay('ora','The new part is done, but joining failed ('+(e.message||e)+'). Both clips are in your Library.');toast('The new clip is done, but joining failed: '+(e.message||e)+'. Both clips are in your Library.')}}
 
 /* ---------- free photo tools: reference sheet, vector, print, embroidery colors, stickers ---------- */
@@ -2021,9 +2027,9 @@ async function syncNow(){
    meta.push(m);if(meta.length>=40)idx=await api('vmeta',jpost({items:meta.splice(0)}))}
   for(const id of gone)meta.push({id,del:1,t:Date.now()});
   const docs=(arr,map,tk)=>arr.filter(d=>{const r=(map||{})[d.id];return d.id&&(!r||(d[tk]||0)>(r.t||0))}).map(d=>({...d,t:d[tk]||0}));
-  const chars=docs(st.chars,idx.chars,'t'),notes=docs([...st.notes,...LS.get('ndelt',[])],idx.notes,'updated'),sp=docs(st.sp,idx.sp,'t'),hist=docs(st.hist.slice(0,150),idx.hist,'t'),packs=docs(st.packs,idx.packs,'t'),recipes=docs(st.recipes,idx.recipes,'t');
+  const chars=docs(st.chars,idx.chars,'t'),notes=docs([...st.notes,...LS.get('ndelt',[])],idx.notes,'updated'),sp=docs(st.sp,idx.sp,'t'),stories=docs(st.stories,idx.stories,'t'),hist=docs(st.hist.slice(0,150),idx.hist,'t'),packs=docs(st.packs,idx.packs,'t'),recipes=docs(st.recipes,idx.recipes,'t');
   const pn=prefsNow(),ph=JSON.stringify(pn),blank=!pn.folders.length&&!pn.playlists.length&&!Object.keys(pn.refmeta).length&&!pn.voices.length,prefs=ph!==LS.get('prefsh','')&&!blank?{...pn,t:Date.now()}:null;
-  if(meta.length||chars.length||notes.length||prefs||sp.length||hist.length||packs.length||recipes.length){idx=await api('vmeta',jpost({items:meta,chars,notes,prefs,sp,hist,packs,recipes}));LS.set('vdel',LS.get('vdel',[]).filter(x=>!gone.includes(x)));LS.set('ndelt',[]);if(prefs){LS.set('prefst',prefs.t);LS.set('prefsh',ph)}}
+  if(meta.length||stories.length||chars.length||notes.length||prefs||sp.length||hist.length||packs.length||recipes.length){idx=await api('vmeta',jpost({items:meta,chars,notes,prefs,stories,sp,hist,packs,recipes}));LS.set('vdel',LS.get('vdel',[]).filter(x=>!gone.includes(x)));LS.set('ndelt',[]);if(prefs){LS.set('prefst',prefs.t);LS.set('prefsh',ph)}}
   await pullAll(idx);SY.t=Date.now();
  }catch(e){SY.err=e.message||'Could not reach your storage'}
  SY.busy=false;sySet('');if(SY.again){SY.again=false;syncSoon(1500)}}
@@ -2045,7 +2051,7 @@ async function pullAll(idx){
   changed=true;if(i%4===0){rTop();if((st.open==='library'||st.open==='dj')&&!edit())panel(st.open)}}
  for(const c of Object.values(idx.chars||{})){const l=st.chars.find(x=>x.id===c.id);if(!l||(c.t||0)>(l.t||0)){st.chars=st.chars.filter(x=>x.id!==c.id).concat([c]);changed=true}}
  LS.set('chars',st.chars);
- for(const [k,lk] of [['sp','sprompts'],['hist','hist'],['packs','packs'],['recipes','recipes']]){let ch=0;for(const d of Object.values(idx[k]||{})){const l=st[k].find(x=>x.id===d.id);if(!l||(d.t||0)>(l.t||0)){st[k]=st[k].filter(x=>x.id!==d.id).concat([d]);ch=1}}if(ch){st[k].sort((a,b)=>b.t-a.t);LS.set(lk,st[k]);changed=true}}
+ for(const [k,lk] of [['sp','sprompts'],['hist','hist'],['packs','packs'],['recipes','recipes'],['stories','stories']]){let ch=0;for(const d of Object.values(idx[k]||{})){const l=st[k].find(x=>x.id===d.id);if(!l||(d.t||0)>(l.t||0)){st[k]=st[k].filter(x=>x.id!==d.id).concat([d]);ch=1}}if(ch){st[k].sort((a,b)=>b.t-a.t);LS.set(lk,st[k]);changed=true}}
  for(const n of Object.values(idx.notes||{})){const l=st.notes.find(x=>x.id===n.id);if(n.del){if(l&&(n.t||0)>=(l.updated||0)){st.notes=st.notes.filter(x=>x.id!==n.id);changed=true}continue}
   if(!l||(n.t||0)>(l.updated||0)){st.notes=st.notes.filter(x=>x.id!==n.id).concat([{id:n.id,title:n.title||'',body:n.body||'',updated:n.t||0}]);changed=true}}
  st.notes.sort((a,b)=>b.updated-a.updated);LS.set('notes',st.notes);if(!st.notes.some(n=>n.id===st.noteId))st.noteId=(st.notes[0]||{}).id||null;
@@ -2574,7 +2580,7 @@ function rTheater(){
  }else body=`<div class="empty">${ORA('oc-big')}<div class="big">Tell me what you want</div><div class="it">Add photos with +, tag them @1 @2, then say it. Or tap the mic and just talk.</div><div class="row"><button class="pill" data-a="pickmedia">${I('upload')}Put a photo or video up</button><button class="pill" data-a="libpick|media">${I('library')}From Library</button></div></div>`;
  const rs=st.results.length>1?`<span class="rstrip">${st.results.map((r,i)=>`<button class="pill sm${m&&m.url===r.url?' on':''}" data-a="res|${i}">${i+1}</button>`).join('')}</span>`:'';
  const acts=m&&!(st.batch&&st.batch.left>0)?`<button class="pill sm" data-a="ocref" title="Add this to your refs">+ Ref</button><button class="pill sm fullbtn" data-a="full">${I('full')}Full</button><button class="pill sm" data-a="dlmedia">Save</button><button class="pill sm" data-a="clearmedia" aria-label="Clear the screen">×</button>`:'';
- const h=`<div class="shead oc-head">${m&&st.dev==='m'?'':'<span class="stag">THE THEATER</span>'}${rs}<span class="oc-acts scroll">${acts}</span></div><div class="sbody">${body}</div>`;
+ const h=`<div class="shead oc-head">${m&&st.dev==='m'?'':`<span class="stag">${curStory()?'STORY · <b>'+esc(curStory().name)+'</b> · '+(curStory().scenes||[]).length+' SCENES':'THE THEATER'}</span>`}${rs}<span class="oc-acts scroll">${acts}</span></div><div class="sbody">${body}</div>`;
  $$('.u-screen').forEach(e=>{e.innerHTML=h;e.classList.toggle('gen',!!(st.batch&&st.batch.left>0))});
  mediaDur();
 }
@@ -2584,7 +2590,7 @@ function rChat(){
  const dots=OC.busy?`<div class="oc-msg her">${ORA('oc-av')}<div class="oc-b"><span class="oc-dots"><i></i><i></i><i></i></span></div></div>`:'';
  const scr=st.media&&st.media.type!=='model'?`<button class="ref oc-scr" data-a="ocref" title="Add what's on screen as a ref" style="${st.media.type==='image'?`background-image:url(${st.media.url})`:''}"><span>${st.media.type==='video'?'▶ ':''}+@</span></button>`:'';
  const chips=st.refs.map((r,i)=>{const mm=refMeta(r);return `<button class="ref" data-a="octag|${i}" data-ctx="ref|${i}" style="${r.type==='image'?`background-image:url(${r.url})`:''}" title="Tag ${esc(tokFor(i))}"><span>${esc(mm.label||'@'+(i+1))}</span></button>`}).join('');
- const row=`<div class="row scroll oc-chips"><button class="pill sm oc-tools" data-dd="octools">Tools<span class="car">▼</span></button><button class="pill sm" data-a="ocbig" aria-label="${OC.big?'Smaller chat':'Bigger chat'}">${OC.big?'Chat ▾':'Chat ▴'}</button>${scr}${chips}<button class="ref add" data-a="plus" aria-label="Add photos">+</button></div>`;
+ const row=`<div class="row scroll oc-chips"><button class="pill sm oc-tools" data-dd="octools">Tools<span class="car">▼</span></button><button class="pill sm" data-a="ocbig" aria-label="${OC.big?'Smaller chat':'Bigger chat'}">${OC.big?'Chat ▾':'Chat ▴'}</button><button class="pill sm${curStory()?' on':''}" data-a="story">${curStory()?'\u{1F3AC} '+esc(curStory().name.slice(0,18)):'Story'}</button>${scr}${chips}<button class="ref add" data-a="plus" aria-label="Add photos">+</button></div>`;
  const box=`<div class="prow oc-prow"><div class="pbox"><div class="hlw"><div class="hlm" aria-hidden="true"></div><textarea class="pin hl" placeholder="Talk to the Oracle…" aria-label="Message the Oracle" rows="1"${mob?' readonly data-a="compose"':''}></textarea></div><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak">${I('mic','')}</button></div><button class="oc-send" data-a="ocsend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div>`;
  $$('.u-deck').forEach(e=>{e.classList.add('oc');e.innerHTML=`<div class="oc-thread${OC.big?' big':''}">${th}${dots}</div>${row}${box}`});
  $$('.pin').forEach(x=>{x.value=st.prompt;x.style.fontSize=mob?'16px':'';hlSync(x)});
@@ -2614,6 +2620,7 @@ function ocCtxText(){
  a.push(m?`SCREEN: a ${m.type==='video'?'video'+(m.dur?` (${m.dur.toFixed(1)}s)`:''):'photo'}${m.name?` named "${String(m.name).slice(0,60)}"`:''}.`:'SCREEN: empty.');
  if(st.refs.length)a.push('REFS: '+st.refs.map((r,i)=>{const mm=refMeta(r);return `${tokFor(i)} = ${r.type==='video'?'video':'photo'}${mm.label?` "${mm.label}"`:''}${mm.role&&mm.role!=='Any'?` (role: ${mm.role})`:''}`}).join('; ')+'.');else a.push('REFS: none.');
  const vm=(VMODELS.find(x=>x.v===st.val.video.model)||{}).label;a.push(`Video settings: ${vm||'Wan 3.0 Prime'}, ${st.val.video.quality}, ${st.val.video.length}, ratio ${st.val.video.ratio}.`);
+ const S=curStory();if(S)a.push(storyCtx(S));
  return a.join('\n')}
 async function ocThumb(item){try{const b=await (await fetch(item.url,{referrerPolicy:'no-referrer'})).blob();const bmp=await createImageBitmap(b);const k=Math.min(1,448/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}catch(e){return null}}
 async function ocImages(){const out=[],lab=[];
@@ -2624,6 +2631,7 @@ const ocNorm=t=>String(t||'').replace(/(\S)@/g,'$1 @').replace(/@\s*(?:ref(?:ere
 function ocHistory(){return OC.msgs.slice(-11,-1).map(m=>({role:m.who==='me'?'user':'assistant',content:String(m.text||'').slice(0,1500)}))}
 function ocParse(s){if(!s)return null;if(typeof s==='object')return s;const t=String(s).replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
 function ocGuess(t){const s=t.toLowerCase(),m=st.media,num=(re,d)=>{const x=s.match(re);return x?+x[1]:d};
+ if(curStory()&&!/\b(photo|picture|image|pic)\b/.test(s))return{do:'scene',prompt:t,beat:t,secs:num(/(\d+)\s*s(?:ec|econds)?\b/,0)};
  if(m&&m.type==='video'&&/(continue|extend|keep (it )?going|longer|more seconds|same scene)/.test(s))return{do:'continue',secs:num(/(\d+)\s*(?:more\s*)?s(?:ec|econds)?\b/,10),prompt:''};
  if(/\b(video|animate|clip|dance|dancing|walk|walking|moving|motion)\b/.test(s))return{do:'video',mode:m&&m.type==='image'&&!st.refs.length?'first_frame':(st.refs.length||(m&&m.type==='image'))?'reference':'text',secs:num(/(\d+)\s*s(?:ec|econds)?\b/,0),prompt:t};
  if(m&&m.type==='image')return{do:'edit',target:'screen',prompt:t};
@@ -2645,6 +2653,8 @@ async function ocDo(p,text){
  const say=String(p.say||'').slice(0,400),secs=Math.max(0,Math.min(30,Math.round(+p.secs||0)));
  let prompt=ocNorm(String(p.prompt||'').trim()||text);
  const refAt=t=>{const k=/^@?(\d{1,2})$/.exec(String(t||'').trim());if(!k)return -1;const i=+k[1]-1;return st.refs[i]?i:-1};
+ if(p.do==='story'){const S=storyNew({name:p.name||'New story',place:p.place||'',look:p.look||''});ocSay('ora',say||`"${S.name}" is started. ${S.cast.length?'Your refs are the cast.':'Add your cast photos with +, then tap Story › Use my current refs.'}`);render();if(p.prompt&&String(p.prompt).trim())return storyScene({prompt:p.prompt,beat:p.beat||p.prompt,secs});return}
+ if(curStory()&&['scene','video','continue'].includes(p.do)){ocSay('ora',say||'Rolling.');return storyScene({prompt:p.prompt||text,beat:p.beat||p.prompt||text,mode:['seamless','beat'].includes(p.mode)?p.mode:'auto',secs,takes:p.takes})}
  switch(p.do){
   case 'chat':ocSay('ora',say||'Tell me a little more about what you want.');return;
   case 'tool':ocSay('ora',say||'Opening it for you.');ocTool(p.tool);return;
@@ -2668,8 +2678,8 @@ async function ocDo(p,text){
   default:ocSay('ora',say||"I didn't catch that. Say it another way?")}}
 function ocImgModel(want,n){const w=String(want||'').toLowerCase();if(/seedream|sd/.test(w))return 'sd5l';if(/wan/.test(w))return 'wan27i';if(/qwen/.test(w))return 'qwen2';if(n>7)return 'sd5l';return 'grokie'}
 async function ocRun(c){
- const keep={str:st.val.edit.strength,model:st.val[c.sec]&&st.val[c.sec].model,len:st.val.video.length,q:st.val.video.quality,opt:{...st.opt},tool:st.tool,sec:st.sec};
- c.restore=()=>{st.val.edit.strength=keep.str;if(c.model&&st.val[c.sec])st.val[c.sec].model=keep.model;st.val.video.length=keep.len;st.val.video.quality=keep.q;for(const k of ['xmode','xfrom','xjoin','xtakes'])st.opt[k]=keep.opt[k];LS.set('val',st.val)};
+ const keep={cnt:st.val.video.count,str:st.val.edit.strength,model:st.val[c.sec]&&st.val[c.sec].model,len:st.val.video.length,q:st.val.video.quality,opt:{...st.opt},tool:st.tool,sec:st.sec};
+ c.restore=()=>{st.joinTo=null;st.val.video.count=keep.cnt;st.val.edit.strength=keep.str;if(c.model&&st.val[c.sec])st.val[c.sec].model=keep.model;st.val.video.length=keep.len;st.val.video.quality=keep.q;for(const k of ['xmode','xfrom','xjoin','xtakes'])st.opt[k]=keep.opt[k];LS.set('val',st.val)};
  st.sec=c.sec;st.tool=c.tool;if(c.media!==undefined){st.media=c.media;st.editRef=null}
  if(c.model&&st.val[c.sec])st.val[c.sec].model=c.model;if(c.extra)c.extra();
  st.prompt=c.prompt;st.oraJob={say:c.done||'',cfg:c};
@@ -2684,6 +2694,7 @@ function ocAfter(c,n0,cancel){
 async function ocResume(fn){const w=OC.wait;OC.wait=null;if(!w)return fn();st.oraJob={say:w.c.done||'',cfg:w.c};await fn();if(st.open==='confirm'){OC.wait=w;return}ocAfter(w.c,w.n0)}
 function ocLanded(job,ok){
  const o=job.ora;if(!o)return;
+ if(ok&&o.cfg&&o.cfg.story)storyLanded(job);
  if(ok){ocSay('ora',(job.join?'Here\'s the new part. Joining it onto your clip now…':o.say)||'Done.',{media:(job.items||[]).map(ocPtr)});return}
  const err=String(job.error||job.status||'failed').slice(0,160),c=o.cfg;
  if(c&&c.alt&&!c.retried){const al=(IMODELS.find(x=>x.v===c.alt)||{}).label||'another model';ocSay('ora',`${job.model} wouldn't do that one (${err}). Running it on ${al} instead.`);setTimeout(()=>ocRun({...c,model:c.alt,alt:null,retried:1}),300);return}
@@ -2725,6 +2736,110 @@ addEventListener('error',e=>{if(e&&e.message)ocErr(e.message,(e.filename||'').sl
 addEventListener('unhandledrejection',e=>{const r=e&&e.reason;const m=r&&(r.message||String(r));if(m&&!/play\(\)|pause\(\)|AbortError|NotAllowedError/i.test(m))ocErr(m,'promise')});
 const grokTags=p=>String(p).replace(/\b[Ii]mages ((?:\d+(?:,\s*|\s+and\s+)?)+)/g,(x,l)=>l.split(/,\s*|\s+and\s+/).filter(Boolean).map(n=>`<IMAGE_${+n-1}>`).join(', ')).replace(/\b[Ii]mage (\d+)/g,(x,n)=>`<IMAGE_${+n-1}>`);
 function sharpness(v){try{const w=160,h=Math.max(1,Math.round(160*v.videoHeight/(v.videoWidth||1))),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,w,h);const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];let a=0,b=0,n=0;for(let y=1;y<h-1;y++)for(let k=1;k<w-1;k++){const i=y*w+k,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];a+=l;b+=l*l;n++}return n?b/n-(a/n)**2:0}catch(e){return 0}}
+/* ---------- Story Mode: a story with a cast, a place and a log, told scene by scene ---------- */
+st.stories=LS.get('stories',[]);st.story=LS.get('story',null);
+const liveStories=()=>st.stories.filter(s=>s&&!s.del);
+const curStory=()=>liveStories().find(s=>s.id===st.story)||null;
+function saveStories(){LS.set('stories',st.stories);LS.set('story',st.story);syncSoon(3000)}
+function touch(S){S.t=Date.now();saveStories()}
+const sceneTake=sc=>sc&&sc.takes&&sc.takes[sc.pick||0]||null;
+function castRefs(S){return (S.cast||[]).map(ocMedia).filter(Boolean)}
+function storyOpen(id){const S=liveStories().find(x=>x.id===id);if(!S)return;st.story=S.id;LS.set('story',st.story);const c=castRefs(S);if(c.length)st.refs=c;const mv=ocMedia(S.movie&&{id:S.movie,type:'video'});if(mv){st.media=mv;st.results=[]}render()}
+function storyNew(o){const S={id:uid(),name:String(o.name||'New story').slice(0,80),place:String(o.place||'').slice(0,400),look:String(o.look||'').slice(0,400),secs:10,cast:st.refs.filter(r=>r.id&&r.type==='image'&&st.lib.some(x=>x.id===r.id)).map(r=>({id:r.id,type:'image',name:r.name})),scenes:[],movie:null,t:Date.now()};
+ st.stories.unshift(S);st.story=S.id;saveStories();return S}
+function storyCtx(S){if(!S)return '';const sc=S.scenes||[];
+ const cast=castRefs(S).map(r=>{const i=st.refs.findIndex(x=>x.id===r.id);return i>=0?tokFor(i):(refMeta(r).label?'@'+slugTok(refMeta(r).label):r.name)}).join(', ');
+ return `STORY ON: "${S.name}". Setting: ${S.place||'not set'}. Look: ${S.look||'not set'}. Cast: ${cast||'none locked'}.\nScenes so far (${sc.length}): ${sc.length?sc.map((x,i)=>`${i+1}) ${x.beat}`).join(' '):'none yet, the next one is scene 1'}.`}
+function storyPrompt(S,prompt,upto,seamless){const sc=(S.scenes||[]).slice(0,upto==null?undefined:upto).slice(-3);
+ const a=[];if(sc.length)a.push('The story so far: '+sc.map(x=>x.beat).join(' Then ')+'.');if(S.place)a.push('Setting: '+S.place+'.');if(S.look)a.push('Look: '+S.look+'.');
+ if(seamless)a.push('This shot continues straight on from the first frame: one continuous shot, same camera, framing and lighting, no cuts.');
+ a.push('This shot: '+prompt);return a.join(' ')}
+function guessMode(S,t){const s=t.toLowerCase();if(!(S.scenes||[]).length)return 'first';
+ const seen=(S.scenes||[]).map(x=>x.prompt||'').join(' ');const newTag=(t.match(/@[\w-]+/g)||[]).some(g=>!seen.includes(g));
+ return newTag||/\b(comes|walks|runs|shows|bursts|jumps) (in|up|out|onto)|appears|arrives|suddenly|cut to|meanwhile|later|next day|new scene|switch to|now (we|they) (are|go)/.test(s)?'beat':'seamless'}
+// make (or redo) a scene
+async function storyScene(o){
+ const S=curStory();if(!S){ocSay('ora','Start a story first (the Story button).');return}
+ const sc=S.scenes||[],redo=o.redo!=null?+o.redo:null,idx=redo!=null?redo:sc.length;
+ let mode=o.mode&&o.mode!=='auto'?o.mode:guessMode(S,o.prompt||o.beat||'');if(idx===0)mode='first';else if(mode==='first')mode='seamless';
+ const secs=Math.max(2,Math.min(30,Math.round(+o.secs||S.secs||10))),prompt=ocNorm(String(o.prompt||o.beat||'').trim());
+ if(!prompt){ocSay('ora','Tell me what happens in this scene.');return}
+ const beat=String(o.beat||o.prompt||'').trim().slice(0,240),cast=castRefs(S);if(cast.length)st.refs=cast;
+ const meta={sid:S.id,idx,redo,beat,mode,secs,prompt,sceneId:redo!=null&&sc[redo]?sc[redo].id:uid(),takes:+o.takes>=2?2:1};
+ const keepVal={model:st.val.video.model};
+ if(mode==='first'){
+  const hasPics=st.refs.some(r=>r.type==='image'),tool=hasPics?'video/reference-video':'video/text-to-video';const vm=VMODELS.find(x=>x.v===st.val.video.model)||{};
+  return ocRun({sec:'video',tool,media:null,prompt:storyPrompt(S,prompt,idx,false),model:hasPics&&!vm.r2v?'wan30p':null,done:`Scene ${idx+1} is in.`,story:meta,
+   extra:()=>{st.val.video.length=secs+'s';st.val.video.count=String(meta.takes)},after:()=>{st.val.video.count=keepVal.count||'1'}})}
+ const prev=sceneTake(sc[idx-1]),from=prev&&ocMedia({id:prev.clip,type:'video'});
+ // new-beat scenes send the last frame as Image 1 and the cast after it; name the cast by their photo number so the model knows who is who
+ const pics=st.refs.filter(r=>r.type!=='video');const shot=mode==='beat'?prompt.replace(/@([A-Za-z0-9][\w-]*)/g,(x,nm)=>{const i=resolveTok(nm);if(i<0)return x;const k=pics.indexOf(st.refs[i]),lab=refMeta(st.refs[i]).label;return k>=0&&k<10?`Image ${k+1}${lab?' ('+lab+')':''}`:x}):prompt;
+ if(!from){ocSay('ora',`I can't find scene ${idx}'s clip in your Library, so I can't pick up from it.`);return}
+ const movie=redo==null&&S.movie&&ocMedia({id:S.movie,type:'video'});
+ return ocRun({sec:'video',tool:'video/extend-wan-3-0',media:{...from},prompt:storyPrompt(S,shot,idx,mode==='seamless'),done:`Scene ${idx+1} is in.`,story:meta,
+  extra:()=>{st.val.video.length=secs+'s';st.opt.xmode=mode==='beat'?'faces':'exact';st.opt.xfrom='end';st.opt.xjoin=redo==null&&movie?'on':'off';st.opt.xtakes=meta.takes;st.joinTo=movie||null},
+  after:()=>{st.joinTo=null}})}
+function storyLanded(job){const m=job.ora&&job.ora.cfg&&job.ora.cfg.story;if(!m)return;const S=st.stories.find(x=>x.id===m.sid);const it=job.items&&job.items[0];if(!S||!it)return;
+ S.scenes=S.scenes||[];let sc=S.scenes.find(x=>x.id===m.sceneId);
+ if(!sc){sc={id:m.sceneId,beat:m.beat,prompt:m.prompt,mode:m.mode,secs:m.secs,takes:[],pick:0,t:Date.now()};if(m.redo!=null&&S.scenes[m.redo])S.scenes[m.redo]=sc;else S.scenes.push(sc)}
+ else if(m.redo!=null&&!job.ora.cfg._fresh){sc.takes=[];sc.pick=0;sc.beat=m.beat;sc.prompt=m.prompt;sc.mode=m.mode;sc.secs=m.secs;job.ora.cfg._fresh=1}
+ sc.takes.push({clip:it.id,movie:m.idx===0?it.id:null});
+ if(m.idx===0&&sc.takes.length===1&&S.scenes.length===1)S.movie=it.id;
+ touch(S);
+ if(m.redo!=null&&S.scenes.length>1&&sc.takes.length===1)storyRebuild(S,true)}
+function storyJoined(job,it){const m=job.ora&&job.ora.cfg&&job.ora.cfg.story;if(!m)return;const S=st.stories.find(x=>x.id===m.sid);if(!S)return;
+ const sc=(S.scenes||[]).find(x=>x.id===m.sceneId);if(!sc)return;const k=sc.takes.findIndex(x=>x.clip===(job.items&&job.items[0]&&job.items[0].id));if(k>=0)sc.takes[k].movie=it.id;
+ if(k===(sc.pick||0))S.movie=it.id;touch(S)}
+async function storyRebuild(S,quiet){const parts=(S.scenes||[]).map(sceneTake).map(t=>t&&st.lib.find(x=>x.id===t.clip)).filter(Boolean);
+ if(!parts.length){toast('No scenes to join yet.');return}
+ if(parts.length===1){S.movie=parts[0].id;touch(S);st.media=ocMedia({id:S.movie,type:'video'});render();return}
+ joinQ=joinQ.then(async()=>{try{if(!quiet)ocSay('ora',`Joining all ${parts.length} scenes into one movie…`);st.joinPct=1;rScreen();
+  const buf=async x=>x.blob?await x.blob.arrayBuffer():await (await fetch(x.remote||x.url,{referrerPolicy:'no-referrer'})).arrayBuffer();
+  let acc=await buf(parts[0]),copy=true;
+  for(let i=1;i<parts.length;i++){const d=await ffJoin(acc,await buf(parts[i]),p=>{st.joinPct=Math.round((i-1+p/100)/(parts.length-1)*100);const e=$('.u-jpct');if(e)e.textContent=`Joining scene ${i+1} of ${parts.length}…`});acc=d.out.buffer;copy=copy&&d.copy}
+  const it=blobItem(new File([acc],`${S.name} movie ${new Date().toLocaleString()}.mp4`,{type:'video/mp4'}),'Creations');await saveLib(it);
+  S.movie=it.id;touch(S);st.joinPct=null;st.media={url:it.url,type:'video',name:it.name,id:it.id};render();ocSay('ora',`Your ${S.name} movie is rebuilt: ${parts.length} scenes${copy?'':' (re-encoded, no sound)'}.`,{media:[ocPtr(it)]})}
+ catch(e){st.joinPct=null;rScreen();ocSay('ora','Joining the scenes failed: '+(e.message||e)+'. Every scene is still in your Library.')}}).catch(()=>{})}
+function storyPick(sid,si,k){const S=curStory();if(!S||S.id!==sid)return;const sc=S.scenes[si];if(!sc||!sc.takes[k])return;sc.pick=k;touch(S);
+ const last=si===S.scenes.length-1;if(last&&sc.takes[k].movie){S.movie=sc.takes[k].movie;touch(S);const mv=ocMedia({id:S.movie,type:'video'});if(mv)st.media=mv;render();panel('story')}else{panel('story');storyRebuild(S)}}
+PANELS.story=()=>{const S=curStory();
+ if(!S){const list=liveStories();
+  return `<h2>Story Mode</h2><p class="sub">Lock your cast, set the place, then tell me the story one scene at a time. I remember everything that happened, keep the likeness, and join the scenes into one movie.</p>
+  ${list.length?`<div class="oc-f"><b>Your stories</b><div class="prow2">${list.map(s=>`<button class="pill" data-a="stopen|${s.id}">${esc(s.name)} <small>· ${(s.scenes||[]).length} scenes</small></button>`).join('')}</div></div>`:''}
+  <div class="oc-f"><b>New story</b><input id="stname" class="field oc-in" placeholder="Name: Arizona outfield"><input id="stplace" class="field oc-in" placeholder="Place: a baseball outfield in Arizona, late afternoon"><input id="stlook" class="field oc-in" placeholder="Look: cinematic, handheld, warm sun (optional)">
+  <small>Cast = the ${st.refs.filter(r=>r.type==='image').length} photo${st.refs.filter(r=>r.type==='image').length===1?'':'s'} in your refs right now. Name them first (hold a photo) so I can call them @Marc, @Kong…</small></div>
+  <div class="prow2"><button class="btn" data-a="stnew">Start the story</button></div>`}
+ const sc=S.scenes||[],cast=castRefs(S);
+ const rows=sc.map((x,i)=>{const t=sceneTake(x),c=t&&ocMedia({id:t.clip,type:'video'});
+  return `<div class="st-sc"><button class="oc-th v" data-a="stplay|${i}" aria-label="Play scene ${i+1}">${c?`<video src="${esc(c.url)}#t=0.1" muted playsinline preload="metadata"></video>`:''}<i>▶</i></button><div class="st-scb"><b>Scene ${i+1}</b> <small>+${x.secs||'?'}s · ${x.mode==='beat'?'new beat':x.mode==='first'?'opening':'seamless'}</small><div>${esc(x.beat||'')}</div>
+  <div class="prow2">${x.takes.length>1?x.takes.map((_,k)=>`<button class="pill sm${(x.pick||0)===k?' on':''}" data-a="stpick|${i}|${k}">Take ${k+1}</button>`).join(''):''}<button class="pill sm" data-a="stredo|${i}">Redo</button>${i===sc.length-1?`<button class="pill sm" data-a="stundo">Remove</button>`:''}</div></div></div>`}).join('');
+ return `<h2>${esc(S.name)}</h2><p class="sub">${sc.length} scene${sc.length===1?'':'s'}. Tell me the next part in the chat, or write it below.</p>
+ <div class="oc-f"><b>Cast</b><div class="prow2">${cast.map(r=>`<span class="ref st-cast" style="background-image:url(${r.url})"><span>${esc(refMeta(r).label||r.name||'')}</span></span>`).join('')||'<small>No cast locked.</small>'}<button class="pill sm" data-a="stcast">Use my current refs as the cast</button></div></div>
+ <div class="oc-f"><b>Place and look</b><input id="stplace" class="field oc-in" value="${esc(S.place||'')}" placeholder="Where it happens"><input id="stlook" class="field oc-in" value="${esc(S.look||'')}" placeholder="Look and camera style (optional)"><div class="prow2"><button class="pill sm" data-a="stsave">Save</button></div></div>
+ <div class="oc-f"><b>Scenes</b>${rows||'<small>None yet. Scene 1 uses your cast photos to open the story.</small>'}</div>
+ <div class="oc-f"><b>Next scene</b><textarea id="stbeat" class="field oc-note" rows="2" placeholder="${sc.length?'King Kong runs onto the field, he plays baseball too':'Marc is practicing pitching in the outfield'}"></textarea>
+ <div class="prow2">${[5,10,15,20,30].map(n=>`<button class="pill sm${(S.secs||10)===n?' on':''}" data-a="stsecs|${n}">${n}s</button>`).join('')}</div>
+ ${sc.length?`<div class="prow2">${[['auto','I decide'],['seamless','Seamless'],['beat','New beat (uses cast photos)']].map(([v,l])=>`<button class="pill sm${(st.stMode||'auto')===v?' on':''}" data-a="stmode|${v}">${l}</button>`).join('')}</div>`:''}
+ <div class="prow2"><button class="btn" data-a="stgo">Make scene ${sc.length+1} ▸</button></div></div>
+ <div class="prow2" style="margin-top:14px">${S.movie?`<button class="btn lt" data-a="stmovie">Play the movie</button>`:''}${sc.length>1?`<button class="btn lt" data-a="strebuild">Rebuild the movie</button>`:''}<button class="btn lt" data-a="stclose">Leave story</button><button class="btn lt" data-a="stdel">Delete</button></div>`};
+Object.assign(OCA,{
+ story:()=>panel('story'),
+ stopen:v=>{storyOpen(v);panel('story')},
+ stnew:()=>{const n=$('#stname').value.trim();if(!n){toast('Name the story first.');return}const S=storyNew({name:n,place:$('#stplace').value,look:$('#stlook').value});closePanel();ocSay('ora',`"${S.name}" is started${S.cast.length?' with '+S.cast.length+' cast photo'+(S.cast.length>1?'s':''):''}. Tell me scene 1.`);render()},
+ stsave:()=>{const S=curStory();if(!S)return;S.place=$('#stplace').value.trim().slice(0,400);S.look=$('#stlook').value.trim().slice(0,400);touch(S);toast('Saved.')},
+ stcast:()=>{const S=curStory();if(!S)return;S.cast=st.refs.filter(r=>r.id&&r.type==='image'&&st.lib.some(x=>x.id===r.id)).map(r=>({id:r.id,type:'image',name:r.name}));touch(S);panel('story');toast(`Cast locked: ${S.cast.length} photo${S.cast.length===1?'':'s'}.`)},
+ stsecs:v=>{const S=curStory();if(!S)return;const b=$('#stbeat'),keep=b?b.value:'';S.secs=+v;touch(S);panel('story');const b2=$('#stbeat');if(b2)b2.value=keep},
+ stmode:v=>{const b=$('#stbeat'),keep=b?b.value:'';st.stMode=v;panel('story');const b2=$('#stbeat');if(b2)b2.value=keep},
+ stgo:()=>{const S=curStory(),t=($('#stbeat')||{}).value||'';if(!S||!t.trim()){toast('Write what happens first.');return}closePanel();ocSay('me',`Scene ${(S.scenes||[]).length+1}: ${t.trim()}`);ocSay('ora','Rolling.');storyScene({prompt:t,beat:t,mode:st.stMode||'auto'})},
+ stplay:v=>{const S=curStory(),t=S&&sceneTake(S.scenes[+v]),m=t&&ocMedia({id:t.clip,type:'video'});if(!m){toast('That clip is gone from your Library.');return}closePanel();st.media=m;render()},
+ stmovie:()=>{const S=curStory(),m=S&&ocMedia({id:S.movie,type:'video'});if(!m){toast('The movie file is gone. Tap Rebuild.');return}closePanel();st.media=m;render()},
+ strebuild:()=>{const S=curStory();if(S){closePanel();storyRebuild(S)}},
+ stpick:v=>{const [i,k]=v.split('|').map(Number);const S=curStory();if(S)storyPick(S.id,i,k)},
+ stredo:v=>{const S=curStory(),i=+v,x=S&&S.scenes[i];if(!x)return;closePanel();ocSay('me',`Redo scene ${i+1}`);ocSay('ora',i<S.scenes.length-1?`Redoing scene ${i+1}. The scenes after it were made from the old ending, so the cut into scene ${i+2} may show.`:`Redoing scene ${i+1}.`);storyScene({prompt:x.prompt||x.beat,beat:x.beat,mode:x.mode==='first'?'auto':x.mode,secs:x.secs,redo:i})},
+ stundo:()=>{const S=curStory();if(!S||!S.scenes.length)return;S.scenes.pop();const p=sceneTake(S.scenes[S.scenes.length-1]);S.movie=p?(p.movie||null):null;touch(S);if(S.scenes.length&&!S.movie)storyRebuild(S,true);panel('story')},
+ stclose:()=>{st.story=null;LS.set('story',null);closePanel();render();toast('Left the story. Open it again any time from Story.')},
+ stdel:()=>{const S=curStory();if(!S||!confirm(`Delete the story "${S.name}"? Your clips stay in your Library.`))return;st.stories=st.stories.map(x=>x.id===S.id?{id:x.id,del:1,t:Date.now()}:x);st.story=null;saveStories();closePanel();render()}
+});
 
 /* ---------- start ---------- */
 const h0=location.hash.slice(1);st.screen=h0==='create'?'create':'home';

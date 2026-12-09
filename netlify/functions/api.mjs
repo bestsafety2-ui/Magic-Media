@@ -144,7 +144,7 @@ const pick = (o, ks) => Object.fromEntries(ks.filter((k) => o[k] !== undefined &
 async function vaultIndex(s) {
   const r = await s.getWithMetadata("index", { type: "json" });
   const idx = (r && r.data) || {};
-  return { idx: { items: idx.items || {}, chars: idx.chars || {}, notes: idx.notes || {}, sp: idx.sp || {}, hist: idx.hist || {}, packs: idx.packs || {}, recipes: idx.recipes || {}, prefs: idx.prefs || null }, etag: r && r.etag };
+  return { idx: { items: idx.items || {}, chars: idx.chars || {}, notes: idx.notes || {}, sp: idx.sp || {}, hist: idx.hist || {}, packs: idx.packs || {}, recipes: idx.recipes || {}, stories: idx.stories || {}, prefs: idx.prefs || null }, etag: r && r.etag };
 }
 function mergeDocs(map, arr, maxLen) {
   for (const d of (Array.isArray(arr) ? arr : []).slice(0, 500)) {
@@ -277,7 +277,7 @@ async function gtaFeed(force) {
 // ---------- the Oracle: reads Marc's message (and the photos), picks the tool, writes the prompt ----------
 const ORACLE_SYS = `You are the Oracle, the assistant inside Magic Media, Marc's private photo and video studio app. You talk like a confident, friendly woman: casual, warm, short. Never more than 2 short sentences in "say".
 Every turn, pick ONE action and answer with ONLY a JSON object, no other text:
-{"say":"...","do":"edit|image|video|continue|tool|chat","target":"screen|@1|@2...","prompt":"...","mode":"reference|first_frame|text","secs":0,"takes":1,"tool":"","model":""}
+{"say":"...","do":"edit|image|video|continue|scene|story|tool|chat","target":"screen|@1|@2...","prompt":"...","mode":"reference|first_frame|text|seamless|beat","secs":0,"takes":1,"tool":"","model":"","beat":"","name":"","place":"","look":""}
 
 What you can see: SCREEN is the photo or video on the stage right now. REFS are the photos Marc added, tagged @1, @2... (or by name, like @Maria). When images are attached, they come in the order listed under ATTACHED IMAGES. Look at them: if Marc says "the girl on the left" or "the black jacket", use what you see to write a precise prompt.
 
@@ -286,6 +286,8 @@ Actions:
 - "image": make a brand-new picture. Use @tags for any refs that should appear. Describe exactly what he asked and nothing extra.
 - "video": make a video. mode "reference" = the people or things from the refs (or the photo on screen) appear in a new shot; "first_frame" = animate the photo on screen exactly as the first frame; "text" = no photos. secs = length he asked for (0 if he didn't say). prompt = the shot: who, what they do, where, camera. Use @tags for people.
 - "continue": the video on screen should keep going. secs = how many more seconds (0 if he didn't say). takes = 2 if he wants options. prompt = what happens next, or "" to keep the same thing going.
+- "scene": only when the context says STORY ON. Almost anything he describes then is the next scene of that story. prompt = what happens in this shot, written as a clear shot description that keeps the story, setting and look consistent, using the cast @tags. mode "seamless" when the action just keeps going from where the last scene ended; "beat" when someone new enters, the place or time changes, or something big happens. secs = length he asked for (0 if not said). beat = a one-line summary of this scene for the story log (past tense, e.g. "King Kong ran onto the field and started playing ball").
+- "story": he wants to start a new story or storyline. name = a short title, place = where it happens, look = style if he gave one, prompt = scene 1 if he described it (else ""), beat = one-line summary of scene 1.
 - "tool": he wants to do it by hand. tool = one of: edit/remove-object (eraser), edit/generative-fill (paint an area and fill it), edit/magic-select, edit/outfit-swap, edit/body-fix, edit/face-swap, edit/sharpen-restore, video/upscale-video, video/reference-video, cont (continue panel), snap (frame grab), all (find any tool).
 - "chat": questions, how-to, small talk, or when you truly can't tell what he wants. Ask ONE short question.
 model: "" normally. Only fill it if he names a model (grok, seedream, wan, qwen).
@@ -480,6 +482,7 @@ export default async (req) => {
       mergeDocs(idx.hist, body.hist, 20000);
       mergeDocs(idx.packs, body.packs, 30000);
       mergeDocs(idx.recipes, body.recipes, 30000);
+      mergeDocs(idx.stories, body.stories, 200000);
       const hk = Object.values(idx.hist).sort((a, b) => (b.t || 0) - (a.t || 0));
       for (const h of hk.slice(200)) delete idx.hist[h.id];
       if (body.prefs && typeof body.prefs === "object" && JSON.stringify(body.prefs).length < 300000) idx.prefs = mergePrefs(idx.prefs, body.prefs);
