@@ -657,7 +657,7 @@ for(const s of Object.keys(SET))st.val[s]=Object.assign(Object.fromEntries([...S
 if(LS.get('valv',0)<2){st.val.video.quality='480p';st.val.video.length='5s';LS.set('valv',2)}
 for(const s of Object.keys(SET))for(const x of SET[s])if(x.opts&&x.opts.length&&!x.opts.some(q=>q.v===st.val[s][x.k]))st.val[s][x.k]=x.def;
 st.ares=[];st.aud=null;
-st.cap=LS.get('cap',5);st.bal=null;st.bill=null;
+st.cap=0;st.bal=null;st.bill=null;
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 st.notes=LS.get('notes',[]);st.noteId=(st.notes[0]||{}).id||null;st.oTab='find';
@@ -1119,20 +1119,15 @@ const PANELS={
   const stop=P.blocked||P.overCap||P.overBal;let b='';
   if(PI&&PI.t2v&&PI.ignored.length)b+=`<button class="btn" data-a="cr2v">Use Reference Video</button><button class="btn lt" data-a="ci2v">Use Image to Video</button>`;
   if(!stop)b+=`<button class="btn${PI&&PI.t2v&&PI.ignored.length?' lt':''}" data-a="cgo">${PI&&PI.t2v&&PI.ignored.length?'Make it without photos':'Make it'}${Q?' · '+money(Q.total):''}</button>`;
-  if(Q&&Q.kind==='video'&&Q.res!=='480p'&&!/wan-2\.7-spicy/.test(Q.model)&&(!VSPX[st.tool]||st.tool==='video/extend'))b+=`<button class="btn lt" data-a="cq480">Use 480p instead</button>`;
-  if(Q&&Q.kind==='video'&&Q.secs>5&&!VSPX[st.tool])b+=`<button class="btn lt" data-a="cs5">Make it 5s</button>`;
-  if(P.overCap||(P.blocked&&/limit/i.test(P.blocked)))b+=`<button class="btn lt" data-a="panel|spend">Change daily limit</button>`;
   b+=`<button class="btn lt" data-a="close">Cancel</button>`;
   return `<h2>${title}</h2><div class="money">${h}<div class="prow2" style="margin-top:8px">${b}</div></div>`},
  spend:()=>{const D=(st.bill&&st.bill.days||[]).slice().sort((a,b)=>a.date<b.date?1:-1);const R=LS.get('rates',{});const cs=todaySpent();
   const names={};for(const x of [...VMODELS,...IMODELS]){if(x.t2v)names[x.t2v]=x.label+' text';if(x.i2v)names[x.i2v]=x.label+' image';if(x.edit)names[x.edit]=x.label+' edit';if(x.t2i)names[x.t2i]=x.label+' make'}
   const nm=m=>names[m]||m;const VIDS=new Set(VMODELS.flatMap(x=>[x.t2v,x.i2v]).filter(Boolean));
-  return `<h2>Spending</h2><p class="sub">Straight from your Atlas account. The Generate button shows the cost before you tap.</p><div class="money">
+  return `<h2>Spending</h2><p class="sub">Straight from your Atlas account.</p><div class="money">
   <div class="row2"><span>Atlas balance</span><span class="big">${st.bal!=null?money(st.bal):'—'}</span></div>
   ${st.balErr?`<div class="warnbox">Atlas didn't share your balance: ${esc(st.balErr)}</div>`:''}
   <div class="row2"><span>Today so far (resets ${esc(nextReset())})</span><b>${cs!=null?money(cs):'—'}</b></div>
-  <div class="day">DAILY LIMIT</div><div class="prow2">${[0,2,5,10,20,50].map(c=>`<button class="pill sm${st.cap===c?' on':''}" data-a="cap|${c}">${c?'$'+c:'Off'}</button>`).join('')}</div>
-  <small>When today's spend plus the next job would pass this, the app and the server both stop before Atlas charges you. Atlas counts days in UTC, so it resets at ${esc(nextReset())} your time.</small>
   ${st.costErr?`<div class="warnbox">Atlas didn't share cost history: ${esc(st.costErr)}</div>`:''}
   ${D.length?D.map(d=>{const tot=d.items.reduce((a,x)=>a+x.cost,0);return `<div class="day">${esc(d.date)}${d.partial?' · STILL COUNTING':''}</div><div class="row2"><span>Total</span><b>${money(tot)}</b></div>${d.items.filter(x=>x.cost>0).sort((a,b)=>b.cost-a.cost).map(x=>`<div class="row2"><span>${esc(nm(x.model))}</span><b>${money(x.cost)}</b></div>`).join('')}`}).join(''):'<div class="note">No cost history loaded yet.</div>'}
   ${Object.keys(R).length?`<div class="day">YOUR REAL PRICES (MEASURED)</div>${Object.entries(R).map(([k,x])=>{const [m,res]=k.split('|');return `<div class="row2"><span>${esc(nm(m))} · ${esc(res)}</span><b>$${x.r.toFixed(4)}${VIDS.has(m)?'/s':' each'}</b></div>`}).join('')}`:''}
@@ -1369,7 +1364,7 @@ async function send(force){
  const Q=quote(),PI=photoInfo();
  if(!force){
   const cs=todaySpent(),overCap=st.cap>0&&cs!=null&&Q&&cs+Q.total>st.cap+.005,overBal=st.bal!=null&&Q&&Q.total>st.bal+.005;
-  if(overCap||overBal||(Q&&Q.total>1)||(PI&&PI.ignored.length)){st.pend={Q,PI,overCap,overBal,cs};panel('confirm');return}
+  if(PI&&PI.ignored.length){st.pend={Q,PI};panel('confirm');return}
  }
  const hasImg=sec==='video'?!!(id!=='video/text-to-video'):(mediaFirst||st.refs.length>0);
  if(sec==='video'&&isR2V(id)&&plan.r2v&&!plan.w27)core=core.replace(/\bimage (\d+)/g,'Image $1');
@@ -2717,7 +2712,7 @@ PANELS.ocont=()=>{const c=st.oc;if(!c.cq)c.cq=st.val.video.quality||'480p';const
  <div class="oc-f"><b>Start from</b><div class="prow2">${pills('cf',['end','here'],x=>x==='end'?'The end (joins into one video)':'Where it\'s paused (no join)')}</div></div>
  <div class="oc-f"><b>Quality</b><div class="prow2">${pills('cq',['480p','720p','1080p'])}</div></div>
  <div class="oc-f"><b>What happens next</b> <small>Leave it empty to keep the same thing going.</small><textarea id="ocnote" class="field oc-note" rows="2" placeholder="Same moves, she keeps dancing, camera stays put">${esc(c.note||'')}</textarea></div>
- <div class="prow2"><button class="btn" data-a="ocgo">Continue ▸${est!=null?' ~'+money(est):''}</button><span class="sub">You see the exact price again before anything is charged.</span></div>`};
+ <div class="prow2"><button class="btn" data-a="ocgo">Continue ▸${est!=null?' ~'+money(est):''}</button></div>`};
 const OCA={
  ocsend:()=>oracleSend(),
  ocbig:()=>{OC.big=!OC.big;rChat()},

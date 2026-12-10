@@ -415,11 +415,7 @@ export default async (req) => {
     const bal = b.balance ?? null;
     if (bal !== null && est > 0 && est > bal + 0.005)
       return json({ error: `Not enough Atlas balance: $${bal.toFixed(2)} left, this costs about $${est.toFixed(2)}.`, stop: "balance", balance: bal }, 402);
-    if (cap > 0 && c && !c.costError) {
-      const s = spentToday(c, body.recent);
-      if (s.total + est > cap + 0.005)
-        return json({ error: `Daily limit reached: $${s.total.toFixed(2)} of your $${cap.toFixed(2)} used today. This one costs about $${est.toFixed(2)}.`, stop: "cap", spent: s.total, balance: bal }, 402);
-    }
+    // no daily limit: Marc turned it off
     const r = await fetch(`${ATLAS}/${ENDPOINT[kind]}`, {
       method: "POST", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ model: body.model, ...input }),
     });
