@@ -473,6 +473,54 @@ body.drag #app::after{content:'Drop to add';position:fixed;inset:12px;border:3px
 .sw .oc-in{flex:none;height:2.6em;min-height:0;border-radius:99px;padding:0 1em;margin:0;font-size:16px}
 .sw-row{flex:1;min-height:0;max-height:70%}
 .sw-box{height:100%;max-height:100%;aspect-ratio:auto}
+/* ---------- Movie Maker ---------- */
+#edw{position:fixed;inset:0;z-index:41;display:none;background:#140406}
+#edw.on{display:block}
+body.edon{overflow:hidden}
+#ed{position:absolute;left:50%;transform:translateX(-50%);top:0;width:min(860px,100vw);height:100vh;display:flex;flex-direction:column;border-radius:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;font-size:16px;border:0}
+.ed-h{display:flex;align-items:center;gap:8px}
+.ed-t{flex:1;text-align:left;background:none;border:0;font:700 19px Cinzel,serif;color:var(--wine);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-stage{position:relative;flex:0 0 auto;height:min(38vh,420px);background:#000;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #c9a05c}
+.ed-stage canvas{max-width:100%;max-height:100%;display:block}
+.ed-hid{position:fixed;left:0;top:0;width:4px;height:4px;opacity:.01;pointer-events:none;z-index:-1}
+.ed-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ed-row>b{font:700 14px Cinzel,serif;color:var(--wine);letter-spacing:.04em}
+.ed-row small{color:var(--soft)}
+.ed-tr{justify-content:flex-start}
+.ed-play{width:46px;height:46px;border-radius:50%;border:1px solid #5d0912;background:linear-gradient(#9a2230,#5d0912);color:#fff;font-size:18px;cursor:pointer;flex:none}
+#edprog{font:600 15px 'Cormorant Garamond',serif;color:var(--ink)}
+.ed-recb{background:#b3121f!important;color:#fff!important;border-color:#b3121f!important;animation:edp 1s infinite}
+@keyframes edp{50%{opacity:.6}}
+.ed-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.ed-tiles{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;flex:none}
+.ed-tile{position:relative;flex:none;width:74px;height:96px;border-radius:10px;border:2px solid var(--line);background:#222 center/cover no-repeat;cursor:pointer;padding:0}
+.ed-tile.on{border-color:var(--wine);box-shadow:0 0 0 2px #e2c48c}
+.ed-tile span{position:absolute;left:4px;bottom:4px;font:700 11px/1 system-ui;color:#fff;background:rgba(0,0,0,.6);padding:3px 5px;border-radius:6px}
+.ed-tile.add{background:#fbf4e8;border-style:dashed;border-color:var(--gold);color:var(--wine);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ed-tile.add b{font-size:28px;line-height:1}.ed-tile.add small{font-size:12px}
+.ed-sec{background:rgba(255,251,245,.96);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ed-btns{gap:6px}
+.ed-trim{position:relative;height:36px}
+.ed-trim i{position:absolute;top:13px;height:10px;border-radius:5px;background:linear-gradient(#93202c,#5d0912);pointer-events:none}
+.ed-trim::before{content:'';position:absolute;left:0;right:0;top:13px;height:10px;border-radius:5px;background:#e6d6bd}
+.ed-r{position:absolute;left:0;right:0;top:0;width:100%;height:36px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;z-index:2}
+.ed-r::-webkit-slider-runnable-track{background:none;height:36px}
+.ed-r::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:36px;border-radius:8px;background:#fff;border:2px solid var(--wine);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:ew-resize}
+.ed-r::-moz-range-thumb{pointer-events:auto;width:26px;height:36px;border-radius:8px;background:#fff;border:2px solid var(--wine)}
+.ed-r::-moz-range-track{background:none}
+.ed-vol{display:flex;align-items:center;gap:10px;font:600 14px 'Cormorant Garamond',serif;color:var(--ink)}
+.ed-vol input{flex:1;accent-color:var(--wine)}
+.ed-vol small{width:52px;text-align:right;color:var(--soft)}
+.ed-a{border-top:1px solid rgba(185,138,74,.3);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.ed-ah{display:flex;align-items:center;gap:8px;background:none;border:0;text-align:left;cursor:pointer;font-size:15px;color:var(--ink);padding:0}
+.ed-ah b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ed-ah small{color:var(--soft)}
+.ed-a.on .ed-ah b{color:var(--wine)}
+.ed-tip{color:var(--soft);font-style:italic}
+.ed-f{display:flex;gap:8px;flex:none}.ed-f .btn{flex:1}
+.ed-song{display:block;width:100%;text-align:left;padding:10px 12px;margin:6px 0 0;border-radius:12px;border:1px solid var(--line);background:#fffaf3;font-size:15px;cursor:pointer}
+.oc-edit{top:3.2em}
+.pill.oc-mm{background:linear-gradient(#f0d9a6,#c9a05c)!important;color:#3a1a08!important;border-color:#b88a4a!important;font-weight:700}
+.ed-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fffaf3;font-size:17px;color:var(--wine);cursor:pointer}
 </style>
 </head>
 <body>
@@ -1016,6 +1064,8 @@ let pickTarget=null;
 function pick(target){pickTarget=target;$('#file').click()}
 $('#file').addEventListener('change',async e=>{
  const fs=[...e.target.files].map(fixType);e.target.value='';
+ if(pickTarget==='edclip'){pickTarget=null;for(const f of fs.filter(x=>/^video\//.test(x.type))){const it=blobItem(f,'Uploads');await saveLib(it);await edAddClip(it)}return}
+ if(pickTarget==='edsong'){pickTarget=null;$('#file').setAttribute('accept','image/*,video/*');const before=new Set(st.songs.map(x=>x.id));await importSongs(fs);st.songs.filter(x=>!before.has(x.id)).forEach(x=>edAddSong(x,st.edKind));return}
  if(/^swap[ab]$/.test(pickTarget||'')){const k=pickTarget.slice(4);pickTarget=null;const f=fs.find(x=>/^image\//.test(x.type));if(f){const it=blobItem(f,'Uploads');await saveLib(it);swapSet(k,it)}return}
  if(pickTarget==='pack'){pickTarget=null;const ok=fs.filter(f=>/^image\//.test(f.type));for(const f of ok){const it=blobItem(f,'Packs');await saveLib(it);st.pe.photos.push(it.id)}panel('packedit');toast(`Added ${ok.length} photo${ok.length===1?'':'s'} to the pack.`);return}
  if(pickTarget&&pickTarget.startsWith('lib:')){const F=pickTarget.slice(4);pickTarget=null;const ok=fs.filter(f=>/^(image|video)\//.test(f.type));for(const f of ok)await saveLib(blobItem(f,F));if(st.open==='library')panel('library');toast(`Saved ${ok.length} to ${F}.`);return}
@@ -2424,6 +2474,7 @@ async function act(a,el,ev){
   case 'newfolder':panel('newfolder');break;
   case 'libup':pick(['All','Uploads','References'].includes(st.folder)?'refs':'lib:'+st.folder);break;
   case 'libopen':{const it=st.lib.find(x=>x.id===v);if(!it)break;
+   if(st.libPick==='edclip'){st.libPick=null;closePanel();edAddClip(it);break}
    if(/^swap[ab]$/.test(st.libPick||'')){const k=st.libPick.slice(4);st.libPick=null;closePanel();if(it.type==='image')swapSet(k,it);else toast('Pick a photo.');break}
    if(st.libPick==='refs'){const i=st.refs.findIndex(r=>r.id===v);if(i>=0){st.refs.splice(i,1)}else if(it.type==='model')toast('3D models can\u2019t be references. Use a photo.');else if(st.refs.length<20)st.refs.push({id:it.id,url:it.url,type:it.type,name:it.name});else toast('20 references max.');render();panel('library');break}
    if(st.libPick==='media'){st.libPick=null;st.media={url:it.url,type:it.type,name:it.name,id:it.id,remote:it.remote};st.results=[];st.editRef=null;closePanel();render();break}
@@ -2598,7 +2649,7 @@ function rTheater(){
  if(st.ocMode==='swap'&&!(st.batch&&st.batch.left>0)){body=swapBody()}
  else if(st.batch&&st.batch.left>0){body=`<div class="empty">${ORA('oc-big')}<div class="big">${st.batch.total>1?`Making ${st.batch.total-st.batch.left+1} of ${st.batch.total}`:'Working on it'}</div><div class="it">${esc(st.batch.model)} · <span class="u-gtime">0:00</span></div><div class="gbar"><i class="u-gbar"></i></div><div class="it u-gpct">Starting…</div><div class="it">Keep talking to me if you want. It lands right here.</div></div>`}
  else if(m){
-  body=(m.type==='video'?`<video class="media" src="${m.url}" controls playsinline referrerpolicy="no-referrer" data-ctx="media" onerror="mediaErr(this)"></video><button class="snapb" data-a="snap" title="Save this frame" aria-label="Save this frame">${I('camera','')}<span>SNAPSHOT</span></button><button class="oc-cont" data-a="panel|ocont">CONTINUE ▸</button>`:m.type==='model'?mvTag(m.url,'media'):`<img class="media" src="${m.url}" alt="" referrerpolicy="no-referrer" data-ctx="media" draggable="false" onerror="mediaErr(this)"><button class="oc-cont" data-a="anim">ANIMATE ▸</button>`)
+  body=(m.type==='video'?`<video class="media" src="${m.url}" controls playsinline referrerpolicy="no-referrer" data-ctx="media" onerror="mediaErr(this)"></video><button class="snapb" data-a="snap" title="Save this frame" aria-label="Save this frame">${I('camera','')}<span>SNAPSHOT</span></button><button class="oc-cont" data-a="panel|ocont">CONTINUE ▸</button><button class="oc-cont oc-edit" data-a="edopen|stage">EDIT ✂</button>`:m.type==='model'?mvTag(m.url,'media'):`<img class="media" src="${m.url}" alt="" referrerpolicy="no-referrer" data-ctx="media" draggable="false" onerror="mediaErr(this)"><button class="oc-cont" data-a="anim">ANIMATE ▸</button>`)
    +(st.joinPct!=null?`<div class="snapbar"><span class="u-jpct">Joining… ${st.joinPct}%</span></div>`:'')
    +(m.type==='video'&&st.lastSnap&&st.lib.some(x=>x.id===st.lastSnap)?`<div class="snapbar"><span>Frame saved.</span><button class="pill sm" data-a="snapuse|ref">Add to Refs</button><button class="pill sm" data-a="snapuse|edit">Edit it</button><button class="pill sm" data-a="snapuse|x" aria-label="Hide">×</button></div>`:'');
  }else body=`<div class="empty">${ORA('oc-big')}<div class="big">Tell me what you want</div><div class="it">Add photos with +, tag them @1 @2, then say it. Or tap the mic and just talk.</div><div class="row"><button class="pill" data-a="pickmedia">${I('upload')}Put a photo or video up</button><button class="pill" data-a="libpick|media">${I('library')}From Library</button></div></div>`;
@@ -2614,13 +2665,14 @@ function rChat(){
  const dots=OC.busy?`<div class="oc-msg her">${ORA('oc-av')}<div class="oc-b"><span class="oc-dots"><i></i><i></i><i></i></span></div></div>`:'';
  const scr=st.media&&st.media.type!=='model'?`<button class="ref oc-scr" data-a="ocref" title="Add what's on screen as a ref" style="${st.media.type==='image'?`background-image:url(${st.media.url})`:''}"><span>${st.media.type==='video'?'▶ ':''}+@</span></button>`:'';
  const chips=st.refs.map((r,i)=>{const mm=refMeta(r);return `<button class="ref" data-a="octag|${i}" data-ctx="ref|${i}" style="${r.type==='image'?`background-image:url(${r.url})`:''}" title="Tag ${esc(tokFor(i))}"><span>${esc(mm.label||'@'+(i+1))}</span>${useBadge(r,i)}</button>`}).join('');
- const row=`<div class="row scroll oc-chips"><button class="pill sm oc-tools" data-dd="octools">Tools<span class="car">▼</span></button><button class="pill sm" data-a="ocbig" aria-label="${OC.big?'Smaller chat':'Bigger chat'}">${OC.big?'Chat ▾':'Chat ▴'}</button><button class="pill sm" data-a="hist">History</button><button class="pill sm${curStory()?' on':''}" data-a="story">${curStory()?'\u{1F3AC} '+esc(curStory().name.slice(0,18)):'Story'}</button>${scr}${chips}<button class="ref add" data-a="plus" aria-label="Add photos">+</button></div>`;
+ const row=`<div class="row scroll oc-chips"><button class="pill sm oc-tools" data-dd="octools">Tools<span class="car">▼</span></button><button class="pill sm" data-a="ocbig" aria-label="${OC.big?'Smaller chat':'Bigger chat'}">${OC.big?'Chat ▾':'Chat ▴'}</button><button class="pill sm oc-mm" data-a="edopen">\u{1F3AC} Movie Maker</button><button class="pill sm" data-a="hist">History</button><button class="pill sm${curStory()?' on':''}" data-a="story">${curStory()?'\u{1F3AC} '+esc(curStory().name.slice(0,18)):'Story'}</button>${scr}${chips}<button class="ref add" data-a="plus" aria-label="Add photos">+</button></div>`;
  const box=`<div class="prow oc-prow"><div class="pbox"><div class="hlw"><div class="hlm" aria-hidden="true"></div><textarea class="pin hl" placeholder="Talk to the Oracle…" aria-label="Message the Oracle" rows="1"${mob?' readonly data-a="compose"':''}></textarea></div><button class="ib mic" data-a="mic" aria-label="Speak" title="Speak">${I('mic','')}</button></div><button class="oc-send" data-a="ocsend" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button></div>`;
  $$('.u-deck').forEach(e=>{e.classList.add('oc');e.innerHTML=`<div class="oc-thread${OC.big?' big':''}">${th}${dots}</div>${row}${box}`});
  $$('.pin').forEach(x=>{x.value=st.prompt;x.style.fontSize=mob?'16px':'';hlSync(x)});
  ocScroll();fitStage();
 }
 const OCTOOLS=[
+ {v:'mm',label:'Movie Maker',sub:'Add videos, trim, music, voice, save'},
  {v:'cont',label:'Continue this video',sub:'Same scene keeps going, joined into one video'},
  {v:'snap',label:'Frame grab',sub:'Save this moment of the video as a photo'},
  {v:'edit/remove-object',label:'Eraser (AI Remove)',sub:'Paint over it and it disappears'},
@@ -2638,6 +2690,7 @@ function ocTool(v){
  if(v==='cont'){if(!st.media||st.media.type!=='video'){toast('Put a video on the screen first.');return}panel('ocont');return}
  if(v==='snap'){if(!st.media||st.media.type!=='video'){toast('Put a video on the screen first.');return}snapFrame();return}
  if(v==='all'){panel('oracle');return}
+ if(v==='mm'){openEditor(st.media&&st.media.type==='video'?'stage':'');return}
  if(v==='anim'){if(!st.media||st.media.type!=='image'){toast('Put the still on the screen first.');return}panel('anim');return}
  if(v==='edit/outfit-swap'){OCA.swap();return}if(TOOLS[v])setTool(v)}
 // what the Oracle can see
@@ -3072,6 +3125,159 @@ Object.assign(OCA,{
  anset:v=>{const [k,x]=v.split('|');const n=$('#annote');if(n)st.an.note=n.value;st.an[k]=/^\d+$/.test(x)?+x:x;LS.set('anim',{...st.an,note:''});panel('anim')},
  ango:()=>animGo()
 });
+
+/* ---------- Movie Maker: add videos one after another, trim, music, voice, sound, save, download ---------- */
+const ED={p:null,sel:0,selA:-1,run:null,rec:null,last:null,ab:{},ctx:null,ready:null};
+st.edits=LS.get('edits',[]);
+const edLib=id=>st.lib.find(x=>x.id===id),edSong=id=>st.songs.find(x=>x.id===id);
+const fmtT=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+s.toFixed(1).padStart(4,'0')};
+const edLen=p=>(p||ED.p).clips.reduce((a,c)=>a+Math.max(0,c.out-c.in),0);
+const edStartOf=i=>ED.p.clips.slice(0,i).reduce((a,c)=>a+Math.max(0,c.out-c.in),0);
+function edCtx(){if(!ED.ctx||ED.ctx.state==='closed')ED.ctx=new (window.AudioContext||window.webkitAudioContext)();return ED.ctx}
+function edStore(){if(!ED.p)return;ED.p.t=Date.now();const i=st.edits.findIndex(x=>x.id===ED.p.id);if(i<0)st.edits.unshift(ED.p);else st.edits[i]=ED.p;st.edits.sort((a,b)=>b.t-a.t);LS.set('edits',st.edits.slice(0,30));LS.set('editCur',ED.p.id)}
+function edNew(){return{id:uid(),name:'Movie '+new Date().toLocaleDateString(),clips:[],audio:[],vvol:1,t:Date.now()}}
+function edWrap(){let w=$('#edw');if(w)return w;w=document.createElement('div');w.id='edw';w.innerHTML='<div id="ed" class="card" role="dialog" aria-modal="true" aria-label="Movie Maker"></div>';document.body.appendChild(w);
+ const sz=()=>{const vv=window.visualViewport,e=$('#ed');if(!e)return;e.style.top=((vv?vv.offsetTop:0))+'px';e.style.height=(vv?vv.height:innerHeight)+'px'};
+ window.visualViewport?visualViewport.addEventListener('resize',sz):addEventListener('resize',sz);sz();
+ w.addEventListener('input',edInput);return w}
+async function edMeta(it){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='metadata';v.style.cssText='position:fixed;left:-9999px;width:2px;height:2px;opacity:0';document.body.appendChild(v);v.src=it.url;
+ try{await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('Could not read that video.')),12000);v.onloadedmetadata=()=>{clearTimeout(t);res()};v.onerror=()=>{clearTimeout(t);rej(new Error('Could not read that video.'))};v.load()});
+  return{dur:v.duration,w:v.videoWidth,h:v.videoHeight}}finally{v.remove()}}
+async function edAddClip(item,at){if(!item||item.type!=='video'){toast('Pick a video.');return}
+ let it=edLib(item.id)||item;try{if(!it.blob)it=await ensureLocal(it)}catch(e){}
+ toast('Adding the video…');let m;try{m=await edMeta(it)}catch(e){toast(e.message);return}
+ const c={k:uid(),id:it.id,name:it.name||'Video',in:0,out:+m.dur.toFixed(3),dur:+m.dur.toFixed(3),w:m.w,h:m.h,vol:1};
+ const i=at==null?ED.p.clips.length:at;ED.p.clips.splice(i,0,c);ED.sel=i;ED.last=null;edStore();edRender();edFrame()}
+function openEditor(how){edWrap();
+ if(how==='new'||!ED.p){const cur=how!=='new'&&st.edits.find(x=>x.id===LS.get('editCur',null));ED.p=cur||edNew()}
+ $('#edw').classList.add('on');document.body.classList.add('edon');ED.sel=Math.min(ED.sel,Math.max(0,ED.p.clips.length-1));edRender();
+ if(how==='stage'&&st.media&&st.media.type==='video'&&!ED.p.clips.some(c=>c.id===st.media.id)){if(ED.p.clips.length){ED.p=edNew()}edAddClip(st.media)}else edFrame()}
+function closeEditor(){edStop();$('#edw').classList.remove('on');document.body.classList.remove('edon')}
+// ---- drawing a still frame of the selected clip (for trimming)
+let edFT=0;
+function edFrame(t){clearTimeout(edFT);edFT=setTimeout(async()=>{const c=ED.p&&ED.p.clips[ED.sel],cv=$('#edc');if(!cv)return;const g=cv.getContext('2d');edSize();
+ if(!c){g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);return}const it=edLib(c.id);if(!it)return;
+ let v=ED.pv;if(!v){v=ED.pv=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.className='ed-hid';$('#ed').appendChild(v)}else if(!v.isConnected)$('#ed').appendChild(v);
+ if(v.dataset.src!==it.url){v.dataset.src=it.url;v.src=it.url;await new Promise(r=>{const to=setTimeout(r,6000);v.onloadeddata=()=>{clearTimeout(to);r()};v.load();const p=v.play();if(p&&p.then)p.then(()=>v.pause()).catch(()=>{})})}
+ await new Promise(r=>{const to=setTimeout(r,2500);v.onseeked=()=>{clearTimeout(to);r()};v.currentTime=Math.min(c.dur-0.03,Math.max(0,t??c.in))});edDraw(g,v,cv.width,cv.height)},t==null?0:60)}
+function edSize(){const p=ED.p,f=p&&p.clips[0],cv=$('#edc');if(!cv)return;let w=f&&f.w||720,h=f&&f.h||1280;const k=Math.min(1,1920/Math.max(w,h));w=Math.round(w*k/2)*2;h=Math.round(h*k/2)*2;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
+function edDraw(g,v,W,H){g.fillStyle='#000';g.fillRect(0,0,W,H);if(!v.videoWidth)return;const k=Math.min(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;g.drawImage(v,(W-w)/2,(H-h)/2,w,h)}
+// ---- sound files
+async function edDecode(key,blobP){if(key in ED.ab)return ED.ab[key];try{const blob=await blobP();const ab=await blob.arrayBuffer();const ctx=edCtx();
+  ED.ab[key]=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})}catch(e){ED.ab[key]=null}return ED.ab[key]}
+async function edBuffers(){const p=ED.p;for(const c of p.clips)await edDecode('c:'+c.id,async()=>{const it=edLib(c.id);return it.blob||(await ensureLocal(it)).blob});
+ for(const a of p.audio)await edDecode('a:'+a.src,async()=>{const s=edSong(a.src);if(!s)throw 0;return s.blob||await (await fetch(s.url)).blob()})}
+// ---- the engine: plays (or records) the whole movie on a canvas, sound mixed live
+function pickMime(){for(const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
+async function edRun(o={}){const p=ED.p;if(!p.clips.length){toast('Add a video first.');return null}if(ED.run)edStop();
+ const ctx=edCtx();try{await ctx.resume()}catch(e){}
+ const run={stop:false,srcs:[],els:[]};ED.run=run;edRender();
+ if(o.record)edProg('Getting the sound ready…');await edBuffers();if(run.stop){ED.run=null;edRender();return null}
+ edSize();const cv=$('#edc'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+ const master=ctx.createGain();master.gain.value=o.silent?0:1;let dest=null,rec=null;const chunks=[];
+ if(o.record){dest=ctx.createMediaStreamDestination();master.connect(dest);const mime=pickMime();if(!mime||!cv.captureStream){ED.run=null;edRender();throw new Error('This browser can’t make videos. Use Safari on your iPhone or Mac.')}
+  const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12e6,audioBitsPerSecond:192e3});rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)}}
+ else master.connect(ctx.destination);
+ const total=edLen(p),from=Math.max(0,Math.min(o.from||0,total-0.05));let T=0,started=false;
+ try{for(let i=0;i<p.clips.length&&!run.stop;i++){const c=p.clips[i],len=Math.max(0,c.out-c.in);if(T+len<=from){T+=len;continue}
+   const skip=Math.max(0,from-T),it=edLib(c.id);if(!it){T+=len;continue}
+   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.className='ed-hid';$('#ed').appendChild(v);run.els.push(v);v.src=it.url;
+   await new Promise(r=>{const to=setTimeout(r,8000);v.onloadeddata=()=>{clearTimeout(to);r()};v.load()});
+   await new Promise(r=>{const to=setTimeout(r,3000);v.onseeked=()=>{clearTimeout(to);r()};v.currentTime=c.in+skip});
+   if(rec&&!started){rec.start(1000);started=true}
+   try{await v.play()}catch(e){}
+   const now=ctx.currentTime,t0=v.currentTime,segA=T+(t0-c.in),segB=T+len,cvol=(c.vol??1)*(p.vvol??1);
+   const cb=ED.ab['c:'+c.id];if(cb&&cvol>0&&t0<cb.duration){const s=ctx.createBufferSource(),gn=ctx.createGain();s.buffer=cb;gn.gain.value=cvol;s.connect(gn).connect(master);s.start(now,t0,Math.max(0,c.out-t0));run.srcs.push(s)}
+   for(const a of p.audio){const b=ED.ab['a:'+a.src];if(!b)continue;const sk=a.skip||0,aEnd=Math.min(total,a.at+(a.len||(b.duration-sk)));const s0=Math.max(segA,a.at),e0=Math.min(segB,aEnd);if(e0<=s0+0.01)continue;
+    const s=ctx.createBufferSource(),gn=ctx.createGain();s.buffer=b;s.connect(gn).connect(master);const vol=a.vol??1,L=aEnd-a.at,fi=a.fin?Math.min(1.5,L/3):0,fo=a.fout?Math.min(2,L/3):0;
+    const gAt=t=>{let x=vol;if(fi&&t<a.at+fi)x*=Math.max(0,(t-a.at)/fi);if(fo&&t>aEnd-fo)x*=Math.max(0,(aEnd-t)/fo);return x};const when=now+(s0-segA);
+    gn.gain.setValueAtTime(gAt(s0),when);if(fi&&s0<a.at+fi){const t1=Math.min(e0,a.at+fi);gn.gain.linearRampToValueAtTime(gAt(t1),when+(t1-s0))}
+    if(fo&&e0>aEnd-fo){const t2=Math.max(s0,aEnd-fo);gn.gain.setValueAtTime(gAt(t2),when+(t2-s0));gn.gain.linearRampToValueAtTime(gAt(e0),when+(e0-s0))}
+    s.start(when,sk+(s0-a.at),e0-s0);run.srcs.push(s)}
+   await new Promise(res=>{const tick=()=>{if(run.stop){res();return}edDraw(g,v,W,H);const tl=T+(v.currentTime-c.in);edProg(o.record?`Making your movie ${fmtT(tl)} / ${fmtT(total)}. Keep the app open.`:`${fmtT(tl)} / ${fmtT(total)}`);
+     if(v.currentTime>=c.out-0.02||v.ended){res();return}requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+   v.pause();T+=len}}
+ finally{for(const s of run.srcs){try{s.stop()}catch(e){}}for(const v of run.els){try{v.remove()}catch(e){}}}
+ let blob=null;if(rec&&started){await new Promise(r=>{rec.onstop=r;rec.stop()});if(!run.stop)blob=new Blob(chunks,{type:(rec.mimeType||'video/mp4').split(';')[0]})}
+ try{master.disconnect()}catch(e){}if(ED.run===run)ED.run=null;edProg('');edRender();return blob}
+function edStop(){if(ED.run)ED.run.stop=true;if(ED.rec){try{ED.rec.stop()}catch(e){}}}
+function edProg(t){const e=$('#edprog');if(e)e.textContent=t}
+const edSig=()=>JSON.stringify({c:ED.p.clips.map(c=>[c.id,c.in,c.out,c.vol]),a:ED.p.audio.map(a=>[a.src,a.at,a.skip,a.len,a.vol,a.fin,a.fout]),v:ED.p.vvol});
+async function edMake(){if(ED.last&&ED.last.sig===edSig())return ED.last.blob;const blob=await edRun({record:true});if(!blob)return null;ED.last={sig:edSig(),blob};return blob}
+const edExt=b=>/webm/.test(b.type)?'.webm':'.mp4';
+async function edSaveLib(){try{const b=await edMake();if(!b)return;const it=blobItem(new File([b],`${ED.p.name.replace(/[^\w .-]+/g,' ').trim()||'Movie'}${edExt(b)}`,{type:b.type}),'Creations');await saveLib(it);ED.last.lib=it.id;queueThumb(it);toast('Saved to Library › Creations.');edRender()}catch(e){toast(e.message||'Could not make the movie.')}}
+async function edDownload(){try{const b=await edMake();if(!b)return;ED.ready=new File([b],`${ED.p.name.replace(/[^\w .-]+/g,' ').trim()||'Movie'}${edExt(b)}`,{type:b.type});edRender();toast('Ready. Tap “Save to Photos”.')}catch(e){toast(e.message||'Could not make the movie.')}}
+async function edShare(){const f=ED.ready;if(!f)return;
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+// ---- voice: record while the movie plays (silent) from the selected clip
+async function edVoice(){if(ED.rec){ED.rec.stop();return}if(!ED.p.clips.length){toast('Add a video first.');return}
+ let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast('Allow the microphone to record your voice.');return}
+ const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';const r=new MediaRecorder(ms,mime?{mimeType:mime}:undefined),ch=[];
+ const at=edStartOf(ED.sel);r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ r.onstop=async()=>{ms.getTracks().forEach(t=>t.stop());ED.rec=null;if(ED.run)ED.run.stop=true;if(!ch.length){edRender();return}
+  const blob=new Blob(ch,{type:(r.mimeType||'audio/mp4').split(';')[0]}),id=uid(),name='Voice '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  const s={id,name,added:Date.now(),t:Date.now(),blob,url:URL.createObjectURL(blob)};st.songs.push(s);await dbPut('songs',{id,name,added:s.added,t:s.t,blob});syncSoon();
+  ED.p.audio.push({k:uid(),kind:'voice',src:id,name,at,vol:1});ED.selA=ED.p.audio.length-1;ED.last=null;edStore();edRender();toast('Voice added.')};
+ ED.rec=r;r.start(500);edRender();toast('Recording. Talk over the video, then tap Stop.');edRun({from:at,silent:true}).then(()=>{if(ED.rec)ED.rec.stop()})}
+function edAddSong(s,kind){if(!s)return;ED.p.audio.push({k:uid(),kind:kind||'music',src:s.id,name:s.name,at:0,vol:kind==='sound'?1:.8,fin:false,fout:kind!=='sound'});ED.selA=ED.p.audio.length-1;ED.last=null;edStore();edRender()}
+PANELS.edsong=()=>{const k=st.edKind||'music',songs=st.songs.filter(s=>k==='sound'||!/^Voice /.test(s.name)).slice().reverse();
+ return `<h2>${k==='sound'?'Add a sound':'Add music'}</h2><div class="prow2"><button class="btn" data-a="edsongfile">From your phone</button></div>
+ ${songs.length?`<div class="oc-f"><b>${k==='sound'?'Your sounds and songs':'Your DJ Booth'}</b>${songs.map(s=>`<button class="ed-song" data-a="edsongpick|${s.id}">♪ ${esc(s.name)}</button>`).join('')}</div>`:'<p class="sub">Nothing in your DJ Booth yet. Add from your phone.</p>'}`};
+PANELS.edproj=()=>`<h2>Your edits</h2><div class="prow2"><button class="btn" data-a="ednewp">New edit</button></div>${st.edits.map(x=>`<button class="ed-song" data-a="edopenp|${x.id}">\u{1F3AC} ${esc(x.name)} <small>· ${x.clips.length} clip${x.clips.length===1?'':'s'} · ${fmtT(edLen(x))}</small></button>`).join('')}`;
+// ---- screen
+function edRender(){const w=$('#edw');if(!w||!ED.p)return;const p=ED.p,c=p.clips[ED.sel],busy=!!ED.run,recV=!!ED.rec,tot=edLen(p);
+ const tiles=p.clips.map((x,i)=>{const it=edLib(x.id);return `<button class="ed-tile${i===ED.sel?' on':''}" data-a="edsel|${i}" style="${tstyle(it)}"><span>${fmtT(x.out-x.in)}</span></button>`}).join('');
+ const trim=c?`<div class="ed-sec"><div class="ed-row"><b>Clip ${ED.sel+1}</b><small>${fmtT(c.in)} → ${fmtT(c.out)} · ${fmtT(c.out-c.in)}</small></div>
+  <div class="ed-trim"><input type="range" class="ed-r" data-k="in" min="0" max="${c.dur}" step="0.05" value="${c.in}" aria-label="Start"><input type="range" class="ed-r" data-k="out" min="0" max="${c.dur}" step="0.05" value="${c.out}" aria-label="End"><i style="left:${c.in/c.dur*100}%;right:${100-c.out/c.dur*100}%"></i></div>
+  <div class="ed-row ed-btns"><button class="pill sm" data-a="edmv|-1"${ED.sel?'':' disabled'}>◀ Move</button><button class="pill sm" data-a="edmv|1"${ED.sel<p.clips.length-1?'':' disabled'}>Move ▶</button><button class="pill sm" data-a="edplayc">▶ This clip</button><button class="pill sm" data-a="eddup">Copy</button><button class="pill sm" data-a="eddel">Delete</button></div>
+  <label class="ed-vol">Clip sound<input type="range" class="ed-cv" min="0" max="1.5" step="0.05" value="${c.vol??1}"><small>${Math.round((c.vol??1)*100)}%</small></label></div>`:'<div class="ed-sec"><p class="sub">Add a video to start. Add more and they play one after another.</p></div>';
+ const A=p.audio.map((a,i)=>{const on=i===ED.selA,b=ED.ab['a:'+a.src],L=b?b.duration:0;const ic=a.kind==='voice'?'\u{1F399}':a.kind==='sound'?'\u{1F50A}':'♪';
+  return `<div class="ed-a${on?' on':''}"><button class="ed-ah" data-a="edselA|${i}">${ic} <b>${esc(a.name)}</b><small>starts ${fmtT(a.at)}</small></button>${on?`
+  <label class="ed-vol">Starts at<input type="range" class="ed-ar" data-k="at" data-i="${i}" min="0" max="${Math.max(0.1,tot)}" step="0.1" value="${a.at}"><small>${fmtT(a.at)}</small></label>
+  ${a.kind!=='voice'&&L?`<label class="ed-vol">Skip into it<input type="range" class="ed-ar" data-k="skip" data-i="${i}" min="0" max="${Math.max(0.1,L-1)}" step="0.5" value="${a.skip||0}"><small>${fmtT(a.skip||0)}</small></label>`:''}
+  <label class="ed-vol">Volume<input type="range" class="ed-ar" data-k="vol" data-i="${i}" min="0" max="1.5" step="0.05" value="${a.vol??1}"><small>${Math.round((a.vol??1)*100)}%</small></label>
+  <div class="ed-row ed-btns"><button class="pill sm${a.fin?' on':''}" data-a="edfade|fin">Fade in</button><button class="pill sm${a.fout?' on':''}" data-a="edfade|fout">Fade out</button><button class="pill sm" data-a="edadel">Remove</button></div>`:''}</div>`}).join('');
+ $('#ed').innerHTML=`<div class="ed-h"><button class="ed-x" data-a="edclose" aria-label="Close">✕</button><button class="ed-t" data-a="edname">${esc(p.name)} ✎</button><button class="pill sm" data-a="edproj">Edits</button></div>
+ <div class="ed-stage"><canvas id="edc"></canvas>${busy&&!recV?'':''}</div>
+ <div class="ed-row ed-tr"><button class="ed-play" data-a="${busy?'edstop':'edplay'}">${busy?'■':'▶'}</button><span id="edprog">${fmtT(tot)} total</span>${recV?'<button class="pill sm ed-recb" data-a="edvoice">■ Stop recording</button>':''}</div>
+ <div class="ed-scroll"><div class="ed-tiles">${tiles}<button class="ed-tile add" data-a="edadd"><b>+</b><small>Add video</small></button></div>
+ ${trim}
+ <div class="ed-sec"><div class="ed-row"><b>Sound</b></div><div class="ed-row ed-btns"><button class="pill sm" data-a="edmusic|music">♪ Music</button><button class="pill sm${recV?' on':''}" data-a="edvoice">\u{1F399} ${recV?'Stop':'Record voice'}</button><button class="pill sm" data-a="edmusic|sound">\u{1F50A} Sound</button></div>
+ <label class="ed-vol">Video sound<input type="range" class="ed-vv" min="0" max="1.5" step="0.05" value="${p.vvol??1}"><small>${Math.round((p.vvol??1)*100)}%</small></label>${A}
+ <small class="ed-tip">Record voice starts at the clip you have selected and plays the video silently so you can talk over it.</small></div></div>
+ <div class="ed-f">${ED.ready?`<button class="btn" data-a="edshare">Save to Photos ↓</button><button class="btn lt" data-a="edready0">Done</button>`:`<button class="btn" data-a="edsave"${busy?' disabled':''}>Save to Library</button><button class="btn lt" data-a="eddl"${busy?' disabled':''}>Download</button>`}</div>`;
+ edSize();if(!busy)edFrame()}
+function edInput(e){const t=e.target,p=ED.p;if(!p)return;const c=p.clips[ED.sel];
+ if(t.classList.contains('ed-r')&&c){const v=+t.value;if(t.dataset.k==='in')c.in=Math.min(v,c.out-0.3);else c.out=Math.max(v,c.in+0.3);c.in=Math.max(0,+c.in.toFixed(2));c.out=Math.min(c.dur,+c.out.toFixed(2));t.value=t.dataset.k==='in'?c.in:c.out;
+  const bar=t.parentNode.querySelector('i');if(bar){bar.style.left=c.in/c.dur*100+'%';bar.style.right=100-c.out/c.dur*100+'%'}const sm=t.closest('.ed-sec').querySelector('.ed-row small');if(sm)sm.textContent=`${fmtT(c.in)} → ${fmtT(c.out)} · ${fmtT(c.out-c.in)}`;
+  edProg(fmtT(edLen())+' total');edFrame(t.dataset.k==='in'?c.in:c.out)}
+ else if(t.classList.contains('ed-cv')&&c){c.vol=+t.value;t.nextElementSibling.textContent=Math.round(c.vol*100)+'%'}
+ else if(t.classList.contains('ed-vv')){p.vvol=+t.value;t.nextElementSibling.textContent=Math.round(p.vvol*100)+'%'}
+ else if(t.classList.contains('ed-ar')){const a=p.audio[+t.dataset.i];if(!a)return;a[t.dataset.k]=+t.value;t.nextElementSibling.textContent=t.dataset.k==='vol'?Math.round(a.vol*100)+'%':fmtT(+t.value);if(t.dataset.k==='at'){const h=t.closest('.ed-a').querySelector('.ed-ah small');if(h)h.textContent='starts '+fmtT(a.at)}}
+ else return;ED.last=null;ED.ready=null;clearTimeout(edInput.t);edInput.t=setTimeout(edStore,400)}
+Object.assign(OCA,{
+ edopen:v=>openEditor(v||''),edclose:()=>closeEditor(),
+ edsel:v=>{ED.sel=+v;edRender()},edselA:v=>{ED.selA=ED.selA===+v?-1:+v;edRender()},
+ edadd:()=>panel('edadd'),
+ edaddsrc:v=>{if(v==='up'){closePanel();pick('edclip')}else if(v==='lib'){st.libPick='edclip';st.folder='Creations';panel('library')}else if(v==='stage'){closePanel();edAddClip(st.media)}},
+ edmv:v=>{const p=ED.p,i=ED.sel,j=i+(+v);if(j<0||j>=p.clips.length)return;[p.clips[i],p.clips[j]]=[p.clips[j],p.clips[i]];ED.sel=j;ED.last=null;edStore();edRender()},
+ eddup:()=>{const c=ED.p.clips[ED.sel];if(!c)return;ED.p.clips.splice(ED.sel+1,0,{...c,k:uid()});ED.sel++;ED.last=null;edStore();edRender()},
+ eddel:()=>{ED.p.clips.splice(ED.sel,1);ED.sel=Math.max(0,ED.sel-1);ED.last=null;edStore();edRender()},
+ edplay:()=>{edRun({from:0}).catch(e=>toast(e.message))},edplayc:()=>{edRun({from:edStartOf(ED.sel)}).catch(e=>toast(e.message))},edstop:()=>edStop(),
+ edvoice:()=>edVoice(),
+ edmusic:v=>{st.edKind=v;panel('edsong')},
+ edsongpick:v=>{closePanel();edAddSong(edSong(v),st.edKind)},
+ edsongfile:()=>{closePanel();$('#file').setAttribute('accept','audio/*,video/*,.mp3,.m4a,.wav,.aac');pick('edsong')},
+ edfade:v=>{const a=ED.p.audio[ED.selA];if(!a)return;a[v]=!a[v];ED.last=null;edStore();edRender()},
+ edadel:()=>{ED.p.audio.splice(ED.selA,1);ED.selA=-1;ED.last=null;edStore();edRender()},
+ edname:()=>{const n=(prompt('Name this edit',ED.p.name)||'').trim().slice(0,60);if(n){ED.p.name=n;edStore();edRender()}},
+ edproj:()=>{edStore();panel('edproj')},
+ ednewp:()=>{closePanel();ED.p=edNew();ED.sel=0;ED.selA=-1;ED.last=null;ED.ready=null;edStore();edRender()},
+ edopenp:v=>{const x=st.edits.find(y=>y.id===v);if(!x)return;closePanel();ED.p=x;ED.sel=0;ED.selA=-1;ED.last=null;ED.ready=null;LS.set('editCur',x.id);edRender()},
+ edsave:()=>edSaveLib(),eddl:()=>edDownload(),edshare:()=>edShare(),edready0:()=>{ED.ready=null;edRender()}
+});
+PANELS.edadd=()=>`<h2>Add a video</h2><p class="sub">It goes after the last clip. Trim it once it’s in.</p><div class="prow2"><button class="btn" data-a="edaddsrc|up">From your phone</button><button class="btn lt" data-a="edaddsrc|lib">From Library</button>${st.media&&st.media.type==='video'?'<button class="btn lt" data-a="edaddsrc|stage">What’s on screen</button>':''}</div>`;
 
 /* ---------- start ---------- */
 const h0=location.hash.slice(1);st.screen=h0==='create'?'create':'home';
