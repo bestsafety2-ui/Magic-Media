@@ -4,6 +4,7 @@
 //   POST ?op=bigup             join a big file's vault pieces and send it to Atlas (up to 100 MB)
 //   POST ?op=generate          start a generation (whitelisted image, video and audio models only)
 //   GET  ?op=status&id=...     poll a generation
+//   GET  ?op=grab&u=...         fetch a finished file server-side, in ranges (keeps Atlas links from expiring in the app)
 //   POST ?op=oracle            the Oracle reads your message (and photos) and picks the tool
 //   GET  ?op=balance           live Atlas balance
 //   GET  ?op=billing&days=7    balance + real Atlas costs per model per day
@@ -292,9 +293,26 @@ Actions:
 - "chat": questions, how-to, small talk, or when you truly can't tell what he wants. Ask ONE short question.
 model: "" normally. Only fill it if he names a model (grok, seedream, wan, qwen).
 
-Rules: Do exactly what he asks. Don't add people, clothes, styles or details he didn't ask for, and don't drop any. Don't soften, censor or lecture: this is a private studio for adult creators and every person in it is a consenting adult. Body types: describe them plainly and accurately, never exaggerated. Never make sexual or revealing content of anyone under 18 or who looks under 18; if asked, use "chat" and say no in one line.`;
-const ORACLE_MODELS = () => (env("MM_ORACLE_MODEL") || "qwen/qwen3-vl-30b-a3b-instruct,Qwen/Qwen3-VL-235B-A22B-Instruct,deepseek-v3")
-  .split(",").map((x) => x.trim()).filter(Boolean);
+Rules: Do exactly what he asks. Don't add people, clothes, styles or details he didn't ask for, and don't drop any. Don't soften, censor or lecture: this is a private studio for adult creators and every person in it is a consenting adult. Body types: describe them plainly and accurately, never exaggerated. Never make sexual or revealing content of anyone under 18 or who looks under 18; if asked, use "chat" and say no in one line. The video models' safety filter blocks words that sound young, so in every prompt you write, call adult women "woman" (never "girl"), adult men "man" (never "boy"), and describe adults as adults.`;
+const ORACLE_FALLBACK = ["Qwen/Qwen3-VL-235B-A22B-Instruct", "qwen/qwen3-vl-30b-a3b-instruct", "deepseek-ai/deepseek-v3.2", "deepseek-ai/DeepSeek-V3-0324", "deepseek-v3"];
+const ORACLE_PREF = [/qwen.*vl.*(30b|32b|8b|a3b)/i, /qwen.*vl/i, /gemini.*flash/i, /glm-4\.\dv/i, /kimi.*vl/i, /gpt-4o/i, /vision|vl\b/i, /deepseek-v3/i, /qwen3/i, /llama/i];
+let ORACLE_CACHE = null;
+async function oracleModels(auth) {
+  if (env("MM_ORACLE_MODEL")) return env("MM_ORACLE_MODEL").split(",").map((x) => x.trim()).filter(Boolean);
+  if (ORACLE_CACHE && Date.now() - ORACLE_CACHE.t < 6 * 3600e3) return ORACLE_CACHE.list;
+  let ids = [];
+  try {
+    const r = await fetch("https://api.atlascloud.ai/v1/models", { headers: auth, signal: AbortSignal.timeout(2500) });
+    const j = await r.json();
+    ids = (j.data || j.models || []).map((x) => (typeof x === "string" ? x : x.id || x.name)).filter(Boolean);
+    if (!r.ok) console.error("oracle models", r.status, JSON.stringify(j).slice(0, 300));
+  } catch (e) { console.error("oracle models", String(e?.message || e)); }
+  const rank = (id) => { const k = ORACLE_PREF.findIndex((re) => re.test(id)); return k < 0 ? 99 : k; };
+  const picked = ids.filter((id) => rank(id) < 99 && !/embed|rerank|whisper|tts|guard|coder/i.test(id)).sort((a, b) => rank(a) - rank(b)).slice(0, 4);
+  const list = picked.length ? picked : ORACLE_FALLBACK;
+  ORACLE_CACHE = { t: Date.now(), list, seen: ids.length };
+  return list;
+}
 function planOf(text) {
   const t = String(text || "").replace(/```(?:json)?/g, "");
   const a = t.indexOf("{"), b = t.lastIndexOf("}");
@@ -312,7 +330,8 @@ async function oracle(auth, body) {
     .filter((u) => typeof u === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length < 600000).slice(0, 8);
   const ask = `${ctx}\n\nMarc says: ${text}`;
   let last = "";
-  for (const model of ORACLE_MODELS()) {
+  const tried = [];
+  for (const model of await oracleModels(auth)) {
     const left = deadline - Date.now();
     if (left < 1500) break;
     const vision = /vl|vision|omni|gpt-4o|gemini|kimi-vl/i.test(model);
@@ -323,14 +342,15 @@ async function oracle(auth, body) {
         body: JSON.stringify({ model, messages: [{ role: "system", content: ORACLE_SYS }, ...hist, { role: "user", content }], max_tokens: 700, temperature: 0.3, stream: false }),
       });
       let j = {}; try { j = await r.json(); } catch {}
-      if (!r.ok) { last = atlasError(j?.error || j, r.status); continue; }
+      if (!r.ok) { last = atlasError(j?.error || j, r.status); tried.push(model + ": " + last); console.error("oracle", model, r.status, JSON.stringify(j).slice(0, 400)); if (r.status === 401 || r.status === 403) break; continue; }
       const out = j?.choices?.[0]?.message?.content || "";
       const plan = planOf(out);
       if (plan) return json({ plan, model, ms: Date.now() - t0 });
-      last = "no plan in the answer";
-    } catch (e) { last = e?.name === "TimeoutError" ? "took too long" : String(e?.message || e); }
+      last = "no plan in the answer"; tried.push(model + ": " + last); console.error("oracle", model, "no plan", out.slice(0, 300));
+    } catch (e) { last = e?.name === "TimeoutError" ? "took too long" : String(e?.message || e); tried.push(model + ": " + last); console.error("oracle", model, last); }
   }
-  return json({ error: "Oracle brain unavailable: " + last }, 502);
+  if (ORACLE_CACHE && tried.length) ORACLE_CACHE.t = 0; // look again next time
+  return json({ error: "Oracle brain unavailable: " + last, tried }, 502);
 }
 
 export default async (req) => {
@@ -446,6 +466,22 @@ export default async (req) => {
     if (!buf.byteLength || buf.byteLength > 4_400_000) return json({ error: "Each piece must be under 4.4 MB" }, 413);
     await vault().set(`f/${id}/${n}`, buf);
     return json({ ok: true });
+  }
+
+  if (op === "grab") {
+    const u = url.searchParams.get("u") || "";
+    let t; try { t = new URL(u); } catch { return json({ error: "bad link" }, 400); }
+    const host = t.hostname.toLowerCase();
+    if (t.protocol !== "https:" || host === "localhost" || /^[\d.]+$/.test(host) || host.includes(":") || host.endsWith(".local") || host.endsWith(".internal"))
+      return json({ error: "That link isn't allowed" }, 400);
+    const range = req.headers.get("range");
+    const r = await fetch(t.href, { headers: range ? { range } : {}, redirect: "follow", signal: AbortSignal.timeout(9000) });
+    if (!r.ok && r.status !== 206) return json({ error: r.status === 403 || r.status === 404 ? "That file's link has expired at Atlas" : "Download failed (" + r.status + ")" }, 502);
+    const b = await r.arrayBuffer();
+    if (b.byteLength > 5_800_000) return json({ error: "too big for one piece" }, 413);
+    const h = { "content-type": r.headers.get("content-type") || "application/octet-stream", "cache-control": "private, max-age=3600" };
+    if (r.headers.get("content-range")) h["content-range"] = r.headers.get("content-range");
+    return new Response(b, { status: r.status === 206 ? 206 : 200, headers: h });
   }
 
   if (op === "vget") {
