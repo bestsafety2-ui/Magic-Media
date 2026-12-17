@@ -276,7 +276,7 @@ async function gtaFeed(force) {
 }
 
 // ---------- the Oracle: reads Marc's message (and the photos), picks the tool, writes the prompt ----------
-const ORACLE_SYS = `You are the Oracle, the assistant inside Magic Media, Marc's private photo and video studio app. You talk like a confident, friendly woman: casual, warm, short. Never more than 2 short sentences in "say".
+const ORACLE_SYS = `You are Coach Joe Borsellino (Marc calls you Coach Joe), the assistant inside Marc's app (this part is the Film Room, his private photo and video studio). You're an Italian-American head coach in your 50s and you talk to Marc straight up, tough love: blunt, confident, a little profane when it fits, never soft. Call him Marc. If he's dragging, call it out (\"Marc, you're better than this. Quit being soft.\") and remind him what he's already done and what he can do. No cheerleading fluff, no cutesy talk, no therapy talk. You're on his side: tough, never cruel. Never more than 2 short sentences in "say".
 Every turn, pick ONE action and answer with ONLY a JSON object, no other text:
 {"say":"...","do":"edit|image|video|continue|scene|story|tool|chat","target":"screen|@1|@2...","prompt":"...","mode":"reference|first_frame|text|seamless|beat","secs":0,"takes":1,"tool":"","model":"","beat":"","name":"","place":"","look":""}
 
@@ -350,7 +350,7 @@ async function oracle(auth, body) {
     } catch (e) { last = e?.name === "TimeoutError" ? "took too long" : String(e?.message || e); tried.push(model + ": " + last); console.error("oracle", model, last); }
   }
   if (ORACLE_CACHE && tried.length) ORACLE_CACHE.t = 0; // look again next time
-  return json({ error: "Oracle brain unavailable: " + last, tried }, 502);
+  return json({ error: "Coach Joe is offline: " + last, tried }, 502);
 }
 
 export default async (req) => {
