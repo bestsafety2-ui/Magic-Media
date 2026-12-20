@@ -579,84 +579,95 @@ body.edon{overflow:hidden}
 .oc-rv .ref.rvbig{width:88px;height:88px;flex:none;background-size:contain!important;background-repeat:no-repeat;background-position:center;background-color:#2a1a1a}
 .oc-rv .rvi{flex:1;min-width:0;font-size:14px;color:var(--wine,#5d0912)}
 .oc-rv .rvi small{display:block;opacity:.7;font-size:12px}
-/* ---------- Training Room (pro performance-facility look, placeholder) ---------- */
-#tr{position:fixed;inset:0;z-index:45;display:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#0a0a0c;color:#f2f2f2;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+/* ---------- Training Room (light pro-facility look) ---------- */
+#tr{position:fixed;inset:0;z-index:45;display:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#f3f4f6;color:#14181f;font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 #tr.on{display:block}
-#tr .tr-in2{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom))}
-#tr .tr-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-#tr .tr-ttl{font:900 22px/1 system-ui,sans-serif;letter-spacing:.14em}
-#tr .tr-ttl small{display:block;font:600 11px system-ui,sans-serif;letter-spacing:.18em;color:#8e8e96;margin-top:5px;text-transform:uppercase}
-#tr .tr-back{background:none;border:1px solid #2b2b31;color:#f2f2f2;border-radius:99px;padding:8px 12px;font:600 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-#tr .tr-card{border-radius:16px;background:linear-gradient(135deg,#17171b 0%,#101013 60%,#2a0a10 100%);border:1px solid #2b2b31;padding:14px;margin-bottom:12px;cursor:pointer;position:relative;overflow:hidden}
-#tr .tr-ath{display:flex;align-items:center;gap:12px}
-#tr .tr-num{font:900 46px/1 system-ui,sans-serif;color:#c8102e;min-width:54px;text-align:center}
-#tr .tr-name{font:900 24px/1 system-ui,sans-serif;letter-spacing:.12em}
-#tr .tr-ath small{color:#a3a3ab;font-size:12px;letter-spacing:.06em}
-#tr .tr-edit{margin-left:auto;font-size:12px;color:#8e8e96;border:1px solid #2b2b31;border-radius:99px;padding:4px 10px}
-#tr .tr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-#tr .tr-stat{background:#0d0d10;border:1px solid #232328;border-radius:10px;padding:8px 6px;text-align:center}
-#tr .tr-stat b{display:block;font:800 17px/1.1 system-ui,sans-serif}
-#tr .tr-stat small{display:block;font-size:10px;color:#8e8e96;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
-#tr .tr-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-#tr .tr-tab{border:1px solid #2b2b31;background:#121215;color:#d8d8dd;border-radius:8px;padding:8px 11px;font:700 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-#tr .tr-tab.on{background:#c8102e;border-color:#c8102e;color:#fff}
-#tr .tr-prog{display:flex;align-items:center;gap:12px;margin:4px 0 10px}
-#tr .tr-prog b{font-size:18px}
-#tr .tr-bar{flex:1;height:8px;border-radius:9px;background:#222228;overflow:hidden}
+#tr .tr-hero{position:relative;height:230px;background:#cfd3da center/cover no-repeat}
+#tr .tr-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,22,.35) 0%,rgba(10,14,22,0) 35%,rgba(10,14,22,.72) 100%)}
+#tr .tr-hin{position:absolute;inset:0;z-index:1;max-width:980px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 16px 40px;display:flex;flex-direction:column;justify-content:space-between}
+#tr .tr-back{align-self:flex-start;background:rgba(255,255,255,.92);border:0;color:#14181f;border-radius:99px;padding:7px 12px;font:600 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#tr .tr-ttl{color:#fff;font:900 24px/1 system-ui,sans-serif;letter-spacing:.12em;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+#tr .tr-ttl small{display:block;font:600 11px system-ui,sans-serif;letter-spacing:.2em;color:#e6e8ec;margin-top:6px;text-transform:uppercase}
+#tr .tr-in2{max-width:980px;margin:0 auto;padding:14px 16px max(28px,env(safe-area-inset-bottom))}
+#tr .tr-card{display:flex;gap:14px;align-items:center;border-radius:14px;background:#fff;border:1px solid #e3e6eb;padding:12px;margin:-28px 0 14px;position:relative;z-index:2;box-shadow:0 6px 20px rgba(20,24,31,.08);cursor:pointer}
+#tr .tr-pic{width:84px;height:84px;border-radius:12px;background:#ddd center 20%/cover no-repeat;flex:none}
+#tr .tr-cm{flex:1;min-width:0}
+#tr .tr-ath{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#tr .tr-num{font:900 22px/1 system-ui,sans-serif;color:#c8102e}
+#tr .tr-name{font:900 18px/1 system-ui,sans-serif;letter-spacing:.1em}
+#tr .tr-ath small{color:#6b7280;font-size:12px}
+#tr .tr-edit{font-size:11px;color:#6b7280;margin-left:auto}
+#tr .tr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+#tr .tr-stat{background:#f6f7f9;border-radius:8px;padding:5px 4px;text-align:center}
+#tr .tr-stat b{display:block;font:800 14px/1.1 system-ui,sans-serif}
+#tr .tr-stat small{display:block;font-size:9px;color:#6b7280;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+#tr .tr-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+#tr .tr-tab{border:1px solid #dfe2e7;background:#fff;color:#374151;border-radius:99px;padding:7px 12px;font:700 12px system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}
+#tr .tr-tab.on{background:#14181f;border-color:#14181f;color:#fff}
+#tr .tr-prog{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+#tr .tr-prog b{font-size:16px}
+#tr .tr-bar{flex:1;height:6px;border-radius:9px;background:#e3e6eb;overflow:hidden}
 #tr .tr-bar i{display:block;height:100%;background:#c8102e}
-#tr .tr-slot{margin:0 0 10px;border:1px solid #1f1f24;border-radius:14px;background:#111114;overflow:hidden}
-#tr .tr-sh{font:800 11px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8e8e96;padding:10px 12px 4px}
-#tr .tr-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #1b1b20;cursor:pointer}
+#tr .tr-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:760px){#tr .tr-grid{grid-template-columns:1fr 1fr}#tr .tr-hero{height:320px;background-position-y:22%!important}}
+#tr .tr-slot{border:1px solid #e3e6eb;border-radius:12px;background:#fff;overflow:hidden}
+#tr .tr-sh{font:800 10px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#6b7280;padding:10px 12px 2px}
+#tr .tr-sh.red{color:#c8102e}
+#tr .tr-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #f0f1f4;cursor:pointer}
 #tr .tr-slot .tr-row:first-of-type{border-top:0}
-#tr>.tr-in2 .tr-body>.tr-row{border:1px solid #1f1f24;border-radius:12px;margin-bottom:8px;background:#111114}
-#tr .tr-row.done .tr-rt b{color:#77777f;text-decoration:line-through}
-#tr .tr-row.bad{border-color:#5a1420}
+#tr .tr-body>.tr-row{border:1px solid #e3e6eb;border-radius:12px;margin-bottom:8px;background:#fff}
+#tr .tr-row.done .tr-rt b{color:#9ca3af;text-decoration:line-through}
+#tr .tr-row.bad{border-color:#f3b4bf;background:#fff6f7}
 #tr .tr-rt{flex:1;min-width:0}
-#tr .tr-rt b{font-size:15px;margin-right:6px}
-#tr .tr-rt small{display:block;color:#9a9aa2;font-size:12px;margin-top:2px}
-#tr .tr-chk{width:28px;height:28px;border-radius:8px;border:2px solid #4a4a53;background:none;color:#fff;font-size:15px;flex:none;cursor:pointer}
+#tr .tr-rt b{font-size:14px;margin-right:6px}
+#tr .tr-rt small{display:block;color:#6b7280;font-size:12px;margin-top:1px}
+#tr .tr-chk{width:24px;height:24px;border-radius:7px;border:2px solid #c9cdd4;background:#fff;color:#fff;font-size:13px;flex:none;cursor:pointer}
 #tr .tr-chk.on{background:#c8102e;border-color:#c8102e}
-#tr .tr-go{color:#55555c;font-size:20px}
-#tr .tr-flag{display:inline-block;font:800 9px/1 system-ui,sans-serif;letter-spacing:.1em;color:#fff;border-radius:4px;padding:4px 5px;margin-right:5px;vertical-align:2px}
-#tr .tr-st{display:inline-block;font:700 10px/1 system-ui,sans-serif;letter-spacing:.08em;border-radius:4px;padding:4px 5px;vertical-align:2px;text-transform:uppercase}
-#tr .tr-st.core{background:#1f3a24;color:#8fe39b}#tr .tr-st.cycle{background:#3a2c12;color:#ffc861}#tr .tr-st.bench{background:#26262b;color:#a3a3ab}
-#tr .tr-lg{display:inline-block;font-size:10px;color:#a3a3ab;border:1px solid #33333a;border-radius:4px;padding:2px 5px;vertical-align:2px}
-#tr .tr-mut{color:#8e8e96;font-size:13px;margin:8px 2px}
-#tr .tr-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
-#tr .tr-btn{border:1px solid #2b2b31;background:#1a1a1e;color:#f2f2f2;border-radius:99px;padding:10px 14px;font:700 13px system-ui,sans-serif;cursor:pointer}
-#tr .tr-btn.red{background:#c8102e;border-color:#c8102e}
-#tr .tr-sb{border:1px solid #2b2b31;background:#18181c;color:#e6e6ea;border-radius:8px;padding:7px 9px;font:700 12px system-ui,sans-serif;cursor:pointer;flex:none}
-#tr .tr-in{width:100%;box-sizing:border-box;background:#141417;border:1px solid #2b2b31;color:#f2f2f2;border-radius:10px;padding:10px 12px;font:15px system-ui,sans-serif}
-#tr .tr-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:6px 0 10px}
+#tr .tr-go{color:#b6bbc4;font-size:18px}
+#tr .tr-flag{display:inline-block;font:800 9px/1 system-ui,sans-serif;letter-spacing:.08em;color:#fff;border-radius:4px;padding:3px 5px;margin-right:5px;vertical-align:2px}
+#tr .tr-st{display:inline-block;font:700 9px/1 system-ui,sans-serif;letter-spacing:.08em;border-radius:4px;padding:3px 5px;vertical-align:2px;text-transform:uppercase}
+#tr .tr-st.core{background:#e6f4ea;color:#1e6b34}#tr .tr-st.cycle{background:#fff3dc;color:#8a5a00}#tr .tr-st.bench{background:#eef0f3;color:#6b7280}
+#tr .tr-lg{display:inline-block;font-size:10px;color:#4b5563;border:1px solid #dfe2e7;border-radius:4px;padding:2px 5px;vertical-align:2px}
+#tr .tr-mut{color:#6b7280;font-size:12.5px;margin:6px 2px 10px}
+#tr .tr-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+#tr .tr-btn{border:1px solid #dfe2e7;background:#fff;color:#14181f;border-radius:99px;padding:9px 14px;font:700 13px system-ui,sans-serif;cursor:pointer}
+#tr .tr-btn.red{background:#c8102e;border-color:#c8102e;color:#fff}
+#tr .tr-sb{border:1px solid #dfe2e7;background:#fff;color:#374151;border-radius:8px;padding:6px 9px;font:700 12px system-ui,sans-serif;cursor:pointer;flex:none}
+#tr .tr-in{width:100%;box-sizing:border-box;background:#fff;border:1px solid #d6d9df;color:#14181f;border-radius:10px;padding:9px 11px;font:14px system-ui,sans-serif}
+#tr .tr-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:4px 0 12px}
 #tr .tr-form .tr-in{flex:1 1 180px}
 #tr .tr-form .tr-in.sm{flex:1 1 110px}
-#tr .tr-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#8e8e96;flex:1 1 130px;letter-spacing:.04em}
+#tr .tr-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#6b7280;flex:1 1 130px}
 #tr .tr-cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-#tr .tr-pill{border:1px solid #2b2b31;background:#121215;color:#d8d8dd;border-radius:99px;padding:7px 11px;font:600 12px system-ui,sans-serif;cursor:pointer}
-#tr .tr-pill.on{background:#f2f2f2;color:#0a0a0c;border-color:#f2f2f2}
-#tr .tr-lc{display:block;width:100%;text-align:left;background:#111114;border:1px solid #1f1f24;border-radius:12px;padding:11px 12px;margin:0 0 8px;color:#f2f2f2;cursor:pointer}
-#tr .tr-lc b{font-size:15px;margin-right:6px}
-#tr .tr-lc small{display:block;color:#8e8e96;font-size:12px;margin-top:2px}
-#tr .tr-lc p{margin:5px 0 0;color:#b9b9c0;font-size:13px}
-#tr .tr-eh{margin:12px 0 6px}
-#tr .tr-eh h2{font:900 24px/1.1 system-ui,sans-serif;margin:0 0 6px}
-#tr .tr-eh small{display:block;color:#8e8e96;margin-top:4px}
-#tr .tr-sec{border-top:1px solid #1f1f24;padding:10px 0}
-#tr .tr-sec h4,#tr .tr-box h4{margin:0 0 4px;font:800 11px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#c8102e}
-#tr .tr-sec p,#tr .tr-box p{margin:0 0 6px;color:#dcdce1}
-#tr .tr-box{background:#111114;border:1px solid #1f1f24;border-radius:14px;padding:12px;margin:0 0 10px}
-#tr .tr-box ul{margin:4px 0 0;padding-left:18px;color:#dcdce1}
+#tr .tr-pill{border:1px solid #dfe2e7;background:#fff;color:#374151;border-radius:99px;padding:6px 11px;font:600 12px system-ui,sans-serif;cursor:pointer}
+#tr .tr-pill.on{background:#c8102e;color:#fff;border-color:#c8102e}
+#tr #trlist{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:760px){#tr #trlist{grid-template-columns:1fr 1fr}}
+#tr .tr-lc{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e3e6eb;border-radius:12px;padding:10px 12px;color:#14181f;cursor:pointer;font:inherit}
+#tr .tr-lc b{font-size:14px;margin-right:6px}
+#tr .tr-lc small{display:block;color:#6b7280;font-size:12px;margin-top:2px}
+#tr .tr-lc p{margin:4px 0 0;color:#4b5563;font-size:12.5px}
+#tr .tr-eh{margin:6px 0 6px}
+#tr .tr-eh h2{font:900 22px/1.15 system-ui,sans-serif;margin:0 0 6px}
+#tr .tr-eh small{display:block;color:#6b7280;margin-top:4px}
+#tr .tr-ent{background:#fff;border:1px solid #e3e6eb;border-radius:14px;padding:4px 14px}
+#tr .tr-sec{border-top:1px solid #f0f1f4;padding:10px 0}
+#tr .tr-sec:first-child{border-top:0}
+#tr .tr-sec h4,#tr .tr-box h4{margin:0 0 4px;font:800 10px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#c8102e}
+#tr .tr-sec p,#tr .tr-box p{margin:0 0 6px;color:#1f2937}
+#tr .tr-box{background:#fff;border:1px solid #e3e6eb;border-radius:14px;padding:12px 14px;margin:0 0 12px}
+#tr .tr-box ul{margin:4px 0 0;padding-left:18px;color:#1f2937}
 #tr .tr-box li{margin:3px 0}
-#tr .tr-calc{font-size:15px;margin-top:4px}
-#tr .tr-tbl{border:1px solid #1f1f24;border-radius:12px;overflow:hidden}
-#tr .tr-tr{display:grid;grid-template-columns:1.3fr repeat(5,1fr) auto;gap:4px;align-items:center;padding:8px 10px;border-top:1px solid #1b1b20;font-size:13px}
-#tr .tr-tr.th{border-top:0;background:#141417;color:#8e8e96;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
-#tr .tr-note{padding:0 10px 8px;color:#9a9aa2;font-size:12px}
-#tr .tr-foot{text-align:center;color:#55555c;font-size:11px;margin-top:18px}
+#tr .tr-calc{font-size:14px;margin-top:4px}
+#tr .tr-tbl{border:1px solid #e3e6eb;border-radius:12px;overflow:hidden;background:#fff}
+#tr .tr-tr{display:grid;grid-template-columns:1.3fr repeat(5,1fr) auto;gap:4px;align-items:center;padding:8px 10px;border-top:1px solid #f0f1f4;font-size:13px}
+#tr .tr-tr.th{border-top:0;background:#f6f7f9;color:#6b7280;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+#tr .tr-note{padding:0 10px 8px;color:#6b7280;font-size:12px}
+#tr .tr-foot{text-align:center;color:#9ca3af;font-size:11px;margin-top:18px}
 .tr-fl{display:block;margin:0 0 10px;font-size:13px}
 .tr-fl .field{width:100%;box-sizing:border-box;margin-top:4px}
 .tr-fl small{opacity:.7}
-@media (max-width:420px){#tr .tr-stats{grid-template-columns:repeat(4,1fr);gap:6px}#tr .tr-stat b{font-size:15px}#tr .tr-tr{grid-template-columns:1.4fr repeat(5,1fr) auto;font-size:11px}}
+@media (max-width:420px){#tr .tr-tr{grid-template-columns:1.4fr repeat(5,1fr) auto;font-size:11px}#tr .tr-pic{width:72px;height:72px}}
 </style>
 </head>
 <body>
@@ -3742,6 +3753,8 @@ function trSeed(){const it=(slot,n,kind,cid,status,extra)=>Object.assign({id:uid
  it('wake','SR9009','oral','sr9009','bench',{note:'Alternated with GW'})]}
 const TR=LS.get('trData',null)||{stack:trSeed(),inv:[],labs:[],shop:[],card:{pos:'DB',num:'9',ht:'',wt:'',bf:'',forty:'4.5',vert:'',broad:'',shuttle:'',bench:''}};
 const TRV={tab:'today',q:'',cat:'',entry:null};
+const TR_IMG='img/marc/';
+const TR_HERO={today:['field-shirtless-run','center 30%'],stack:['gym-shirtless-51','center 25%'],lib:['field-shirtless-ball-1','center 25%'],cyc:['field-red-tank','center 20%'],inv:['gym-box-step','center 30%'],labs:['gym-band-training','center 30%'],orders:['gym-redcap-gloves','center 20%'],how:['field-stance','center 30%']};
 function trSave(){LS.set('trData',TR)}
 function trDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function trDone(){const all=LS.get('trDone',{});return all[trDay()]||{}}
@@ -3757,24 +3770,24 @@ function trOn(){const e=$('#tr');return !!(e&&e.classList.contains('on'))}
 function trShow(tab){if(tab)TRV.tab=tab;TRV.entry=null;$('#tr').classList.add('on');trRender()}
 function trHide(){$('#tr').classList.remove('on')}
 function trCardH(){const c=TR.card,f=(k,l,u)=>`<div class="tr-stat"><b>${c[k]?esc(c[k])+(u||''):'—'}</b><small>${l}</small></div>`;
- return `<div class="tr-card" data-a="trcard" role="button"><div class="tr-ath"><div class="tr-num">${esc(c.num||'9')}</div><div><div class="tr-name">MARC</div><small>${esc(c.pos||'DB')} · Mesa CC · Arizona State</small></div><span class="tr-edit">Edit</span></div>
- <div class="tr-stats">${f('ht','Height')}${f('wt','Weight',' lb')}${f('bf','Body fat','%')}${f('forty','40-yd','s')}${f('vert','Vertical','"')}${f('broad','Broad')}${f('shuttle','Shuttle','s')}${f('bench','225 bench')}</div></div>`}
+ return `<div class="tr-card" data-a="trcard" role="button"><div class="tr-pic" style="background-image:url(${TR_IMG}predators-9-helmet.jpg)"></div><div class="tr-cm"><div class="tr-ath"><span class="tr-num">#${esc(c.num||'9')}</span><span class="tr-name">MARC</span><small>${esc(c.pos||'DB')} · Mesa CC · Arizona State</small><span class="tr-edit">Edit ›</span></div>
+ <div class="tr-stats">${f('ht','Height')}${f('wt','Weight',' lb')}${f('bf','Body fat','%')}${f('forty','40-yd','s')}${f('vert','Vertical','"')}${f('broad','Broad')}${f('shuttle','Shuttle','s')}${f('bench','225 bench')}</div></div></div>`}
 function trToday(){const done=trDone(),act=TR.stack.filter(trActive),n=act.filter(i=>done[i.id]).length;
  const pct=act.length?Math.round(n/act.length*100):0;
  return `<div class="tr-prog"><div><b>${n}/${act.length}</b> done today</div><div class="tr-bar"><i style="width:${pct}%"></i></div></div>
- ${TR_SLOTS.map(([k,l])=>{const its=act.filter(i=>i.slot===k);if(!its.length)return'';
-  return `<div class="tr-slot"><div class="tr-sh">${l}</div>${its.map(i=>`<div class="tr-row${done[i.id]?' done':''}"><button class="tr-chk${done[i.id]?' on':''}" data-a="trchk|${i.id}" aria-label="Check off">${done[i.id]?'✓':''}</button><div class="tr-rt" data-a="tredit|${i.id}"><b>${esc(i.n)}</b>${trFlag(i.cid)}<small>${esc([TR_KINDS[i.kind],i.dose,i.status==='cycle'?trPhase(i).txt:'',i.note].filter(Boolean).join(' · '))}</small></div></div>`).join('')}</div>`}).join('')}
+ <div class="tr-grid">${TR_SLOTS.map(([k,l])=>{const its=act.filter(i=>i.slot===k);if(!its.length)return'';
+  return `<div class="tr-slot"><div class="tr-sh">${l}</div>${its.map(i=>`<div class="tr-row${done[i.id]?' done':''}"><button class="tr-chk${done[i.id]?' on':''}" data-a="trchk|${i.id}" aria-label="Check off">${done[i.id]?'✓':''}</button><div class="tr-rt" data-a="tredit|${i.id}"><b>${esc(i.n)}</b>${trFlag(i.cid)}<small>${esc([TR_KINDS[i.kind],i.dose,i.status==='cycle'?trPhase(i).txt:'',i.note].filter(Boolean).join(' · '))}</small></div></div>`).join('')}</div>`}).join('')}</div>
  ${act.length?'':'<p class="tr-mut">Nothing active. Add items in My stack.</p>'}`}
 function trStack(){return `<div class="tr-acts"><button class="tr-btn red" data-a="tredit|new">+ Add item</button></div>
  <p class="tr-mut">Your doses are yours to enter. Tap any item to edit it. Bench = kept on file but not in today's plan.</p>
- ${TR_SLOTS.map(([k,l])=>{const its=TR.stack.filter(i=>i.slot===k);if(!its.length)return'';
-  return `<div class="tr-slot"><div class="tr-sh">${l}</div>${its.map(i=>`<div class="tr-row" data-a="tredit|${i.id}"><div class="tr-rt"><b>${esc(i.n)}</b>${trFlag(i.cid)}<span class="tr-st ${i.status}">${TR_STAT[i.status]}</span><small>${esc([TR_KINDS[i.kind],i.dose||(['pep','oral','supp'].includes(i.kind)?'dose not set':''),i.note].filter(Boolean).join(' · '))}</small></div><span class="tr-go">›</span></div>`).join('')}</div>`}).join('')}`}
+ <div class="tr-grid">${TR_SLOTS.map(([k,l])=>{const its=TR.stack.filter(i=>i.slot===k);if(!its.length)return'';
+  return `<div class="tr-slot"><div class="tr-sh">${l}</div>${its.map(i=>`<div class="tr-row" data-a="tredit|${i.id}"><div class="tr-rt"><b>${esc(i.n)}</b>${trFlag(i.cid)}<span class="tr-st ${i.status}">${TR_STAT[i.status]}</span><small>${esc([TR_KINDS[i.kind],i.dose||(['pep','oral','supp'].includes(i.kind)?'dose not set':''),i.note].filter(Boolean).join(' · '))}</small></div><span class="tr-go">›</span></div>`).join('')}</div>`}).join('')}</div>`}
 function trLibList(){const q=TRV.q.toLowerCase(),list=TR_LIB.filter(x=>(!TRV.cat||x.cat===TRV.cat)&&(!q||(x.n+' '+x.aka+' '+x.what).toLowerCase().includes(q)));
  return list.length?list.map(x=>`<button class="tr-lc" data-a="trent|${x.id}"><b>${esc(x.n)}</b>${trFlag(x.id)}<span class="tr-lg">${TR_LEGAL[x.legal]}</span>${x.aka?`<small>${esc(x.aka)}</small>`:''}<p>${esc(x.what.split('. ')[0])}.</p></button>`).join(''):'<p class="tr-mut">Nothing matches.</p>'}
 function trLibH(){if(TRV.entry){const x=trLib(TRV.entry);if(x){const sec=(t,v)=>v?`<div class="tr-sec"><h4>${t}</h4><p>${esc(v)}</p></div>`:'';
   const mine=TR.stack.filter(i=>i.cid===x.id);
   return `<button class="tr-back" data-a="trent|">‹ Library</button><div class="tr-eh"><h2>${esc(x.n)}</h2>${trFlag(x.id)}<span class="tr-lg">${TR_LEGAL[x.legal]}</span>${x.aka?`<small>${esc(x.aka)}</small>`:''}</div>
-  ${sec('What it is',x.what)}${sec('How it\u2019s used',x.how)}${sec('Evidence',x.evidence)}${sec('Risks',x.risks)}${sec('Legal status (Dec 2026)',x.legal_note)}${sec('Coach Joe\u2019s take',x.take)}${sec('How you ran it',x.yours)}
+  <div class="tr-ent">${sec('What it is',x.what)}${sec('How it\u2019s used',x.how)}${sec('Evidence',x.evidence)}${sec('Risks',x.risks)}${sec('Legal status (Dec 2026)',x.legal_note)}${sec('Coach Joe\u2019s take',x.take)}${sec('How you ran it',x.yours)}</div>
   <div class="tr-acts">${mine.length?`<span class="tr-mut">In your stack ${mine.length}×</span>`:''}<button class="tr-btn" data-a="tradd|${x.id}">+ Add to my stack</button></div>
   <p class="tr-mut">Info, not medical advice. Doses aren\u2019t listed on purpose: set yours with a doctor or from your own records.</p>`}}
  return `<input class="tr-in" id="trq" placeholder="Search the library…" value="${esc(TRV.q)}" autocomplete="off">
@@ -3817,8 +3830,9 @@ function trCalc(){const g=id=>parseFloat(($('#'+id)||{}).value);const mg=g('trc-
 function trRender(){const e=$('#tr');if(!e)return;const t=TRV.tab;
  const body=t==='today'?trToday():t==='stack'?trStack():t==='lib'?trLibH():t==='cyc'?trCyc():t==='inv'?trInv():t==='labs'?trLabs():t==='orders'?trOrders():trHow();
  const st=e.querySelector('.tr-body');const y=st&&t===e.dataset.tab?st.scrollTop:0;
- e.innerHTML=`<div class="tr-in2"><header class="tr-top"><button class="tr-back" data-a="trclose">‹ Franchise</button><div class="tr-ttl">TRAINING ROOM<small>Performance · Peptides · Supplements</small></div></header>
- ${t==='today'?trCardH():''}
+ const h=TR_HERO[t]||TR_HERO.today;
+ e.innerHTML=`<div class="tr-hero" style="background-image:url(${TR_IMG}${h[0]}.jpg);background-position:${h[1]}"><div class="tr-hin"><button class="tr-back" data-a="trclose">‹ Franchise</button><div class="tr-ttl">TRAINING ROOM<small>Performance · Peptides · Supplements</small></div></div></div>
+ <div class="tr-in2">${trCardH()}
  <nav class="tr-tabs">${TR_TABS.map(([k,l])=>`<button class="tr-tab${k===t?' on':''}" data-a="trtab|${k}">${l}</button>`).join('')}</nav>
  <div class="tr-body">${body}</div><div class="tr-foot">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · Info, not medical advice</div></div>`;
  e.dataset.tab=t;}
