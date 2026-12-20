@@ -579,6 +579,84 @@ body.edon{overflow:hidden}
 .oc-rv .ref.rvbig{width:88px;height:88px;flex:none;background-size:contain!important;background-repeat:no-repeat;background-position:center;background-color:#2a1a1a}
 .oc-rv .rvi{flex:1;min-width:0;font-size:14px;color:var(--wine,#5d0912)}
 .oc-rv .rvi small{display:block;opacity:.7;font-size:12px}
+/* ---------- Training Room (pro performance-facility look, placeholder) ---------- */
+#tr{position:fixed;inset:0;z-index:45;display:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#0a0a0c;color:#f2f2f2;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+#tr.on{display:block}
+#tr .tr-in2{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom))}
+#tr .tr-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#tr .tr-ttl{font:900 22px/1 system-ui,sans-serif;letter-spacing:.14em}
+#tr .tr-ttl small{display:block;font:600 11px system-ui,sans-serif;letter-spacing:.18em;color:#8e8e96;margin-top:5px;text-transform:uppercase}
+#tr .tr-back{background:none;border:1px solid #2b2b31;color:#f2f2f2;border-radius:99px;padding:8px 12px;font:600 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#tr .tr-card{border-radius:16px;background:linear-gradient(135deg,#17171b 0%,#101013 60%,#2a0a10 100%);border:1px solid #2b2b31;padding:14px;margin-bottom:12px;cursor:pointer;position:relative;overflow:hidden}
+#tr .tr-ath{display:flex;align-items:center;gap:12px}
+#tr .tr-num{font:900 46px/1 system-ui,sans-serif;color:#c8102e;min-width:54px;text-align:center}
+#tr .tr-name{font:900 24px/1 system-ui,sans-serif;letter-spacing:.12em}
+#tr .tr-ath small{color:#a3a3ab;font-size:12px;letter-spacing:.06em}
+#tr .tr-edit{margin-left:auto;font-size:12px;color:#8e8e96;border:1px solid #2b2b31;border-radius:99px;padding:4px 10px}
+#tr .tr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+#tr .tr-stat{background:#0d0d10;border:1px solid #232328;border-radius:10px;padding:8px 6px;text-align:center}
+#tr .tr-stat b{display:block;font:800 17px/1.1 system-ui,sans-serif}
+#tr .tr-stat small{display:block;font-size:10px;color:#8e8e96;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+#tr .tr-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#tr .tr-tab{border:1px solid #2b2b31;background:#121215;color:#d8d8dd;border-radius:8px;padding:8px 11px;font:700 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#tr .tr-tab.on{background:#c8102e;border-color:#c8102e;color:#fff}
+#tr .tr-prog{display:flex;align-items:center;gap:12px;margin:4px 0 10px}
+#tr .tr-prog b{font-size:18px}
+#tr .tr-bar{flex:1;height:8px;border-radius:9px;background:#222228;overflow:hidden}
+#tr .tr-bar i{display:block;height:100%;background:#c8102e}
+#tr .tr-slot{margin:0 0 10px;border:1px solid #1f1f24;border-radius:14px;background:#111114;overflow:hidden}
+#tr .tr-sh{font:800 11px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8e8e96;padding:10px 12px 4px}
+#tr .tr-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #1b1b20;cursor:pointer}
+#tr .tr-slot .tr-row:first-of-type{border-top:0}
+#tr>.tr-in2 .tr-body>.tr-row{border:1px solid #1f1f24;border-radius:12px;margin-bottom:8px;background:#111114}
+#tr .tr-row.done .tr-rt b{color:#77777f;text-decoration:line-through}
+#tr .tr-row.bad{border-color:#5a1420}
+#tr .tr-rt{flex:1;min-width:0}
+#tr .tr-rt b{font-size:15px;margin-right:6px}
+#tr .tr-rt small{display:block;color:#9a9aa2;font-size:12px;margin-top:2px}
+#tr .tr-chk{width:28px;height:28px;border-radius:8px;border:2px solid #4a4a53;background:none;color:#fff;font-size:15px;flex:none;cursor:pointer}
+#tr .tr-chk.on{background:#c8102e;border-color:#c8102e}
+#tr .tr-go{color:#55555c;font-size:20px}
+#tr .tr-flag{display:inline-block;font:800 9px/1 system-ui,sans-serif;letter-spacing:.1em;color:#fff;border-radius:4px;padding:4px 5px;margin-right:5px;vertical-align:2px}
+#tr .tr-st{display:inline-block;font:700 10px/1 system-ui,sans-serif;letter-spacing:.08em;border-radius:4px;padding:4px 5px;vertical-align:2px;text-transform:uppercase}
+#tr .tr-st.core{background:#1f3a24;color:#8fe39b}#tr .tr-st.cycle{background:#3a2c12;color:#ffc861}#tr .tr-st.bench{background:#26262b;color:#a3a3ab}
+#tr .tr-lg{display:inline-block;font-size:10px;color:#a3a3ab;border:1px solid #33333a;border-radius:4px;padding:2px 5px;vertical-align:2px}
+#tr .tr-mut{color:#8e8e96;font-size:13px;margin:8px 2px}
+#tr .tr-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#tr .tr-btn{border:1px solid #2b2b31;background:#1a1a1e;color:#f2f2f2;border-radius:99px;padding:10px 14px;font:700 13px system-ui,sans-serif;cursor:pointer}
+#tr .tr-btn.red{background:#c8102e;border-color:#c8102e}
+#tr .tr-sb{border:1px solid #2b2b31;background:#18181c;color:#e6e6ea;border-radius:8px;padding:7px 9px;font:700 12px system-ui,sans-serif;cursor:pointer;flex:none}
+#tr .tr-in{width:100%;box-sizing:border-box;background:#141417;border:1px solid #2b2b31;color:#f2f2f2;border-radius:10px;padding:10px 12px;font:15px system-ui,sans-serif}
+#tr .tr-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:6px 0 10px}
+#tr .tr-form .tr-in{flex:1 1 180px}
+#tr .tr-form .tr-in.sm{flex:1 1 110px}
+#tr .tr-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#8e8e96;flex:1 1 130px;letter-spacing:.04em}
+#tr .tr-cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#tr .tr-pill{border:1px solid #2b2b31;background:#121215;color:#d8d8dd;border-radius:99px;padding:7px 11px;font:600 12px system-ui,sans-serif;cursor:pointer}
+#tr .tr-pill.on{background:#f2f2f2;color:#0a0a0c;border-color:#f2f2f2}
+#tr .tr-lc{display:block;width:100%;text-align:left;background:#111114;border:1px solid #1f1f24;border-radius:12px;padding:11px 12px;margin:0 0 8px;color:#f2f2f2;cursor:pointer}
+#tr .tr-lc b{font-size:15px;margin-right:6px}
+#tr .tr-lc small{display:block;color:#8e8e96;font-size:12px;margin-top:2px}
+#tr .tr-lc p{margin:5px 0 0;color:#b9b9c0;font-size:13px}
+#tr .tr-eh{margin:12px 0 6px}
+#tr .tr-eh h2{font:900 24px/1.1 system-ui,sans-serif;margin:0 0 6px}
+#tr .tr-eh small{display:block;color:#8e8e96;margin-top:4px}
+#tr .tr-sec{border-top:1px solid #1f1f24;padding:10px 0}
+#tr .tr-sec h4,#tr .tr-box h4{margin:0 0 4px;font:800 11px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#c8102e}
+#tr .tr-sec p,#tr .tr-box p{margin:0 0 6px;color:#dcdce1}
+#tr .tr-box{background:#111114;border:1px solid #1f1f24;border-radius:14px;padding:12px;margin:0 0 10px}
+#tr .tr-box ul{margin:4px 0 0;padding-left:18px;color:#dcdce1}
+#tr .tr-box li{margin:3px 0}
+#tr .tr-calc{font-size:15px;margin-top:4px}
+#tr .tr-tbl{border:1px solid #1f1f24;border-radius:12px;overflow:hidden}
+#tr .tr-tr{display:grid;grid-template-columns:1.3fr repeat(5,1fr) auto;gap:4px;align-items:center;padding:8px 10px;border-top:1px solid #1b1b20;font-size:13px}
+#tr .tr-tr.th{border-top:0;background:#141417;color:#8e8e96;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+#tr .tr-note{padding:0 10px 8px;color:#9a9aa2;font-size:12px}
+#tr .tr-foot{text-align:center;color:#55555c;font-size:11px;margin-top:18px}
+.tr-fl{display:block;margin:0 0 10px;font-size:13px}
+.tr-fl .field{width:100%;box-sizing:border-box;margin-top:4px}
+.tr-fl small{opacity:.7}
+@media (max-width:420px){#tr .tr-stats{grid-template-columns:repeat(4,1fr);gap:6px}#tr .tr-stat b{font-size:15px}#tr .tr-tr{grid-template-columns:1.4fr repeat(5,1fr) auto;font-size:11px}}
 </style>
 </head>
 <body>
@@ -3368,6 +3446,7 @@ const FR_ROOMS=[
  {id:'dj',n:'DJ Booth',s:'Your music',live:1},
  {id:'war',n:'War Room',s:'Plans & checklist',live:1},
  {id:'gta',n:"Players' Lounge",s:'GTA',live:1},
+ {id:'rx',n:'Training Room',s:'Peptides & supplements',live:1},
  {id:'train',n:'Training Facility',s:'Workouts'},
  {id:'food',n:'Team Nutrition',s:'Diet plans'},
  {id:'scout',n:'Scouting Dept.',s:'Football research'},
@@ -3424,6 +3503,7 @@ Object.assign(OCA,{
   if(v==='dj'){panel('dj');return}
   if(v==='war'){panel('war');return}
   if(v==='gta'){gtaOpen();return}
+  if(v==='rx'){trShow();return}
   const r=FR_ROOMS.find(x=>x.id===v);toast(`${r?r.n:'This room'} opens in the real build.`)},
  frhero:()=>panel('frcover'),
  frcoach:()=>panel('frcoachp'),
@@ -3440,6 +3520,358 @@ Object.assign(OCA,{
 });
 ['play','pause','loadedmetadata','emptied'].forEach(ev=>aud.addEventListener(ev,()=>{if(frOn())frPlayerR()}));
 document.body.insertAdjacentHTML('beforeend','<div id="fr" aria-label="The Franchise"></div>');
+
+/* ---------- Training Room: encyclopedia (as of Dec 2026) ---------- */
+const TR_CATS=[['gh','GH releasers'],['igf','IGF & growth factors'],['fat','Fat loss & metabolic'],['heal','Recovery & healing'],['muscle','Myostatin blockers'],['glp','GLP-1 class'],['supp','Supplements']];
+const TR_LEGAL={rx:'Rx · FDA-approved',rxc:'Rx · compounded',ruo:'Research only',inv:'Investigational',otc:'Supplement',pend:'Rx soon?'};
+const TR_LIB=[
+{id:'cjcnd',n:'CJC-1295 (no DAC)',aka:'Mod GRF 1-29',cat:'gh',legal:'ruo',flag:'keep',
+ what:'Short-acting GHRH analog. It tells your pituitary to release a natural pulse of growth hormone. Paired with a GHRP like ipamorelin, the pulse is much bigger than either alone.',
+ how:'Subcutaneous into belly fat on an empty stomach. High insulin blunts the GH pulse, so keep carbs and fat away from the dose window (about 30 min before, 60–90 min after is the usual rule). Common times: on waking, mid-afternoon fasted, or before bed. Usually run continuously.',
+ evidence:'Human studies show it raises GH and IGF-1. No trials measuring body-composition results.',
+ risks:'Water retention, tingling or numb hands, flushing, a rise in blood sugar. FDA\u2019s compounding review flagged increased heart rate and a vasodilation reaction.',
+ legal_note:'On Dec 15, 2026 FDA proposed permanently excluding it from pharmacy compounding. Research-site only.',
+ take:'Still the cheapest way to run your base. If you want pharmacy-grade with the same idea, sermorelin is the legal swap.',
+ yours:'Your base: on waking (fasted) and again mid-afternoon (fasted), with ipamorelin.'},
+{id:'cjcdac',n:'CJC-1295 (with DAC)',aka:'',cat:'gh',legal:'ruo',flag:'',
+ what:'Same GHRH analog with a "drug affinity complex" that makes it last about a week. Instead of pulses, GH stays raised around the clock.',
+ how:'Subcutaneous once or twice a week.',
+ evidence:'Human data shows sustained GH/IGF-1 elevation. No body-composition trials.',
+ risks:'Constant GH elevation ("GH bleed") is less natural than pulses: more water retention, numbness and blood-sugar effects.',
+ legal_note:'Same as no-DAC: proposed for permanent exclusion from compounding.',
+ take:'No-DAC plus ipamorelin copies your body\u2019s natural rhythm better. Most experienced users stick with no-DAC.'},
+{id:'ipa',n:'Ipamorelin',aka:'GHRP',cat:'gh',legal:'ruo',flag:'keep',
+ what:'Selective GH secretagogue (ghrelin receptor). Triggers a GH pulse with little bump in cortisol, prolactin or hunger, unlike GHRP-2 or GHRP-6.',
+ how:'Same shot and timing as CJC-1295 no-DAC: empty stomach, away from carbs and fat.',
+ evidence:'Raises GH in humans. No body-composition trials.',
+ risks:'Headache, water retention, flushing, light-headedness.',
+ legal_note:'Included in FDA\u2019s Dec 15, 2026 proposed exclusion from compounding.',
+ take:'Still the cleanest partner for CJC.',
+ yours:'Paired with CJC no-DAC, twice a day.'},
+{id:'serm',n:'Sermorelin',aka:'GHRH 1-29',cat:'gh',legal:'rxc',flag:'swap',
+ what:'The original GHRH analog. Basically the same job as CJC no-DAC, just a slightly shorter half-life.',
+ how:'Prescribed through telehealth and filled by a licensed compounding pharmacy. Usually injected nightly before bed, sometimes as a lozenge.',
+ evidence:'Older human data showing raised GH and IGF-1. It was once an FDA-approved brand (Geref).',
+ risks:'Similar to CJC: water retention, flushing, injection-site reactions.',
+ legal_note:'Legal by prescription in 2026. Telehealth from about $99 to $300 a month, most near $200.',
+ take:'The legit version of your base. You know what\u2019s in the vial.'},
+{id:'tesa',n:'Tesamorelin',aka:'Egrifta',cat:'gh',legal:'rx',flag:'swap',
+ what:'FDA-approved GHRH analog for belly (visceral) fat.',
+ how:'Daily subcutaneous injection by prescription. Labs needed: IGF-1 and glucose.',
+ evidence:'Phase 3 trials cut visceral fat while mostly sparing fat under the skin. The strongest evidence of any GH peptide for belly fat.',
+ risks:'Joint pain, water retention, raised blood sugar, injection-site reactions. Not for anyone with active cancer.',
+ legal_note:'FDA-approved, by prescription. About $250 to $500 a month.',
+ take:'Hits the same receptor as CJC, so don\u2019t stack them. Best-proven option, priciest.'},
+{id:'mk677',n:'MK-677',aka:'Ibutamoren (oral)',cat:'gh',legal:'ruo',flag:'',
+ what:'Oral ghrelin mimic (not a peptide). Raises GH and IGF-1 for about a day per dose.',
+ how:'One oral dose a day, usually at night.',
+ evidence:'Human studies show raised GH/IGF-1 and more lean mass, plus worse insulin sensitivity.',
+ risks:'Big hunger, water retention, raised blood sugar and insulin resistance, sluggishness.',
+ legal_note:'Not approved. Research-only.',
+ take:'Convenient, but the hunger and blood-sugar hit fight a lean fat-loss goal.'},
+{id:'igflr3',n:'IGF-1 LR3',aka:'Long R3 IGF-1',cat:'igf',legal:'ruo',flag:'caution',
+ what:'Modified, long-acting IGF-1 (lasts about a day). The body\u2019s main muscle-growth signal downstream of GH, and it pushes nutrients into muscle.',
+ how:'Short cycles (a few weeks on, long breaks off). Taken around training. Eat carbs with or after it, because it can drop blood sugar.',
+ evidence:'The mechanism is real and strong. No controlled human trials for muscle-building use.',
+ risks:'Low blood sugar, swelling, growth signals in other tissues, unknown cancer risk (the IGF-1 pathway is linked to cancer).',
+ legal_note:'Research-only. The only approved IGF-1 is mecasermin (Increlex), for severe deficiency.',
+ take:'The most powerful and riskiest thing in your old stack. Keep cycles short, get IGF-1 labs, and know the low-blood-sugar signs.',
+ yours:'Pre-workout, cycled a few weeks on, several months off.'},
+{id:'igfdes',n:'IGF-1 DES',aka:'DES (1-3) IGF-1',cat:'igf',legal:'ruo',flag:'caution',
+ what:'Shortened IGF-1 that acts for minutes but very strongly where it\u2019s injected.',
+ how:'Injected into the muscle you just trained, right after the workout, split both sides.',
+ evidence:'Cell and animal data only.',
+ risks:'Low blood sugar, same IGF concerns as LR3.',
+ legal_note:'Research-only.',
+ take:'Local version of IGF. Same caution as LR3.',
+ yours:'Sometimes post-workout into the worked muscle (alternative to MGF).'},
+{id:'mgf',n:'MGF',aka:'Mechano Growth Factor',cat:'igf',legal:'ruo',flag:'',
+ what:'A splice variant of IGF-1 your muscle makes after heavy loading. Linked to repair and waking up satellite (stem) cells.',
+ how:'Native MGF lasts minutes, so it goes into the worked muscle right after training.',
+ evidence:'Mostly cell and animal data.',
+ risks:'Unknown in humans. Shares the IGF pathway concerns.',
+ legal_note:'Research-only.',
+ take:'Low evidence. If you run it, keep it on the same short cycles as IGF.',
+ yours:'Post-workout into the muscles you trained, during your most committed phases.'},
+{id:'pegmgf',n:'PEG-MGF',aka:'',cat:'igf',legal:'ruo',flag:'',
+ what:'MGF with a PEG coat so it lasts days instead of minutes.',
+ how:'Usually subcutaneous on rest days.',
+ evidence:'No human trials at all.',
+ risks:'Longer exposure raises the theoretical risk compared to plain MGF.',
+ legal_note:'Research-only.',
+ take:'Even less proven than MGF.'},
+{id:'frag',n:'HGH Frag 176-191',aka:'Frag',cat:'fat',legal:'ruo',flag:'cut',
+ what:'A piece of the GH molecule claimed to burn fat without GH\u2019s blood-sugar side effects.',
+ how:'Usually subcutaneous on an empty stomach, often before bed or before fasted cardio.',
+ evidence:'Its pharma version (AOD-9604) failed its pivotal 24-week trial: 536 people, no significant weight loss vs placebo.',
+ risks:'Generally mild in trials. The issue is that it didn\u2019t work.',
+ legal_note:'Research-only.',
+ take:'The weakest link in your old stack. Cut it.',
+ yours:'Right before bed, for fat loss and sleep.'},
+{id:'aod',n:'AOD-9604',aka:'',cat:'fat',legal:'ruo',flag:'cut',
+ what:'The pharma version of Frag 176-191 (one extra amino acid).',
+ how:'Same as Frag.',
+ evidence:'Six trials, 900+ people. Safe, but no consistent weight loss.',
+ risks:'Mild.',
+ legal_note:'Included in FDA\u2019s Dec 15, 2026 proposed exclusion from compounding.',
+ take:'Skip.'},
+{id:'gw',n:'GW-501516',aka:'Cardarine',cat:'fat',legal:'ruo',flag:'caution',
+ what:'PPAR-delta agonist. Shifts muscle toward burning fat, boosts endurance, and improved cholesterol in short human trials.',
+ how:'Oral, once or twice a day.',
+ evidence:'Short human trials on lipids looked good. Development was abandoned after long-term animal studies showed cancers.',
+ risks:'The cancer signal from animal studies. No long-term human safety data.',
+ legal_note:'Never approved. Research-only. Banned in sport.',
+ take:'It works, and the cancer signal is real. Your call. If you use it, keep runs short.',
+ yours:'Oral liquid, a couple of times a day.'},
+{id:'sr9009',n:'SR9009',aka:'Stenabolic',cat:'fat',legal:'ruo',flag:'cut',
+ what:'Rev-Erb agonist that affects the body clock and metabolism. Big endurance and fat-loss results in mice.',
+ how:'Sold as an oral liquid.',
+ evidence:'Oral bioavailability is about 2% in rodents, and the impressive results came from injections. Never tested in humans.',
+ risks:'Unknown in humans.',
+ legal_note:'Research-only.',
+ take:'The oral liquid probably did nothing. Drop it.',
+ yours:'Oral liquid, alternated with GW.'},
+{id:'slu',n:'SLU-PP-332',aka:'"Exercise in a bottle"',cat:'fat',legal:'ruo',flag:'new',
+ what:'ERR agonist, an "exercise mimetic". In mice: more endurance, less fat, better insulin sensitivity.',
+ how:'Sold as research capsules or injectable.',
+ evidence:'Mouse-only, no human trials. Poor oral bioavailability. A newer cousin (SLU-PP-915) works orally, also in mice only.',
+ risks:'Unknown in humans.',
+ legal_note:'Research-only.',
+ take:'New hype, animal-only. Watch it, don\u2019t bet on it yet.'},
+{id:'motsc',n:'MOTS-c',aka:'',cat:'fat',legal:'pend',flag:'new',
+ what:'A peptide your mitochondria make during exercise. Works through AMPK: better insulin sensitivity and fuel use. Levels drop with age.',
+ how:'Subcutaneous, usually a few times a week.',
+ evidence:'Strong in mice (including older mice). A human Phase 2a trial launched in 2026.',
+ risks:'No long-term human safety data yet.',
+ legal_note:'Removed from FDA\u2019s restricted list Apr 2026. FDA advisers voted favorably Jul 2026; final rule pending, so it could become available by prescription.',
+ take:'The most promising newer pick for anti-aging and metabolism. Get it by prescription if that opens up.'},
+{id:'aicar',n:'AICAR',aka:'',cat:'fat',legal:'ruo',flag:'',
+ what:'AMPK activator, the original "exercise pill" from a 2008 mouse study.',
+ how:'Injected.',
+ evidence:'Mouse endurance data. Weak human data.',
+ risks:'Can affect blood sugar and uric acid. Unknown long-term.',
+ legal_note:'Research-only. Banned in sport.',
+ take:'Skip. MOTS-c is the better-studied route to the same pathway.'},
+{id:'bpc',n:'BPC-157',aka:'',cat:'heal',legal:'pend',flag:'new',
+ what:'Peptide from a stomach protein. Tendon, ligament, muscle and gut healing in animal studies.',
+ how:'Subcutaneous near the injury or systemic, daily, in short runs during recovery.',
+ evidence:'Lots of animal data, very little human data.',
+ risks:'Unknown long-term in humans. Theoretical concern because it promotes new blood vessel growth.',
+ legal_note:'Removed from FDA\u2019s restricted list Apr 2026. FDA advisers recommended it 8–6 in Jul 2026, and a draft HHS policy (Oct 30, 2026) says pharmacies and doctors compounding it won\u2019t be targeted. A prescription route may open soon.',
+ take:'With your Achilles history, the one worth having on hand. Get it by prescription once that\u2019s available.'},
+{id:'tb500',n:'TB-500',aka:'Thymosin beta-4 fragment',cat:'heal',legal:'pend',flag:'new',
+ what:'Fragment of thymosin beta-4. Tissue repair, flexibility, less inflammation in animal studies.',
+ how:'Subcutaneous, often paired with BPC-157 during an injury.',
+ evidence:'Animal data. Little human data.',
+ risks:'Unknown long-term. Same blood-vessel-growth concern.',
+ legal_note:'Removed from FDA\u2019s restricted list Apr 2026. Advisers recommended it Jul 2026. Final rule pending.',
+ take:'The usual partner to BPC-157 for injuries.'},
+{id:'ghk',n:'GHK-Cu',aka:'Copper peptide',cat:'heal',legal:'otc',flag:'',
+ what:'Copper peptide for skin, collagen, hair and wound healing.',
+ how:'Topical creams and serums have the best data. Injectable is gray market.',
+ evidence:'Good cosmetic and wound data for topical use.',
+ risks:'Topical is low-risk. A 2026 lab test found a gray-market "GHK-Cu" vial that wasn\u2019t GHK-Cu at all.',
+ legal_note:'Topical is sold legally as a cosmetic.',
+ take:'Use the topical version for anti-aging skin. Cheap and legit.'},
+{id:'ace031',n:'ACE-031',aka:'ActRIIB-Fc (myostatin trap)',cat:'muscle',legal:'ruo',flag:'cut',
+ what:'Not a small peptide. It\u2019s a large lab-made fusion protein (activin receptor IIB fused to an antibody tail) that soaks up myostatin and related signals, the brakes on muscle growth.',
+ how:'In trials: subcutaneous every 2–4 weeks.',
+ evidence:'Trials in boys with Duchenne muscular dystrophy showed trends toward more lean mass and bone density and less fat. Halted in 2011 and discontinued in 2013.',
+ risks:'Nose and gum bleeding and dilated blood vessels in the skin, from also blocking BMP9 and BMP10 (blood-vessel signals).',
+ legal_note:'Never approved. Research-only.',
+ take:'Real fusion proteins are expensive to make. A $30 vial from a research site is very unlikely to be the real thing. I\u2019d skip it.'},
+{id:'fst',n:'Follistatin 344',aka:'',cat:'muscle',legal:'ruo',flag:'cut',
+ what:'Protein that binds myostatin and related signals.',
+ how:'Sold as an injectable.',
+ evidence:'Human muscle results come from gene therapy, not injections.',
+ risks:'Blocks other signals too (bone, blood vessels). Unknown.',
+ legal_note:'Research-only.',
+ take:'Same problem as ACE-031: the cheap vials are unlikely to be real. Skip.'},
+{id:'reta',n:'Retatrutide',aka:'"Reta"',cat:'glp',legal:'inv',flag:'',
+ what:'Lilly\u2019s triple agonist (GIP, GLP-1, glucagon). The strongest weight-loss drug tested so far.',
+ how:'Weekly injection in trials.',
+ evidence:'About 20% average weight loss in Phase 3. Beat Zepbound head-to-head (Dec 2026). Lilly files with FDA Q1 2027.',
+ risks:'GI side effects, muscle loss along with fat, pancreatitis. A pancreatitis case came up in the Dec 2026 ABC investigation of gray-market vials.',
+ legal_note:'Not approved. Can\u2019t be legally sold, prescribed or compounded yet.',
+ take:'Built for obesity, not for a lean athlete. Not for your goals.'},
+{id:'tirz',n:'Tirzepatide',aka:'Zepbound / Mounjaro',cat:'glp',legal:'rx',flag:'',
+ what:'FDA-approved GLP-1/GIP drug. The Ozempic class, but stronger.',
+ how:'Weekly injection by prescription.',
+ evidence:'Large Phase 3 trials, approved.',
+ risks:'GI side effects and muscle loss without heavy lifting and high protein.',
+ legal_note:'FDA-approved, by prescription.',
+ take:'For reference. Not your lane.'},
+{id:'casein',n:'Casein protein',aka:'',cat:'supp',legal:'otc',flag:'keep',
+ what:'Slow-digesting milk protein.',
+ how:'Before bed, to feed muscle protein building overnight.',
+ evidence:'Supported by sports nutrition studies.',
+ risks:'None for most people (dairy issues aside).',
+ legal_note:'Supplement.',
+ take:'Keep it.',
+ yours:'Right before bed.'},
+{id:'whey',n:'Whey protein',aka:'',cat:'supp',legal:'otc',flag:'keep',
+ what:'Fast-digesting milk protein.',
+ how:'Post-workout or to hit protein between meals.',
+ evidence:'Well studied.',
+ risks:'Minimal.',
+ legal_note:'Supplement.',
+ take:'Staple.'},
+{id:'creat',n:'Creatine monohydrate',aka:'',cat:'supp',legal:'otc',flag:'keep',
+ what:'The best-studied supplement there is for strength, power and lean mass. Also studied for brain health.',
+ how:'3\u20135 g a day, any time, every day. No cycling needed.',
+ evidence:'Hundreds of studies.',
+ risks:'Some water weight in muscle. Safe long-term in healthy people.',
+ legal_note:'Supplement.',
+ take:'If it\u2019s not in your stack, add it. Cheapest win available.'}
+];
+const TR_FLAG={keep:['KEEP','#2e7d32'],swap:['LEGIT SWAP','#1565c0'],caution:['CAUTION','#c77700'],cut:['CUT','#c8102e'],new:['NEW','#6a1b9a']};
+
+/* ---------- Training Room: peptides & supplements ---------- */
+const TR_SLOTS=[['wake','Wake · fasted'],['cardio','Morning cardio'],['carb1','Carb meal 1'],['aft','Afternoon · fasted'],['pre','Pre-workout'],['post','Post-workout'],['dinner','Dinner'],['bed','Bed']];
+const TR_KINDS={pep:'Injection',oral:'Oral',meal:'Meal',train:'Training',supp:'Supplement'};
+const TR_STAT={core:'Core',cycle:'Cycle',bench:'Bench'};
+const TR_TABS=[['today','Today'],['stack','My stack'],['lib','Library'],['cyc','Cycles'],['inv','Inventory'],['labs','Labs'],['orders','Orders'],['how','How-to']];
+function trSeed(){const it=(slot,n,kind,cid,status,extra)=>Object.assign({id:uid(),slot,n,kind,cid:cid||'',status:status||'core',dose:'',note:''},extra||{});
+ return [it('wake','CJC-1295 no DAC','pep','cjcnd'),it('wake','Ipamorelin','pep','ipa'),it('wake','GW-501516','oral','gw','core',{note:'Alternate with SR9009'}),
+ it('cardio','Fasted cardio','train'),it('carb1','Healthy carbs #1','meal'),
+ it('aft','CJC-1295 no DAC','pep','cjcnd'),it('aft','Ipamorelin','pep','ipa'),it('aft','GW-501516','oral','gw','core'),
+ it('pre','IGF-1 LR3','pep','igflr3','cycle',{cyc:{start:'',on:4,off:12}}),
+ it('post','MGF (or IGF-1 DES)','pep','mgf','cycle',{cyc:{start:'',on:4,off:12},note:'Into the muscles you trained'}),it('post','Carbs + protein','meal'),
+ it('dinner','Dinner · last carbs','meal'),
+ it('bed','Casein protein','supp','casein'),it('bed','HGH Frag 176-191','pep','frag'),
+ it('wake','SR9009','oral','sr9009','bench',{note:'Alternated with GW'})]}
+const TR=LS.get('trData',null)||{stack:trSeed(),inv:[],labs:[],shop:[],card:{pos:'DB',num:'9',ht:'',wt:'',bf:'',forty:'4.5',vert:'',broad:'',shuttle:'',bench:''}};
+const TRV={tab:'today',q:'',cat:'',entry:null};
+function trSave(){LS.set('trData',TR)}
+function trDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function trDone(){const all=LS.get('trDone',{});return all[trDay()]||{}}
+function trSetDone(id,v){const all=LS.get('trDone',{}),k=trDay();all[k]=all[k]||{};if(v)all[k][id]=1;else delete all[k][id];const ks=Object.keys(all).sort();while(ks.length>60)delete all[ks.shift()];LS.set('trDone',all)}
+function trLib(id){return TR_LIB.find(x=>x.id===id)}
+function trPhase(it){const c=it.cyc;if(!c||!c.start)return{on:false,txt:'Not started · set a start date'};
+ const d=Math.floor((Date.parse(trDay())-Date.parse(c.start))/864e5);if(d<0)return{on:false,txt:'Starts '+c.start};
+ const on=(+c.on||0)*7,per=on+(+c.off||0)*7;if(!per)return{on:true,txt:'On'};const m=d%per;
+ return m<on?{on:true,txt:`ON · week ${Math.floor(m/7)+1} of ${c.on}`}:{on:false,txt:`OFF · back on in ${per-m} days`}}
+function trActive(it){return it.status==='core'||(it.status==='cycle'&&trPhase(it).on)}
+function trFlag(cid){const l=trLib(cid),f=l&&TR_FLAG[l.flag];return f?`<span class="tr-flag" style="background:${f[1]}">${f[0]}</span>`:''}
+function trOn(){const e=$('#tr');return !!(e&&e.classList.contains('on'))}
+function trShow(tab){if(tab)TRV.tab=tab;TRV.entry=null;$('#tr').classList.add('on');trRender()}
+function trHide(){$('#tr').classList.remove('on')}
+function trCardH(){const c=TR.card,f=(k,l,u)=>`<div class="tr-stat"><b>${c[k]?esc(c[k])+(u||''):'—'}</b><small>${l}</small></div>`;
+ return `<div class="tr-card" data-a="trcard" role="button"><div class="tr-ath"><div class="tr-num">${esc(c.num||'9')}</div><div><div class="tr-name">MARC</div><small>${esc(c.pos||'DB')} · Mesa CC · Arizona State</small></div><span class="tr-edit">Edit</span></div>
+ <div class="tr-stats">${f('ht','Height')}${f('wt','Weight',' lb')}${f('bf','Body fat','%')}${f('forty','40-yd','s')}${f('vert','Vertical','"')}${f('broad','Broad')}${f('shuttle','Shuttle','s')}${f('bench','225 bench')}</div></div>`}
+function trToday(){const done=trDone(),act=TR.stack.filter(trActive),n=act.filter(i=>done[i.id]).length;
+ const pct=act.length?Math.round(n/act.length*100):0;
+ return `<div class="tr-prog"><div><b>${n}/${act.length}</b> done today</div><div class="tr-bar"><i style="width:${pct}%"></i></div></div>
+ ${TR_SLOTS.map(([k,l])=>{const its=act.filter(i=>i.slot===k);if(!its.length)return'';
+  return `<div class="tr-slot"><div class="tr-sh">${l}</div>${its.map(i=>`<div class="tr-row${done[i.id]?' done':''}"><button class="tr-chk${done[i.id]?' on':''}" data-a="trchk|${i.id}" aria-label="Check off">${done[i.id]?'✓':''}</button><div class="tr-rt" data-a="tredit|${i.id}"><b>${esc(i.n)}</b>${trFlag(i.cid)}<small>${esc([TR_KINDS[i.kind],i.dose,i.status==='cycle'?trPhase(i).txt:'',i.note].filter(Boolean).join(' · '))}</small></div></div>`).join('')}</div>`}).join('')}
+ ${act.length?'':'<p class="tr-mut">Nothing active. Add items in My stack.</p>'}`}
+function trStack(){return `<div class="tr-acts"><button class="tr-btn red" data-a="tredit|new">+ Add item</button></div>
+ <p class="tr-mut">Your doses are yours to enter. Tap any item to edit it. Bench = kept on file but not in today's plan.</p>
+ ${TR_SLOTS.map(([k,l])=>{const its=TR.stack.filter(i=>i.slot===k);if(!its.length)return'';
+  return `<div class="tr-slot"><div class="tr-sh">${l}</div>${its.map(i=>`<div class="tr-row" data-a="tredit|${i.id}"><div class="tr-rt"><b>${esc(i.n)}</b>${trFlag(i.cid)}<span class="tr-st ${i.status}">${TR_STAT[i.status]}</span><small>${esc([TR_KINDS[i.kind],i.dose||(['pep','oral','supp'].includes(i.kind)?'dose not set':''),i.note].filter(Boolean).join(' · '))}</small></div><span class="tr-go">›</span></div>`).join('')}</div>`}).join('')}`}
+function trLibList(){const q=TRV.q.toLowerCase(),list=TR_LIB.filter(x=>(!TRV.cat||x.cat===TRV.cat)&&(!q||(x.n+' '+x.aka+' '+x.what).toLowerCase().includes(q)));
+ return list.length?list.map(x=>`<button class="tr-lc" data-a="trent|${x.id}"><b>${esc(x.n)}</b>${trFlag(x.id)}<span class="tr-lg">${TR_LEGAL[x.legal]}</span>${x.aka?`<small>${esc(x.aka)}</small>`:''}<p>${esc(x.what.split('. ')[0])}.</p></button>`).join(''):'<p class="tr-mut">Nothing matches.</p>'}
+function trLibH(){if(TRV.entry){const x=trLib(TRV.entry);if(x){const sec=(t,v)=>v?`<div class="tr-sec"><h4>${t}</h4><p>${esc(v)}</p></div>`:'';
+  const mine=TR.stack.filter(i=>i.cid===x.id);
+  return `<button class="tr-back" data-a="trent|">‹ Library</button><div class="tr-eh"><h2>${esc(x.n)}</h2>${trFlag(x.id)}<span class="tr-lg">${TR_LEGAL[x.legal]}</span>${x.aka?`<small>${esc(x.aka)}</small>`:''}</div>
+  ${sec('What it is',x.what)}${sec('How it\u2019s used',x.how)}${sec('Evidence',x.evidence)}${sec('Risks',x.risks)}${sec('Legal status (Dec 2026)',x.legal_note)}${sec('Coach Joe\u2019s take',x.take)}${sec('How you ran it',x.yours)}
+  <div class="tr-acts">${mine.length?`<span class="tr-mut">In your stack ${mine.length}×</span>`:''}<button class="tr-btn" data-a="tradd|${x.id}">+ Add to my stack</button></div>
+  <p class="tr-mut">Info, not medical advice. Doses aren\u2019t listed on purpose: set yours with a doctor or from your own records.</p>`}}
+ return `<input class="tr-in" id="trq" placeholder="Search the library…" value="${esc(TRV.q)}" autocomplete="off">
+ <div class="tr-cats"><button class="tr-pill${TRV.cat?'':' on'}" data-a="trcat|">All</button>${TR_CATS.map(([k,l])=>`<button class="tr-pill${TRV.cat===k?' on':''}" data-a="trcat|${k}">${l}</button>`).join('')}</div>
+ <div id="trlist">${trLibList()}</div>`}
+function trCyc(){const cy=TR.stack.filter(i=>i.status==='cycle');
+ return `<p class="tr-mut">Set a start date and weeks on/off. Cycle items only show in Today while they're ON.</p>${cy.length?cy.map(i=>{const p=trPhase(i);return `<div class="tr-row" data-a="tredit|${i.id}"><div class="tr-rt"><b>${esc(i.n)}</b><span class="tr-st ${p.on?'core':'bench'}">${p.on?'ON':'OFF'}</span><small>${esc(p.txt)} · ${i.cyc&&i.cyc.on||'?'} on / ${i.cyc&&i.cyc.off||'?'} off${i.cyc&&i.cyc.start?' · started '+i.cyc.start:''}</small></div><span class="tr-go">›</span></div>`}).join(''):'<p class="tr-mut">No cycle items. Set an item\u2019s status to Cycle in My stack.</p>'}`}
+function trInv(){const t=trDay();
+ return `<div class="tr-form"><input class="tr-in" id="tri-n" placeholder="Item (e.g. BPC-157 5mg)"><input class="tr-in sm" id="tri-c" type="number" min="0" placeholder="Count"><label>Mixed<input class="tr-in sm" id="tri-m" type="date"></label><label>Use by<input class="tr-in sm" id="tri-u" type="date"></label><button class="tr-btn red" data-a="trinvadd">Add</button></div>
+ ${TR.inv.length?TR.inv.map(v=>{const bad=(v.u&&v.u<t),low=(+v.c||0)<=1;return `<div class="tr-row${bad?' bad':''}"><div class="tr-rt"><b>${esc(v.n)}</b>${bad?'<span class="tr-flag" style="background:#c8102e">EXPIRED</span>':low?'<span class="tr-flag" style="background:#c77700">REORDER</span>':''}<small>${esc([`${v.c||0} left`,v.m?'mixed '+v.m:'',v.u?'use by '+v.u:''].filter(Boolean).join(' · '))}</small></div><button class="tr-sb" data-a="trinvuse|${v.id}">−1</button><button class="tr-sb" data-a="trinvdel|${v.id}" aria-label="Delete">✕</button></div>`}).join(''):'<p class="tr-mut">Nothing logged yet.</p>'}`}
+function trLabs(){const L=[...TR.labs].sort((a,b)=>b.d.localeCompare(a.d)),f=[['igf','IGF-1','ng/mL'],['glu','Fasting glucose','mg/dL'],['a1c','A1C','%'],['wt','Weight','lb'],['bf','Body fat','%']];
+ return `<div class="tr-form"><label>Date<input class="tr-in sm" id="trl-d" type="date" value="${trDay()}"></label>${f.map(([k,l])=>`<input class="tr-in sm" id="trl-${k}" type="number" step="any" placeholder="${l}">`).join('')}<input class="tr-in" id="trl-n" placeholder="Notes"><button class="tr-btn red" data-a="trlabadd">Log</button></div>
+ <p class="tr-mut">Track IGF-1, fasting glucose and A1C when running GH or IGF peptides. Add a lipid panel if you run GW.</p>
+ ${L.length?`<div class="tr-tbl"><div class="tr-tr th"><span>Date</span>${f.map(([,l])=>`<span>${l}</span>`).join('')}<span></span></div>${L.map(r=>`<div class="tr-tr"><span>${esc(r.d)}</span>${f.map(([k])=>`<span>${r[k]!==''&&r[k]!=null?esc(String(r[k])):'—'}</span>`).join('')}<button class="tr-sb" data-a="trlabdel|${r.id}" aria-label="Delete">✕</button></div>${r.n?`<div class="tr-note">${esc(r.n)}</div>`:''}`).join('')}</div>`:'<p class="tr-mut">No labs logged yet.</p>'}`}
+const TR_GEO=[['CJC-1295 no DAC 10mg',43.52],['CJC-1295 w/DAC 10mg',49.52],['BPC-157 5mg',34.52],['TB-500 5mg (3-pack)',94.52],['IGF-DES 1mg (3-pack)',105.52],['GW-501516 5mg/ml 30ml',37.52],['FRAG 176-191 5mg (3-pack)',74.52]];
+function trOrders(){const tot=TR.shop.reduce((s,x)=>s+(+x.p||0)*(+x.q||1),0);
+ return `<div class="tr-box"><h4>GEO Peptides · your current source</h4>
+ <p><b>Testing:</b> posts independent lab reports for identity, peptide content and HPLC purity (they say tested batches ran 98.1–99.3%). Labs aren\u2019t named, it doesn\u2019t say every batch is tested, and there\u2019s <b>no endotoxin or sterility testing listed</b>. Ask them for endotoxin results on your batch.</p>
+ <p><b>Doesn\u2019t carry:</b> ipamorelin, IGF-1 LR3, MGF. <b>Deals:</b> 5% price beat, Deal of the Day, cheaper 3-packs. Sold as research-only.</p>
+ <p><b>Skip there:</b> ACE-031 and Follistatin (cheap vials of big proteins are unlikely to be real), Frag (doesn\u2019t work).</p></div>
+ <div class="tr-box"><h4>Legit prescription route</h4><p>Sermorelin through telehealth: about $99–$300/mo, most near $200. Tesamorelin: about $250–$500/mo. BPC-157 and MOTS-c may open up by prescription in 2027.</p></div>
+ <div class="tr-sh" style="margin-top:14px">Shopping list · total $${tot.toFixed(2)}</div>
+ <div class="tr-cats">${TR_GEO.map(([n,p],i)=>`<button class="tr-pill" data-a="trgeo|${i}">+ ${esc(n)} $${p}</button>`).join('')}</div>
+ <div class="tr-form"><input class="tr-in" id="trs-n" placeholder="Item"><input class="tr-in sm" id="trs-p" type="number" step="any" placeholder="Price"><input class="tr-in sm" id="trs-q" type="number" min="1" value="1"><button class="tr-btn" data-a="trshopadd">Add</button></div>
+ ${TR.shop.map(x=>`<div class="tr-row"><div class="tr-rt"><b>${esc(x.n)}</b><small>${x.q||1} × $${(+x.p||0).toFixed(2)} = $${((+x.p||0)*(+x.q||1)).toFixed(2)}</small></div><button class="tr-sb" data-a="trshopq|${x.id}">+1</button><button class="tr-sb" data-a="trshopdel|${x.id}" aria-label="Remove">✕</button></div>`).join('')}
+ ${TR.shop.length?'<div class="tr-acts"><button class="tr-btn" data-a="trshopclear">Clear list</button></div>':''}
+ <p class="tr-mut">Prices as listed on GEO Peptides Dec 19, 2026. Check before ordering.</p>`}
+function trHow(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ return `<div class="tr-box"><h4>Dose calculator (U-100 insulin syringe)</h4>
+ <div class="tr-form"><label>Peptide in vial (mg)<input class="tr-in sm" id="trc-mg" type="number" step="any" value="5"></label><label>Water added (ml)<input class="tr-in sm" id="trc-ml" type="number" step="any" value="2"></label><label>Your dose (mcg)<input class="tr-in sm" id="trc-d" type="number" step="any" placeholder="mcg"></label></div>
+ <div id="trc-out" class="tr-calc">${trCalc()}</div></div>
+ <div class="tr-box"><h4>Mixing</h4>${li(['Use bacteriostatic water, not plain sterile water, for vials you\u2019ll use more than once.','Wipe both vial tops with alcohol. Let the water run slowly down the glass wall.','Swirl gently or roll. Never shake.','Write the mix date on the vial.'])}</div>
+ <div class="tr-box"><h4>Storage</h4>${li(['Powder: fridge, or freezer for long-term. Keep out of light.','Mixed: fridge only. Most mixed peptides are commonly used within about 3–4 weeks.','Don\u2019t let mixed vials freeze or sit hot in a car.'])}</div>
+ <div class="tr-box"><h4>Injecting</h4>${li(['New sterile insulin syringe every time. Never share.','Subcutaneous: pinch belly fat about 2 inches from the navel, rotate sites.','Into the muscle (MGF/DES): the muscle you just trained, rotate sides.','Sharps go in a sharps container.'])}</div>
+ <div class="tr-box"><h4>Red flags · stop and get checked</h4>${li(['Spreading redness, heat, swelling or pus at a site, or fever: possible infection.','Shaky, sweaty, confused, pounding heart (especially on IGF): low blood sugar. Take fast carbs right away.','Chest pain, trouble breathing, a bad allergic reaction: call 911.'])}</div>
+ <div class="tr-box"><h4>Labs to run</h4>${li(['Before and during GH/IGF peptides: IGF-1, fasting glucose, A1C.','If running GW: lipid panel.','Log them in the Labs tab.'])}</div>`}
+function trCalc(){const g=id=>parseFloat(($('#'+id)||{}).value);const mg=g('trc-mg'),ml=g('trc-ml'),d=g('trc-d');
+ if(!(mg>0&&ml>0))return'Enter the vial size and water.';const conc=mg*1000/ml;
+ const per=conc/100;return `<b>${per.toFixed(1)} mcg</b> per unit (tick) · ${conc.toFixed(0)} mcg per ml`+(d>0?`<br>Draw <b>${(d/per).toFixed(1)} units</b> for ${d} mcg`:'')}
+function trRender(){const e=$('#tr');if(!e)return;const t=TRV.tab;
+ const body=t==='today'?trToday():t==='stack'?trStack():t==='lib'?trLibH():t==='cyc'?trCyc():t==='inv'?trInv():t==='labs'?trLabs():t==='orders'?trOrders():trHow();
+ const st=e.querySelector('.tr-body');const y=st&&t===e.dataset.tab?st.scrollTop:0;
+ e.innerHTML=`<div class="tr-in2"><header class="tr-top"><button class="tr-back" data-a="trclose">‹ Franchise</button><div class="tr-ttl">TRAINING ROOM<small>Performance · Peptides · Supplements</small></div></header>
+ ${t==='today'?trCardH():''}
+ <nav class="tr-tabs">${TR_TABS.map(([k,l])=>`<button class="tr-tab${k===t?' on':''}" data-a="trtab|${k}">${l}</button>`).join('')}</nav>
+ <div class="tr-body">${body}</div><div class="tr-foot">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · Info, not medical advice</div></div>`;
+ e.dataset.tab=t;}
+PANELS.tredit=()=>{const id=st.trEdit,it=id==='new'?{id:'new',slot:'wake',n:'',kind:'pep',cid:'',status:'core',dose:'',note:'',cyc:{start:'',on:4,off:12}}:TR.stack.find(x=>x.id===id);if(!it)return'<h2>Not found</h2>';
+ const c=it.cyc||{start:'',on:4,off:12},opt=(a,v)=>a.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
+ return `<h2>${id==='new'?'Add to stack':'Edit item'}</h2>
+ <label class="tr-fl">Name<input class="field" id="te-n" value="${esc(it.n)}" placeholder="e.g. BPC-157"></label>
+ <label class="tr-fl">Library entry<select class="field" id="te-c"><option value="">None</option>${opt(TR_LIB.map(x=>[x.id,x.n]),it.cid)}</select></label>
+ <label class="tr-fl">Type<select class="field" id="te-k">${opt(Object.entries(TR_KINDS),it.kind)}</select></label>
+ <label class="tr-fl">When<select class="field" id="te-s">${opt(TR_SLOTS,it.slot)}</select></label>
+ <label class="tr-fl">Your dose / amount<input class="field" id="te-d" value="${esc(it.dose)}" placeholder="Your own number"></label>
+ <label class="tr-fl">Status<select class="field" id="te-st">${opt(Object.entries(TR_STAT),it.status)}</select></label>
+ <div class="tr-fl"><span>Cycle (only for Cycle status)</span><div class="prow2"><input class="field" id="te-cs" type="date" value="${esc(c.start||'')}" style="flex:1.4"><input class="field" id="te-con" type="number" min="0" value="${c.on}" style="flex:1" aria-label="Weeks on"><input class="field" id="te-cof" type="number" min="0" value="${c.off}" style="flex:1" aria-label="Weeks off"></div><small>Start date · weeks on · weeks off</small></div>
+ <label class="tr-fl">Notes<input class="field" id="te-no" value="${esc(it.note||'')}"></label>
+ <div class="prow2" style="margin-top:12px"><button class="btn" data-a="trsave">Save</button>${id==='new'?'':'<button class="btn lt" data-a="trdel">Delete</button>'}${it.cid?`<button class="btn lt" data-a="trlibgo|${it.cid}">Library</button>`:''}</div>`};
+PANELS.trcard=()=>{const c=TR.card,f=(k,l)=>`<label class="tr-fl">${l}<input class="field" id="tc-${k}" value="${esc(c[k]||'')}"></label>`;
+ return `<h2>Athlete card</h2><p class="sub">Your numbers, combine style.</p>${f('pos','Position')}${f('num','Number')}${f('ht','Height')}${f('wt','Weight (lb)')}${f('bf','Body fat %')}${f('forty','40-yard (s)')}${f('vert','Vertical (in)')}${f('broad','Broad jump')}${f('shuttle','Shuttle (s)')}${f('bench','225 bench reps')}
+ <div class="prow2" style="margin-top:12px"><button class="btn" data-a="trcardsave">Save</button></div>`};
+const trv=id=>{const e=$('#'+id);return e?e.value.trim():''};
+Object.assign(OCA,{
+ tr:v=>trShow(v||null),
+ trclose:()=>{trHide();if(!frOn())frShow()},
+ trtab:v=>{TRV.tab=v;TRV.entry=null;trRender();const b=$('#tr .tr-body');if(b)b.scrollTop=0;$('#tr').scrollTop=0},
+ trchk:v=>{const d=trDone();trSetDone(v,!d[v]);trRender()},
+ tredit:v=>{st.trEdit=v;panel('tredit')},
+ trsave:()=>{const id=st.trEdit;let it=id==='new'?null:TR.stack.find(x=>x.id===id);const n=trv('te-n'),cid=trv('te-c');
+  if(!n&&!cid){toast('Give it a name.');return}
+  if(!it){it={id:uid()};TR.stack.push(it)}
+  Object.assign(it,{n:n||trLib(cid).n,cid,kind:trv('te-k'),slot:trv('te-s'),dose:trv('te-d'),status:trv('te-st'),note:trv('te-no'),cyc:{start:trv('te-cs'),on:+trv('te-con')||0,off:+trv('te-cof')||0}});
+  trSave();closePanel();trRender();toast('Saved.')},
+ trdel:()=>{TR.stack=TR.stack.filter(x=>x.id!==st.trEdit);trSave();closePanel();trRender()},
+ trlibgo:v=>{closePanel();TRV.tab='lib';TRV.entry=v;trRender()},
+ trcard:()=>panel('trcard'),
+ trcardsave:()=>{['pos','num','ht','wt','bf','forty','vert','broad','shuttle','bench'].forEach(k=>TR.card[k]=trv('tc-'+k));trSave();closePanel();trRender()},
+ trcat:v=>{TRV.cat=v||'';trRender()},
+ trent:v=>{TRV.entry=v||null;trRender();$('#tr').scrollTop=0},
+ tradd:v=>{const l=trLib(v);st.trEdit='new';panel('tredit');setTimeout(()=>{const c=$('#te-c'),n=$('#te-n'),k=$('#te-k');if(c)c.value=v;if(n)n.value=l.n;if(k)k.value=l.cat==='supp'?'supp':['gw','sr9009','mk677'].includes(v)?'oral':'pep'},0)},
+ trinvadd:()=>{const n=trv('tri-n');if(!n){toast('Name the item.');return}TR.inv.push({id:uid(),n,c:+trv('tri-c')||0,m:trv('tri-m'),u:trv('tri-u')});trSave();trRender()},
+ trinvuse:v=>{const x=TR.inv.find(i=>i.id===v);if(x){x.c=Math.max(0,(+x.c||0)-1);trSave();trRender()}},
+ trinvdel:v=>{TR.inv=TR.inv.filter(i=>i.id!==v);trSave();trRender()},
+ trlabadd:()=>{const r={id:uid(),d:trv('trl-d')||trDay(),n:trv('trl-n')};['igf','glu','a1c','wt','bf'].forEach(k=>r[k]=trv('trl-'+k));
+  if(!['igf','glu','a1c','wt','bf'].some(k=>r[k]!=='')){toast('Enter at least one number.');return}TR.labs.push(r);trSave();trRender()},
+ trlabdel:v=>{TR.labs=TR.labs.filter(i=>i.id!==v);trSave();trRender()},
+ trgeo:v=>{const g=TR_GEO[+v];if(!g)return;const ex=TR.shop.find(x=>x.n===g[0]);if(ex)ex.q=(+ex.q||1)+1;else TR.shop.push({id:uid(),n:g[0],p:g[1],q:1});trSave();trRender()},
+ trshopadd:()=>{const n=trv('trs-n');if(!n)return;TR.shop.push({id:uid(),n,p:+trv('trs-p')||0,q:+trv('trs-q')||1});trSave();trRender()},
+ trshopq:v=>{const x=TR.shop.find(i=>i.id===v);if(x){x.q=(+x.q||1)+1;trSave();trRender()}},
+ trshopdel:v=>{TR.shop=TR.shop.filter(i=>i.id!==v);trSave();trRender()},
+ trshopclear:()=>{TR.shop=[];trSave();trRender()}
+});
+document.body.insertAdjacentHTML('beforeend','<div id="tr" aria-label="Training Room"></div>');
+$('#tr').addEventListener('input',e=>{const id=e.target.id;
+ if(id==='trq'){TRV.q=e.target.value;const l=$('#trlist');if(l)l.innerHTML=trLibList()}
+ else if(id&&id.startsWith('trc-')){const o=$('#trc-out');if(o)o.innerHTML=trCalc()}});
 
 /* ---------- start ---------- */
 const h0=location.hash.slice(1);st.screen=h0==='create'?'create':'home';
